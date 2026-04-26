@@ -183,24 +183,33 @@ the pooled effect on the appropriate scale.</p>
 
 
 <dl><dt>RD / ARR / ATE — binomial, one-stage</dt>
-<dd><p>Computed from posterior draws
-of the per-arm linear predictor. Mean over studies of
-<code>inv_logit(eta_int) - inv_logit(eta_ctrl)</code>.</p></dd>
+<dd><p>Computed via marginal
+standardisation (g-computation) over posterior draws of the per-study
+baseline logit (<code>gamma[s]</code>) and the pooled log-OR (<code>mu</code>), optionally
+shifted by study-level random effects (<code>epsilon[s]</code>). The per-study RD
+is <code>plogis(gamma[s] + mu + epsilon[s]) - plogis(gamma[s])</code>, averaged
+across studies weighted by the harmonic mean of arm sample sizes.
+This corresponds to a population-weighted ATE over the observed study
+mix and requires no external baseline assumption.</p></dd>
 
 <dt>RD / ARR / ATE — binomial, two-stage</dt>
-<dd><p>Requires <code>baseline_risk</code>.
-Posterior draws of the pooled OR are back-transformed at the supplied
-baseline. Defaults to the unweighted mean of the observed control rates
-when <code>baseline_risk = NULL</code>.</p></dd>
+<dd><p>Back-transforms posterior
+draws of the pooled log-OR using a baseline risk drawn per-iteration
+from a Beta distribution fitted (method-of-moments) to the observed
+control-arm event rates. Propagates baseline uncertainty into the
+posterior RD. A fixed scalar <code>baseline_risk</code> bypasses this and uses
+the supplied value directly (old behaviour).</p></dd>
 
 <dt>ATE — gaussian</dt>
 <dd><p>Equivalent to MD. Returns the pooled posterior on
 the absolute scale.</p></dd>
 
 <dt>ATT</dt>
-<dd><p>Computed as ATE weighted by treated-arm sample size
-(<code>n_int / sum(n_int)</code>). Without IPD this is an arm-size-weighted ATE,
-not a true causal ATT — interpret with caution.</p></dd>
+<dd><p>One-stage: weighted by intervention-arm sample size
+(<code>n_int / sum(n_int)</code>). Two-stage: same back-transform as ATE but with
+intervention-size-weighted baseline. Without IPD this is an
+arm-size-weighted ATE on the treated, not a true causal ATT —
+interpret with caution.</p></dd>
 
 <dt>CATE</dt>
 <dd><p>Routes to <code><a href="meta_reg.html">meta_reg()</a></code> with <code>moderators = cate_covariate</code>.
