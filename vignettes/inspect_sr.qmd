@@ -31,17 +31,17 @@ library(bayesma)
 
 A systematic review is only as trustworthy as the primary studies it includes. Risk of bias tools assess whether a trial was *conducted* properly — they are not designed to detect whether the reported data are *real*.
 
-**INSPECT-SR** (INveStigating ProblEmatic Clinical Trials in Systematic Reviews; Wilkinson et al., 2025) is a structured 21-item tool for assessing the *trustworthiness* of RCTs included in a systematic review. `bayesma` implements the full workflow in four steps:
+[INSPECT-SR](https://inspect.sr) (INveStigating ProblEmatic Clinical Trials in Systematic Reviews; Wilkinson et al., 2025) is a structured 21-item tool for assessing the *trustworthiness* of RCTs included in a systematic review. `bayesma` implements the full workflow in four steps:
 
-1. **`inspect_sr()`** — run the assessment (frequentist or Bayesian)
-2. **`inspect_sr_table()`** — inspect per-check details
-3. **`inspect_plot()` / `inspect_summary_plot()`** — visualise
-4. **`filter_trustworthy()`** — filter for meta-analysis
+1.  **`inspect_sr()`** — run the assessment (frequentist or Bayesian)
+2.  **`inspect_sr_table()`** — inspect per-check details
+3.  **`inspect_plot()` / `inspect_summary_plot()`** — visualise
+4.  **`filter_trustworthy()`** — filter for meta-analysis
 
 # The four INSPECT-SR domains
 
 | Domain | Items | Focus |
-|--------|-------|-------|
+|--------------------------|-----------------------|-----------------------|
 | **D1** | 3 | Post-publication notices (retractions, expressions of concern) |
 | **D2** | 5 | Conduct, governance, and transparency |
 | **D3** | 2 | Text and publication details |
@@ -54,7 +54,7 @@ Each domain receives **No concerns**, **Some concerns**, or **Serious concerns**
 `inspect_sr()` expects a single data frame with **one row per study**:
 
 | Column(s) | Purpose |
-|---|---|
+|------------------------------------|------------------------------------|
 | `study` | Study identifier (required, unique) |
 | `n_randomised_int`, `n_randomised_ctrl`, `n_randomised_total`, `n_analysed_int`, `n_analysed_ctrl`, `n_lost_int`, `n_lost_ctrl` | CONSORT flow numbers → check 4.6 |
 | `d1_1` … `d4_11` | Judgement for each item. Automated items (`d4_3`, `d4_6`, `d4_8`, `d4_9`) are overwritten |
@@ -89,7 +89,7 @@ inspect_sr_example$statistics[[2]]
 The eight trials span a range of profiles:
 
 | Study | Expected |
-|-------|----------|
+|----|----|
 | Callahan, Peek, Clayton, Singer | Clean |
 | Underwood | Manual D2 "Some concerns" (late registration) |
 | Rosa | Carlisle flags too-perfect baseline balance |
@@ -122,7 +122,6 @@ inspect_sr_table(freq_results)
 inspect_sr_table(freq_results, only_failed = TRUE)
 ```
 
-
 ```{r}
 #| label: checks-per-study
 #| eval: false
@@ -133,8 +132,7 @@ inspect_sr_table(freq_results, study = "Callahan (1994)")
 
 ```
 
-::: {.panel-tabset}
-
+::: panel-tabset
 ```{r}
 #| results: asis
 
@@ -143,9 +141,7 @@ for (s in unique(attr(freq_results, "data")$study)) {
   print(inspect_sr_table(freq_results, study = s))
 }
 ```
-
 :::
-
 
 The table is grouped by study with thick separators. Failures are highlighted in red; passes in green.
 

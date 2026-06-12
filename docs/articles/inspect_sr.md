@@ -7,10 +7,10 @@ includes. Risk of bias tools assess whether a trial was *conducted*
 properly — they are not designed to detect whether the reported data are
 *real*.
 
-**INSPECT-SR** (INveStigating ProblEmatic Clinical Trials in Systematic
-Reviews; Wilkinson et al., 2025) is a structured 21-item tool for
-assessing the *trustworthiness* of RCTs included in a systematic review.
-`bayesma` implements the full workflow in four steps:
+[INSPECT-SR](https://inspect.sr) (INveStigating ProblEmatic Clinical
+Trials in Systematic Reviews; Wilkinson et al., 2025) is a structured
+21-item tool for assessing the *trustworthiness* of RCTs included in a
+systematic review. `bayesma` implements the full workflow in four steps:
 
 1.  **[`inspect_sr()`](https://blmoran.github.io/bayesma/reference/inspect_sr.md)**
     — run the assessment (frequentist or Bayesian)
