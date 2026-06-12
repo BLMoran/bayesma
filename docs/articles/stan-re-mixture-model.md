@@ -20,28 +20,24 @@ distributional sensitivity analysis.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Mixture RE prior:**
 
 ``` math
-
 p(\theta_i) = \pi \cdot \mathcal{N}(\theta_i \mid \mu_1,\, \tau_1^2) + (1 - \pi) \cdot \mathcal{N}(\theta_i \mid \mu_2,\, \tau_2^2)
 ```
 
 **Marginal likelihood (integrated over $`\theta_i`$):**
 
 ``` math
-
 p(y_i) = \pi \cdot \mathcal{N}(y_i \mid \mu_1,\, \tau_1^2 + s_i^2) + (1-\pi) \cdot \mathcal{N}(y_i \mid \mu_2,\, \tau_2^2 + s_i^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \pi \sim \text{Beta}(2,\, 2), \qquad \mu_j \sim \mathcal{N}(0,\, 1), \qquad \tau_j \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
@@ -86,6 +82,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

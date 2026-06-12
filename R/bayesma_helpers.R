@@ -275,6 +275,8 @@ emit_prior_target <- function(prior, par_name) {
                   "target += beta_lpdf({par_name} | {prior$alpha}, {prior$beta});"),
                 scaled_inv_chi_sq = glue::glue(
                   "target += scaled_inv_chi_square_lpdf({par_name} | {prior$df}, {prior$scale});"),
+                inv_gamma = glue::glue(
+                  "target += inv_gamma_lpdf({par_name} | {prior$shape}, {prior$scale});"),
                 uniform = "",
                 dirichlet = "",
                 cli::cli_abort("Unknown prior family: {.val {prior$family}}")
@@ -302,15 +304,6 @@ emit_prior_bounds <- function(prior, default_lower = NULL, default_upper = NULL)
   if (length(parts) == 0) return("")
   paste0("<", paste(parts, collapse = ", "), ">")
 }
-
-
-
-# Validate prior arguments
-
-#' @noRd
-# validate_prior_args() has been moved to validation.R
-
-
 
 # Resolve priors (fill defaults for NULLs)
 

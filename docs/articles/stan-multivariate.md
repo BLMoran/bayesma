@@ -12,7 +12,6 @@ via an LKJ prior on the between-study correlation matrix.
 **Likelihood:**
 
 ``` math
-
 \mathbf{y}_i \mid \boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\theta}_i,\, \mathbf{S}_i)
 ```
 
@@ -23,14 +22,12 @@ $`\rho_\text{within}`$).
 **Random effects:**
 
 ``` math
-
 \boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\mu},\, \boldsymbol{\Sigma}), \quad \boldsymbol{\Sigma} = \text{diag}(\boldsymbol{\tau}) \cdot \Omega \cdot \text{diag}(\boldsymbol{\tau})
 ```
 
 **Priors:**
 
 ``` math
-
 \mu_p \sim \mathcal{N}(0,\, 1), \qquad \tau_p \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \Omega \sim \text{LKJ}(\eta)
 ```
 
@@ -81,6 +78,7 @@ Fitted via
 [`bayesma_mv()`](https://blmoran.github.io/bayesma/reference/bayesma_mv.md):
 
 ``` r
+
 bayesma_mv(
   data,
   outcomes   = c("lnOR_primary", "lnOR_secondary"),

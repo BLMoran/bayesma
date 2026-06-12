@@ -61,6 +61,7 @@ standard errors are used to keep the simulation on the same observable
 scale as the real data.
 
 ``` r
+
 prior_fit <- bayesma(
   data       = my_data,
   studyvar   = "study",
@@ -116,6 +117,7 @@ collections of meta-analyses and provide a principled starting point
 that is independent of any single analysis:
 
 ``` r
+
 # Turner et al. (2015) median tau for pharmacological treatments (binary)
 bayesma(
   data,
@@ -141,6 +143,7 @@ data are updating the prior. Severe conflict may indicate a prior that
 is too tight, a model misspecification, or anomalous data.
 
 ``` r
+
 # Fit with the prior predictive
 prior_fit    <- bayesma(data, ..., sample_prior = TRUE)
 

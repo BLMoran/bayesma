@@ -11,6 +11,7 @@ reported.
 ## Accessing diagnostics
 
 ``` r
+
 fit <- bayesma(data, model_type = "random_effect")
 diagnostics(fit)
 ```
@@ -27,6 +28,7 @@ mixed. The threshold is $`\hat{R} < 1.01`$ for reliable inference
 (Vehtari et al., 2021). Values above 1.05 indicate mixing failure.
 
 ``` r
+
 diagnostics(fit) |>
   dplyr::filter_out(rhat < 1.01)
 ```
@@ -52,6 +54,7 @@ posterior geometry. They indicate a pathological posterior, often caused
 by a funnel-shaped geometry near $`\tau = 0`$.
 
 ``` r
+
 diagnostics(fit)$divergences
 ```
 
@@ -73,6 +76,7 @@ Visual inspection of trace plots catches mixing failures that summary
 statistics miss:
 
 ``` r
+
 bayesplot::mcmc_trace(fit$draws(), pars = c("mu", "tau"))
 ```
 
@@ -92,6 +96,7 @@ Pair plots reveal correlations between parameters and can show the
 characteristic funnel geometry:
 
 ``` r
+
 bayesplot::mcmc_pairs(fit$draws(), pars = c("mu", "tau"), off_diag_args = list(size = 0.5))
 ```
 
@@ -106,6 +111,7 @@ statistics. Values above 0.7 flag observations whose LOO contribution is
 unreliable:
 
 ``` r
+
 fit$loo()$diagnostics
 ```
 

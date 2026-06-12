@@ -32,7 +32,6 @@ see [Robust Outlier Mixture
 The true-effect distribution is a mixture of two Gaussians:
 
 ``` math
-
 p(\theta_i) = \pi \cdot \mathcal{N}(\theta_i \mid \mu_1,\; \tau_1^2) + (1-\pi) \cdot \mathcal{N}(\theta_i \mid \mu_2,\; \tau_2^2)
 ```
 
@@ -40,7 +39,6 @@ Marginalising over $`\theta_i`$ gives the integrated observation-level
 likelihood:
 
 ``` math
-
 p(y_i \mid \mu_1, \mu_2, \tau_1, \tau_2, \pi) = \pi \cdot \mathcal{N}(y_i \mid \mu_1,\; \tau_1^2 + s_i^2) + (1-\pi) \cdot \mathcal{N}(y_i \mid \mu_2,\; \tau_2^2 + s_i^2)
 ```
 
@@ -50,17 +48,14 @@ resolves label switching) and heterogeneities $`\tau_1`$, $`\tau_2`$.
 ### Priors
 
 ``` math
-
 \pi \sim \text{Beta}(2,\; 2)
 ```
 
 ``` math
-
 \mu_1, \mu_2 \sim \mathcal{N}(0,\; 1) \quad \text{with constraint } \mu_1 \leq \mu_2
 ```
 
 ``` math
-
 \tau_1, \tau_2 \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
@@ -71,6 +66,7 @@ allowing unequal mixtures.
 ## Fitting the model
 
 ``` r
+
 #| eval: false
 fit_mix <- bayesma(data, model = "re_mixture")
 
@@ -100,7 +96,6 @@ Intermediate values (e.g., 0.2–0.8) suggest genuine bimodality.
 The model-averaged pooled effect is
 
 ``` math
-
 \bar{\mu} = \pi \mu_1 + (1-\pi)\mu_2
 ```
 
@@ -113,6 +108,7 @@ Compare the mixture model against the standard Gaussian RE model using
 WAIC or LOO:
 
 ``` r
+
 #| eval: false
 fit_re  <- bayesma(data)
 fit_mix <- bayesma(data, model = "re_mixture")
@@ -133,6 +129,7 @@ clusters. The mixture model can then motivate a meta-regression with the
 suspected moderator:
 
 ``` r
+
 #| eval: false
 fit_reg <- meta_reg(data, moderators = ~ patient_type)
 ```
@@ -207,6 +204,7 @@ traces.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

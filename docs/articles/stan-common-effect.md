@@ -12,21 +12,18 @@ heterogeneity parameter.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \mu \sim \mathcal{N}(\mu,\, s_i^2), \quad i = 1, \ldots, k
 ```
 
 **Prior:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1)
 ```
 
 **Derived quantity:**
 
 ``` math
-
 b\_\text{Intercept} = \mu
 ```
 
@@ -64,6 +61,7 @@ selects this model when `model_type = "common_effect"`. The data list
 passed to Stan contains:
 
 ``` r
+
 list(
   N  = nrow(data),
   y  = data$yi,       # pre-computed effect estimates

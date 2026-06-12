@@ -11,21 +11,18 @@ alongside between-study heterogeneity.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Regression on moderators:**
 
 ``` math
-
 \theta_i = \mu + \mathbf{x}_i^\top \boldsymbol{\beta} + u_i, \quad u_i \sim \mathcal{N}(0,\, \tau^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \beta_j \sim \mathcal{N}(0,\, 0.5), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
@@ -74,6 +71,7 @@ generated quantities {
 constructs the design matrix `X` from the user’s formula:
 
 ``` r
+
 fit_mr <- meta_reg(
   data,
   formula = ~ duration + mean_age,
@@ -93,6 +91,7 @@ The default $`\mathcal{N}(0, 0.5)`$ prior on all $`\beta_j`$ can be
 overridden per coefficient:
 
 ``` r
+
 meta_reg(
   data,
   formula      = ~ duration + mean_age,

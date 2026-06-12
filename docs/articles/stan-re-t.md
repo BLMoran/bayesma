@@ -14,28 +14,24 @@ reducing the influence of outlier studies on the pooled estimate.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Random effects:**
 
 ``` math
-
 \theta_i \sim t_\nu(\mu,\, \tau^2)
 ```
 
 Equivalently in a scale-mixture representation:
 
 ``` math
-
 \theta_i = \mu + \tau \cdot \frac{z_i}{\sqrt{v_i / \nu}}, \quad z_i \sim \mathcal{N}(0,1), \quad v_i \sim \chi^2_\nu
 ```
 
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \nu \sim \text{Gamma}(2,\, 0.1)
 ```
 
@@ -83,6 +79,7 @@ Selected by `model_type = "random_effect"` with `re_dist = "t"`. The
 `nu_prior` argument sets the prior on $`\nu`$:
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

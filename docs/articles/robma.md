@@ -47,7 +47,6 @@ by default: $`1/6`$). After fitting, Bayes factors are used to compute
 posterior model probabilities:
 
 ``` math
-
 p(M_k \mid \mathbf{y}) \propto p(\mathbf{y} \mid M_k) \cdot p(M_k)
 ```
 
@@ -58,7 +57,6 @@ The model-averaged posterior for any quantity $`\psi`$ (e.g., $`\mu`$)
 is:
 
 ``` math
-
 p(\psi \mid \mathbf{y}) = \sum_{k=1}^{K} p(M_k \mid \mathbf{y}) \cdot p(\psi \mid \mathbf{y}, M_k)
 ```
 
@@ -70,14 +68,12 @@ grid:
 **Bayes factor for heterogeneity** (random-effects vs. common-effect):
 
 ``` math
-
 \text{BF}_\tau = \frac{P(\tau > 0 \mid \mathbf{y})}{P(\tau = 0 \mid \mathbf{y})}
 ```
 
 **Bayes factor for publication bias**:
 
 ``` math
-
 \text{BF}_b = \frac{P(\text{bias} \mid \mathbf{y})}{P(\text{no bias} \mid \mathbf{y})}
 ```
 
@@ -90,21 +86,18 @@ quantifies the evidence that publication bias is present.
 Component model priors:
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
 PET-PEESE coefficient:
 
 ``` math
-
 \beta_\text{PET} \sim \mathcal{N}(0,\; 1)
 ```
 
 Weight-function selection weights:
 
 ``` math
-
 \omega_j \sim \text{Dirichlet}(\mathbf{1})
 ```
 
@@ -116,6 +109,7 @@ and passed to
 ## Fitting RoBMA
 
 ``` r
+
 #| eval: false
 fit_robma <- robma(data)
 
@@ -162,6 +156,7 @@ reruns the bridge sampler with different random seeds and reports the
 variance of the log-marginal-likelihood estimates:
 
 ``` r
+
 #| eval: false
 fit_robma <- robma(data, iter_sampling = 5000)  # more samples → more stable BF
 robma_sensitivity(fit_robma)
@@ -174,6 +169,7 @@ is reliable.
 ## Custom model grids
 
 ``` r
+
 #| eval: false
 fit_custom <- robma(
   data,
@@ -283,6 +279,7 @@ and `tau`.
 ## How bayesma calls this model
 
 ``` r
+
 fit_outlier <- bayesma(
   data,
   model   = "robust_outlier",

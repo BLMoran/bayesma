@@ -16,6 +16,7 @@ The most common sensitivity analysis in Bayesian meta-analysis varies
 the prior on between-study heterogeneity $`\tau`$.
 
 ``` r
+
 fits <- list(
   narrow  = bayesma(data, tau_prior = half_normal(0, 0.1)),
   default = bayesma(data, tau_prior = half_cauchy(0, 0.5)),
@@ -48,6 +49,7 @@ or selection mechanism is often more important than prior sensitivity.
 ### PET-PEESE vs selection models vs uncorrected
 
 ``` r
+
 fits_bias <- list(
   uncorrected = bayesma(data, model_type = "random_effect"),
   pet_peese   = bayesma(data, model_type = "pet_peese"),
@@ -65,6 +67,7 @@ for Copas shows the pooled estimate across a grid of
 $`(\gamma_0, \gamma_1)`$ values:
 
 ``` r
+
 sensitivity_plot(fit_copas, type = "copas_grid")
 ```
 
@@ -74,6 +77,7 @@ mechanism assumption. A steep slope indicates high sensitivity.
 ### $`\pi_\text{bias}`$ sensitivity (mixture and BC-BNP models)
 
 ``` r
+
 fits_pbias <- purrr::map(
   c(beta(1, 9), beta(1, 4), beta(1, 1)),
   \(p) bayesma(data, model_type = "mixture_model", p_bias_prior = p)
@@ -89,6 +93,7 @@ each study in turn, showing how the pooled estimate changes when each
 study is removed:
 
 ``` r
+
 loso_results <- purrr::map(
   seq_len(nrow(data)),
   \(i) bayesma(data[-i, ], model_type = "random_effect")
@@ -106,6 +111,7 @@ For binary outcomes, sensitivity to the choice of summary measure can be
 assessed by fitting both log-OR and log-RR models:
 
 ``` r
+
 fit_lor <- bayesma(data, estimand = "OR")
 fit_lrr <- bayesma(data, estimand = "RR")
 compare_models(OR = fit_lor, RR = fit_lrr)

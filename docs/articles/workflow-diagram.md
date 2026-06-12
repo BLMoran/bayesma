@@ -2,12 +2,11 @@
 
 ### Data preparation
 
-[Link](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-1-data-preparation)
-Stage 1
+[Stage 1
+Vignette](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-1-data-preparation)
 
-Import data
+[`launch_data_entry()`](https://blmoran.github.io/bayesma/reference/launch_data_entry.md)
 
-[`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)  
 One row per study  
 Binary / continuous / count
 
@@ -17,8 +16,8 @@ Binary / continuous / count
 
 ### Trustworthiness assessment (INSPECT-SR)
 
-[Link](https://blmoran.github.io/bayesma/articles/inspect_sr.html) Stage
-2
+[Stage 2
+Vignette](https://blmoran.github.io/bayesma/articles/inspect_sr.html)
 
 [`inspect_sr()`](https://blmoran.github.io/bayesma/reference/inspect_sr.md)
 [`inspect_sr_table()`](https://blmoran.github.io/bayesma/reference/inspect_sr_table.md)
@@ -37,7 +36,8 @@ Trustworthiness across 4 domains
 
 ### Preliminary exploration (PRIMED)
 
-[Link](https://blmoran.github.io/bayesma/articles/primed.html) Stage 3
+[Stage 3
+Vignette](https://blmoran.github.io/bayesma/articles/primed.html)
 
 [`primed()`](https://blmoran.github.io/bayesma/reference/primed.md)
 
@@ -49,8 +49,8 @@ Dependence structure, moderators, ES distribution
 
 ### Risk of bias assessment
 
-[Link](https://blmoran.github.io/bayesma/articles/risk-of-bias.html)
-Stage 4
+[Stage 4
+Vignette](https://blmoran.github.io/bayesma/articles/risk-of-bias.html)
 
 [`rob_plot()`](https://blmoran.github.io/bayesma/reference/rob_plot.md)
 
@@ -62,8 +62,8 @@ Traffic light plot, domain-level judgements
 
 ### Model specification & fitting
 
-[Link](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-5-model-specification)
-Stage 5
+[Stage 5
+Vignette](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-5-model-specification)
 
 `bayesma(sample_prior = TRUE)`
 [`pp_check()`](https://blmoran.github.io/bayesma/reference/pp_check.md)
@@ -76,8 +76,8 @@ Priors (μ, τ), RE distribution, likelihood, stage, bias correction
 
 ### Model fitting
 
-[Link](https://blmoran.github.io/bayesma/articles/convergence-diagnostics.html)
-Stage 6
+[Stage 6
+Vignette](https://blmoran.github.io/bayesma/articles/convergence-diagnostics.html)
 
 `bayesma(stage = "one_stage")` `bayesma(model_type = " ")`
 
@@ -89,8 +89,8 @@ Stan MCMC, 4 chains, convergence diagnostics
 
 ### Model comparison
 
-[Link](https://blmoran.github.io/bayesma/articles/model-comparison-diagnostics.html)
-Stage 7
+[Stage 7
+Vignette](https://blmoran.github.io/bayesma/articles/model-comparison-diagnostics.html)
 
 [`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
 [`compare_plot()`](https://blmoran.github.io/bayesma/reference/compare_plot.md)
@@ -104,8 +104,8 @@ LOSO-CV / LOO-IC, calibration, CRPS / ELPD
 
 ### Model diagnostics
 
-[Link](https://blmoran.github.io/bayesma/articles/convergence-diagnostics.html)
-Stage 8
+[Stage 8
+Vignette](https://blmoran.github.io/bayesma/articles/convergence-diagnostics.html)
 
 [`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md)
 [`pp_check()`](https://blmoran.github.io/bayesma/reference/pp_check.md)
@@ -120,8 +120,8 @@ Trace plots, Rhat, ESS, posterior predictive check
 
 ### Bias assessment
 
-[Link](https://blmoran.github.io/bayesma/articles/funnel-plots.html)
-Stage 9
+[Stage 9
+Vignette](https://blmoran.github.io/bayesma/articles/funnel-plots.html)
 
 [`egger()`](https://blmoran.github.io/bayesma/reference/egger.md)
 [`egger_plot()`](https://blmoran.github.io/bayesma/reference/egger_plot.md)
@@ -136,8 +136,8 @@ Selection models, PET-PEESE, bias-corrected, RoBMA
 
 ### Heterogeneity assessment
 
-[Link](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-8-heterogeneity-assessment)
-Stage 10
+[Stage 10
+Vignette](https://blmoran.github.io/bayesma/articles/workflow-guide.html#stage-8-heterogeneity-assessment)
 
 [`forest()`](https://blmoran.github.io/bayesma/reference/forest.md)
 `bayesma(re_dist = "mixture")` `bayesma(model = "robust_outlier")`
@@ -150,8 +150,8 @@ Stage 10
 
 ### Subgroup and moderation analysis
 
-[Link](https://blmoran.github.io/bayesma/articles/meta-regression.html)
-Stage 11
+[Stage 11
+Vignette](https://blmoran.github.io/bayesma/articles/meta-regression.html)
 
 [`meta_reg()`](https://blmoran.github.io/bayesma/reference/meta_reg.md)
 [`metareg_mod_plot()`](https://blmoran.github.io/bayesma/reference/metareg_mod_plot.md)
@@ -165,8 +165,8 @@ Categorical / continuous moderators, regression coefficients
 
 ### Sensitivity analysis
 
-[Link](https://blmoran.github.io/bayesma/articles/sensitivity-analysis.html)
-Stage 12
+[Stage 12
+Vignette](https://blmoran.github.io/bayesma/articles/sensitivity-analysis.html)
 
 [`sensitivity_plot()`](https://blmoran.github.io/bayesma/reference/sensitivity_plot.md)
 
@@ -178,13 +178,13 @@ Prior, studies-excluded, RE dist., one/two-stage, RoBMA
 
 ### Interpretation and reporting
 
-[Link](https://blmoran.github.io/bayesma/articles/reporting-checklist.html)
-Stage 13
+[Stage 13
+Vignette](https://blmoran.github.io/bayesma/articles/reporting-checklist.html)
 
 [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
 [`forest()`](https://blmoran.github.io/bayesma/reference/forest.md)
 [`overall_plot()`](https://blmoran.github.io/bayesma/reference/overall_plot.md)
-`sensitivty_plot()`
+[`sensitivity_plot()`](https://blmoran.github.io/bayesma/reference/sensitivity_plot.md)
 [`interpret()`](https://blmoran.github.io/bayesma/reference/interpret.md)
 
 Pooled effect + 95% CrI, P(direction), Bayes factor, forest plot, MCMC

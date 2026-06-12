@@ -129,7 +129,9 @@ class <code>bayesma_prior</code> that stores the family and its hyperparameters.
 <span></span>
 <span><span class="fu">scaled_inv_chi_sq</span><span class="op">(</span><span class="va">df</span>, <span class="va">scale</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">lkj</span><span class="op">(</span><span class="va">eta</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">lkj</span><span class="op">(</span><span class="va">eta</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">inv_gamma</span><span class="op">(</span><span class="va">shape</span>, <span class="va">scale</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -149,8 +151,7 @@ class <code>bayesma_prior</code> that stores the family and its hyperparameters.
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
-<dd><p>Numeric. Scale of a Cauchy, Student-t, or scaled inverse
-chi-squared prior.</p></dd>
+<dd><p>Numeric. Scale parameter β of an inverse-gamma prior.</p></dd>
 
 
 <dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
@@ -180,11 +181,23 @@ Shape parameter(s).</p></dd>
 <code>eta = 1</code> is uniform; <code>eta &gt; 1</code> concentrates toward the identity;
 <code>eta &lt; 1</code> concentrates toward perfect correlation.</p></dd>
 
+
+<dt id="arg-shape">shape<a class="anchor" aria-label="anchor" href="#arg-shape"></a></dt>
+<dd><p>Numeric. Shape parameter α of an inverse-gamma prior.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>bayesma_prior</code> object: a list with the family name and
 hyperparameters.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p><code>inv_gamma(shape, scale)</code> corresponds to the Stan distribution
+<code>inv_gamma(alpha, beta)</code> with density proportional to
+\(x^{-\alpha - 1} \exp(-\beta / x)\).
+The default <code>inv_gamma(1, 0.15)</code> matches RoBMA's default heterogeneity
+prior (Bartoš et al. 2021, PSMA ensemble).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

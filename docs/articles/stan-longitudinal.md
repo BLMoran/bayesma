@@ -18,21 +18,18 @@ for the statistical rationale and alternative trajectory forms.
 **Likelihood:**
 
 ``` math
-
 y_{it} \mid \theta_{it} \sim \mathcal{N}(\theta_{it},\, s_{it}^2)
 ```
 
 **Trajectory:**
 
 ``` math
-
 \theta_{it} = (\mu_0 + u_i) + \mu_1 \cdot t_{it} + v_{it}
 ```
 
 **Priors:**
 
 ``` math
-
 \mu_0 \sim \mathcal{N}(0,\, 1), \qquad \mu_1 \sim \mathcal{N}(0,\, 0.5), \qquad \tau_u \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \tau_v \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
@@ -82,6 +79,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

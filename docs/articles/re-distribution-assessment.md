@@ -21,6 +21,7 @@ each model predict the withheld study’s effect, averaged over all
 studies?
 
 ``` r
+
 fit_normal  <- bayesma(data, re_dist = "normal")
 fit_t       <- bayesma(data, re_dist = "t")
 fit_skew    <- bayesma(data, re_dist = "skew_normal")
@@ -59,6 +60,7 @@ shows whether the assumed RE distribution can generate data that look
 like the observed effect distribution.
 
 ``` r
+
 ecdf_model_plot(fit_normal, fit_t, fit_skew)
 ```
 

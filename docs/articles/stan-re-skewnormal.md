@@ -18,14 +18,12 @@ recovers the Gaussian.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Random effects:**
 
 ``` math
-
 \theta_i \sim \text{SN}(\xi,\, \omega,\, \alpha_\text{sk})
 ```
 
@@ -34,19 +32,16 @@ $`\alpha_\text{sk}`$ is the shape. The mean and variance of the
 skew-normal are:
 
 ``` math
-
 \mathbb{E}[\theta_i] = \xi + \omega \cdot \delta \cdot \sqrt{2/\pi}, \quad \delta = \frac{\alpha_\text{sk}}{\sqrt{1 + \alpha_\text{sk}^2}}
 ```
 
 ``` math
-
 \text{Var}(\theta_i) = \omega^2 \left(1 - \frac{2\delta^2}{\pi}\right)
 ```
 
 **Priors:**
 
 ``` math
-
 \xi \sim \mathcal{N}(0,\, 1), \qquad \omega \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \alpha_\text{sk} \sim \mathcal{N}(0,\, 1)
 ```
 
@@ -99,6 +94,7 @@ Selected by `model_type = "random_effect"` with
 `re_dist = "skew_normal"`.
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

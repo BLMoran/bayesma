@@ -25,7 +25,6 @@ The Bayesian formulation provides:
 Following Shi et al. (2020), the Bayesian Egger model is
 
 ``` math
-
 \frac{y_i}{s_i} = \alpha \cdot s_i^{-1} + \beta + \varepsilon_i
 ```
 
@@ -33,7 +32,6 @@ where $`y_i / s_i`$ is the standardised effect (z-score) and $`s_i`$ is
 the standard error. Rearranging:
 
 ``` math
-
 y_i = \alpha + \beta \cdot s_i + \varepsilon_i
 ```
 
@@ -47,7 +45,6 @@ Two models for the error term $`\varepsilon_i`$:
 
 **Multiplicative heterogeneity** (Egger’s original formulation):
 ``` math
-
 \varepsilon_i \sim \mathcal{N}(0, \kappa^2 s_i^2)
 ```
 where $`\kappa`$ is a multiplicative overdispersion factor.
@@ -55,7 +52,6 @@ $`\kappa = 1`$ corresponds to the standard fixed-effect Egger model.
 
 **Additive heterogeneity**:
 ``` math
-
 \varepsilon_i \sim \mathcal{N}(0, s_i^2 + \tau^2)
 ```
 where $`\tau`$ is the between-study heterogeneity, identical to the
@@ -64,13 +60,13 @@ standard random-effects parameterisation.
 Priors:
 
 ``` math
-
 \alpha \sim \mathcal{N}(0, 1), \qquad \beta \sim \mathcal{N}(0, 1), \qquad \kappa \sim \text{Half-Normal}(0, 1), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
 ```
 
 ## Fitting Egger’s test
 
 ``` r
+
 egger_fit <- egger(
   data,
   heterogeneity = "additive"

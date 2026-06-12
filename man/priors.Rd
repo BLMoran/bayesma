@@ -13,6 +13,7 @@
 \alias{beta}
 \alias{scaled_inv_chi_sq}
 \alias{lkj}
+\alias{inv_gamma}
 \title{Prior distribution constructors}
 \usage{
 normal(mean, sd)
@@ -36,6 +37,8 @@ beta(alpha, beta)
 scaled_inv_chi_sq(df, scale)
 
 lkj(eta)
+
+inv_gamma(shape, scale)
 }
 \arguments{
 \item{mean}{Numeric. Mean of a normal or half-normal prior.}
@@ -44,8 +47,7 @@ lkj(eta)
 
 \item{location}{Numeric. Location of a Cauchy or Student-t prior.}
 
-\item{scale}{Numeric. Scale of a Cauchy, Student-t, or scaled inverse
-chi-squared prior.}
+\item{scale}{Numeric. Scale parameter β of an inverse-gamma prior.}
 
 \item{df}{Numeric. Degrees of freedom for a Student-t or scaled inverse
 chi-squared prior.}
@@ -62,6 +64,8 @@ Shape parameter(s).}
 \item{eta}{Numeric. Shape parameter of an LKJ correlation prior.
 \code{eta = 1} is uniform; \code{eta > 1} concentrates toward the identity;
 \code{eta < 1} concentrates toward perfect correlation.}
+
+\item{shape}{Numeric. Shape parameter α of an inverse-gamma prior.}
 }
 \value{
 A \code{bayesma_prior} object: a list with the family name and
@@ -71,4 +75,11 @@ hyperparameters.
 Constructors for prior distributions used by \code{\link[=bayesma]{bayesma()}}, \code{\link[=robma]{robma()}},
 \code{\link[=meta_reg]{meta_reg()}}, and related fitting functions. Each returns an object of
 class \code{bayesma_prior} that stores the family and its hyperparameters.
+}
+\details{
+\code{inv_gamma(shape, scale)} corresponds to the Stan distribution
+\code{inv_gamma(alpha, beta)} with density proportional to
+\eqn{x^{-\alpha - 1} \exp(-\beta / x)}.
+The default \code{inv_gamma(1, 0.15)} matches RoBMA's default heterogeneity
+prior (Bartoš et al. 2021, PSMA ensemble).
 }

@@ -25,14 +25,12 @@ For study $`i`$ with treatment arm $`(r_{1i}, n_{1i})`$ and control arm
 $`(r_{0i}, n_{0i})`$, the log odds ratio is
 
 ``` math
-
 y_i = \log\!\left(\frac{r_{1i}/(n_{1i}-r_{1i})}{r_{0i}/(n_{0i}-r_{0i})}\right)
 ```
 
 with approximate variance
 
 ``` math
-
 s_i^2 = \frac{1}{r_{1i}} + \frac{1}{n_{1i}-r_{1i}} + \frac{1}{r_{0i}} + \frac{1}{n_{0i}-r_{0i}}
 ```
 
@@ -45,7 +43,6 @@ The two-stage random-effects model applies the standard Gaussian
 hierarchy to the log-scale summaries:
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\; s_i^2), \qquad \theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
 ```
 
@@ -72,12 +69,10 @@ For study $`i \in \{1, \ldots, k\}`$ and arm
 $`j \in \{0\;\text{(ctrl)},\; 1\;\text{(trt)}\}`$:
 
 ``` math
-
 r_{ij} \sim \text{Binomial}(n_{ij},\; \pi_{ij})
 ```
 
 ``` math
-
 \text{logit}(\pi_{ij}) = \gamma_i + \theta_i \cdot j
 ```
 
@@ -87,14 +82,12 @@ log-odds) and $`\theta_i`$ is the study-specific log-odds ratio.
 Treatment effects are exchangeable across studies:
 
 ``` math
-
 \theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
 ```
 
 Baseline log-odds receive weakly informative priors:
 
 ``` math
-
 \gamma_i \sim \mathcal{N}(0,\; \sigma_\gamma^2), \quad \sigma_\gamma = 2
 ```
 
@@ -103,7 +96,6 @@ covering a wide range of baseline event rates on the logit scale.
 ### Priors
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
@@ -122,6 +114,7 @@ for $`\mu`$ and $`\tau`$.
 ## Fitting in bayesma
 
 ``` r
+
 #| eval: false
 
 # Two-stage (default for binary outcomes with pre-computed summaries)
@@ -159,6 +152,7 @@ zero-event cells, the two approaches yield very similar estimates.
 ## Comparing estimates
 
 ``` r
+
 #| eval: false
 compare_models(fit_2s, fit_1s, labels = c("Two-stage", "One-stage"))
 ```

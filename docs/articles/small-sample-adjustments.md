@@ -21,14 +21,12 @@ estimator that accounts for the imprecision of $`\hat{\tau}^2`$.
 The standard pooled estimator is
 
 ``` math
-
 \hat{\mu} = \frac{\sum_i w_i y_i}{\sum_i w_i}, \qquad w_i = \frac{1}{s_i^2 + \hat{\tau}^2}
 ```
 
 The HKSJ correction replaces the usual variance estimator with
 
 ``` math
-
 \widehat{\text{Var}}_\text{HK}(\hat{\mu}) = \frac{1}{k(k-1)} \sum_{i=1}^k w_i (y_i - \hat{\mu})^2
 ```
 
@@ -43,7 +41,6 @@ In a Bayesian framework the HKSJ correction is implemented by replacing
 the Gaussian sampling model with a scaled $`t`$ model:
 
 ``` math
-
 y_i \mid \mu, \tau, \phi \sim t_{k-1}\!\left(\mu + u_i,\, \phi \cdot s_i\right)
 ```
 
@@ -83,6 +80,7 @@ slightly lower power.
 ## Specifying adjustments in bayesma
 
 ``` r
+
 fit_hksj <- bayesma(
   data,
   model_type = "random_effect",
@@ -210,6 +208,7 @@ additional computational cost over the standard RE model.
 ## How bayesma calls these models
 
 ``` r
+
 bayesma(data, model_type = "random_effect", small_sample_adjustment = "hksj")
 bayesma(data, model_type = "random_effect", small_sample_adjustment = "t_approx")
 ```

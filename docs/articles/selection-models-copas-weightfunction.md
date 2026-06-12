@@ -27,7 +27,6 @@ Copas & Shi (2000) model each study as having been published if a latent
 selection variable exceeds zero:
 
 ``` math
-
 Z_i = \gamma_0 + \frac{\gamma_1}{SE_i} + \delta_i, \qquad \delta_i \sim \mathcal{N}(0, 1)
 ```
 
@@ -44,7 +43,6 @@ The selection variable $`Z_i`$ is correlated with the observed effect
 $`y_i`$ through a joint bivariate normal:
 
 ``` math
-
 \begin{pmatrix} y_i \\ Z_i \end{pmatrix} \sim \mathcal{N}\!\left(\begin{pmatrix} \theta_i \\ \gamma_0 + \gamma_1 / SE_i \end{pmatrix},\; \begin{pmatrix} s_i^2 & \rho\,s_i \\ \rho\,s_i & 1 \end{pmatrix}\right)
 ```
 
@@ -56,12 +54,10 @@ magnitude.
 ### Priors
 
 ``` math
-
 \mu \sim \mathcal{N}(0, 1), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
 ```
 
 ``` math
-
 \gamma_0, \gamma_1 \sim \mathcal{N}(0, 1), \qquad \rho \sim \text{Uniform}(-1, 1)
 ```
 
@@ -69,6 +65,7 @@ Informative priors can be supplied via
 [`prior_copas()`](https://blmoran.github.io/bayesma/reference/prior_bias.md):
 
 ``` r
+
 #| eval: false
 fit_copas <- bayesma(
   data,
@@ -89,7 +86,6 @@ two-tailed p-value. Studies are retained with probability $`\omega_j`$
 if their p-value falls in interval $`j`$:
 
 ``` math
-
 p(\text{study observed} \mid p_i) = \omega_j, \quad p_i \in (a_{j-1},\; a_j]
 ```
 
@@ -101,7 +97,6 @@ estimate.
 cut-points at $`.025,\; .05,\; .10,\; .25,\; .50,\; 1.0`$:
 
 ``` math
-
 \omega_1 \geq \omega_2 \geq \cdots \geq \omega_6 = 1
 ```
 
@@ -116,7 +111,6 @@ The weight parameters are assigned a Dirichlet prior to ensure proper
 identification:
 
 ``` math
-
 (\omega_1, \ldots, \omega_5) \sim \text{Dirichlet}(\mathbf{1})
 ```
 
@@ -126,6 +120,7 @@ Custom weights can be specified via
 ### One-sided vs. two-sided step function
 
 ``` r
+
 #| eval: false
 fit_wf1 <- bayesma(
   data,
@@ -146,6 +141,7 @@ when effects can be in either direction.
 ## Fitting and comparing selection models
 
 ``` r
+
 #| eval: false
 fit_re    <- bayesma(data)
 fit_copas <- bayesma(data, model = "copas")
@@ -328,6 +324,7 @@ $`(\gamma_0, \gamma_1)`$ values via
 ## How bayesma calls these models
 
 ``` r
+
 # Vevea-Hedges
 bayesma(
   data,

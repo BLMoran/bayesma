@@ -242,44 +242,103 @@
 <h3 id="fit-a-random-effects-meta-analysis-binary-outcome">Fit a random-effects meta-analysis (binary outcome)<a class="anchor" aria-label="anchor" href="#fit-a-random-effects-meta-analysis-binary-outcome"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">one_stage_re</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  data       <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  studyvar   <span class="op">=</span> <span class="st">"Author"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  studyvar  <span class="op">=</span> <span class="st">"Author"</span>,</span>
 <span>  event_ctrl <span class="op">=</span> <span class="st">"Event_Control"</span>,</span>
-<span>  event_int  <span class="op">=</span> <span class="st">"Event_Intervention"</span>,</span>
-<span>  n_ctrl     <span class="op">=</span> <span class="st">"N_Control"</span>,</span>
-<span>  n_int      <span class="op">=</span> <span class="st">"N_Intervention"</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="st">"Event_Intervention"</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="st">"N_Control"</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="st">"N_Intervention"</span>,</span>
 <span>  likelihood <span class="op">=</span> <span class="st">"binomial"</span>,</span>
-<span>  estimand   <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"OR"</span>,</span>
 <span>  model_type <span class="op">=</span> <span class="st">"random_effect"</span>,</span>
-<span>  stage      <span class="op">=</span> <span class="st">"one_stage"</span>,</span>
-<span>  mu_prior   <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  tau_prior  <span class="op">=</span> <span class="fu"><a href="reference/priors.html">half_cauchy</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span></span>
+<span>  stage <span class="op">=</span> <span class="st">"one_stage"</span>,</span>
+<span>  mu_prior <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  tau_prior <span class="op">=</span> <span class="fu"><a href="reference/priors.html">half_cauchy</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/bayesma.png" width="413"></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a> Likelihood<span class="sc">:</span> binomial </span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>     Stage<span class="sc">:</span> one_stage </span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>     Model<span class="sc">:</span> <span class="fu">random_effect</span> (normal random effects)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  Estimand<span class="sc">:</span> OR </span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    Studies<span class="sc">:</span> <span class="dv">12</span> </span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>      Draws<span class="sc">:</span> <span class="dv">1</span> chains, each with iter_sampling <span class="ot">=</span> <span class="dv">1000</span>; warmup <span class="ot">=</span> <span class="dv">1000</span>;</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>             total post<span class="sc">-</span>warmup draws <span class="ot">=</span> <span class="dv">1000</span> </span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>Priors<span class="sc">:</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  mu<span class="sc">:</span> <span class="fu">N</span>(<span class="dv">0</span>, <span class="dv">1</span>) </span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  tau<span class="sc">:</span> <span class="fu">HC</span>(<span class="dv">0</span>, <span class="fl">0.5</span>) </span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  <span class="fu">gamma</span> (baseline)<span class="sc">:</span> <span class="fu">N</span>(<span class="dv">0</span>, <span class="dv">10</span>) </span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>Pooled <span class="fu">Effect</span> (log_or)<span class="sc">:</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>   Estimate Est.Error  Q2<span class="fl">.5</span> Q97<span class="fl">.5</span> Bulk_ESS Tail_ESS Rhat</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>mu    <span class="sc">-</span><span class="fl">0.64</span>      <span class="fl">0.14</span> <span class="sc">-</span><span class="fl">0.92</span> <span class="sc">-</span><span class="fl">0.39</span>     <span class="dv">2944</span>     <span class="dv">2762</span> <span class="fl">1.00</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>Heterogeneity<span class="sc">:</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>    Estimate Est.Error Q2<span class="fl">.5</span> Q97<span class="fl">.5</span> Bulk_ESS Tail_ESS Rhat</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>tau     <span class="fl">0.15</span>      <span class="fl">0.13</span> <span class="fl">0.01</span>  <span class="fl">0.51</span>     <span class="dv">1393</span>     <span class="dv">1687</span> <span class="fl">1.00</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>Draws were sampled using CmdStan. For each parameter, Bulk_ESS</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>and Tail_ESS are effective sample size measures, and Rhat is the</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>potential scale reduction factor on split <span class="fu">chains</span> (at convergence, <span class="at">Rhat =</span> <span class="dv">1</span>).</span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="bayesian-egger-regression-and-funnel-plot">Bayesian Egger regression and funnel plot<a class="anchor" aria-label="anchor" href="#bayesian-egger-regression-and-funnel-plot"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">egger_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/egger.html">egger</a></span><span class="op">(</span></span>
-<span>  data       <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  studyvar   <span class="op">=</span> <span class="st">"Author"</span>,</span>
-<span>  event_ctrl <span class="op">=</span> <span class="st">"Event_Control"</span>,</span>
-<span>  event_int  <span class="op">=</span> <span class="st">"Event_Intervention"</span>,</span>
-<span>  n_ctrl     <span class="op">=</span> <span class="st">"N_Control"</span>,</span>
-<span>  n_int      <span class="op">=</span> <span class="st">"N_Intervention"</span>,</span>
-<span>  likelihood <span class="op">=</span> <span class="st">"binomial"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/egger.png" width="481"></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">egger_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/egger.html">egger</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  studyvar <span class="op">=</span> <span class="st">"Author"</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="st">"Event_Control"</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="st">"Event_Intervention"</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="st">"N_Control"</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="st">"N_Intervention"</span>,</span>
+<span>  likelihood <span class="op">=</span> <span class="st">"binomial"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">egger_fit</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a> Likelihood<span class="sc">:</span> binomial </span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>    Measure<span class="sc">:</span> log<span class="sc">-</span>OR </span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>Heterogeneity<span class="sc">:</span> multiplicative </span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    Studies<span class="sc">:</span> <span class="dv">12</span> </span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>      Draws<span class="sc">:</span> <span class="dv">1</span> chains, each with iter_sampling <span class="ot">=</span> <span class="dv">4000</span>; warmup <span class="ot">=</span> <span class="dv">2000</span>;</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>             total post<span class="sc">-</span>warmup draws <span class="ot">=</span> <span class="dv">4000</span> </span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>Priors<span class="sc">:</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  alpha<span class="sc">:</span> <span class="fu">N</span>(<span class="dv">0</span>, <span class="dv">100</span>) </span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>   beta<span class="sc">:</span> <span class="fu">N</span>(<span class="dv">0</span>, <span class="dv">100</span>) </span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  kappa<span class="sc">:</span> <span class="fu">U</span>(<span class="dv">0</span>, <span class="dv">2</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>Regression Coefficients<span class="sc">:</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>      Estimate Est.Error   Q5<span class="fl">.0</span>  Q95<span class="fl">.0</span> Bulk_ESS Tail_ESS  Rhat</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>alpha   <span class="sc">-</span><span class="fl">0.144</span>     <span class="fl">0.411</span> <span class="sc">-</span><span class="fl">0.857</span>  <span class="fl">0.530</span>     <span class="dv">3149</span>     <span class="dv">4409</span> <span class="fl">1.000</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>beta    <span class="sc">-</span><span class="fl">1.238</span>     <span class="fl">0.985</span> <span class="sc">-</span><span class="fl">2.863</span>  <span class="fl">0.461</span>     <span class="dv">3021</span>     <span class="dv">4691</span> <span class="fl">1.000</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>kappa    <span class="fl">0.921</span>     <span class="fl">0.221</span>  <span class="fl">0.647</span>  <span class="fl">1.452</span>     <span class="dv">5991</span>     <span class="dv">3617</span> <span class="fl">1.000</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>d       <span class="sc">-</span><span class="fl">0.728</span>     <span class="fl">0.135</span> <span class="sc">-</span><span class="fl">0.983</span> <span class="sc">-</span><span class="fl">0.505</span>     <span class="dv">4388</span>     <span class="dv">7072</span> <span class="fl">1.000</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>tau      <span class="fl">0.182</span>     <span class="fl">0.147</span>  <span class="fl">0.029</span>  <span class="fl">0.519</span>      <span class="dv">418</span>      <span class="dv">213</span> <span class="fl">1.001</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>Egger<span class="st">'s Test (90% CrI):</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="st">Posterior probability of negative small-study effect: 89.1%</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="st">Moderate evidence of negative small-study effects:</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="st">  - studies with larger SE tend to show more negative effects</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="st">  - This pattern could suggest missing studies with positive/null results.</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="st">90% CrI for beta: [-2.863, 0.461]</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="st">Note: While the 90% CrI includes zero, there is still a 89% posterior probability</span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="st">of a negative effect. Consider this probabilistic evidence rather than a binary decision. </span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="st">Draws were sampled using CmdStan. For each parameter, Bulk_ESS</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="st">and Tail_ESS are effective sample size measures, and Rhat is the</span></span>
+<span id="cb6-35"><a href="#cb6-35" tabindex="-1"></a><span class="st">potential scale reduction factor on split chains (at convergence, Rhat = 1).</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/egger_plot.html">egger_plot</a></span><span class="op">(</span><span class="va">egger_fit</span>, type <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/egger_plot.png" width="541"></p>
+<p><img src="README_files/figure-gfm/egger_plot-1.png"><!-- --></p>
 </div>
 <div class="section level3">
 <h3 id="forest-plot">Forest plot<a class="anchor" aria-label="anchor" href="#forest-plot"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/forest.html">forest</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
@@ -293,7 +352,7 @@
 <div class="section level3">
 <h3 id="subgroup-analysis">Subgroup analysis<a class="anchor" aria-label="anchor" href="#subgroup-analysis"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/forest.html">forest</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
@@ -310,7 +369,7 @@
 <div class="section level3">
 <h3 id="risk-of-bias-columns">Risk of bias columns<a class="anchor" aria-label="anchor" href="#risk-of-bias-columns"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/forest.html">forest</a></span><span class="op">(</span></span>
 <span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
@@ -326,10 +385,10 @@
 <div class="section level3">
 <h3 id="standalone-risk-of-bias-plot">Standalone risk of bias plot<a class="anchor" aria-label="anchor" href="#standalone-risk-of-bias-plot"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/rob_plot.html">rob_plot</a></span><span class="op">(</span></span>
-<span>  data           <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  rob_tool       <span class="op">=</span> <span class="st">"rob2"</span>,</span>
+<span>  data  <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  rob_tool <span class="op">=</span> <span class="st">"rob2"</span>,</span>
 <span>  add_rob_legend <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/rob_viz.png" width="524"></p>
@@ -337,17 +396,17 @@
 <div class="section level3">
 <h3 id="overall-posterior-plot">Overall posterior plot<a class="anchor" aria-label="anchor" href="#overall-posterior-plot"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/overall_plot.html">overall_plot</a></span><span class="op">(</span></span>
-<span>  data             <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  model            <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
-<span>  estimand         <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>  studyvar         <span class="op">=</span> <span class="st">"Author"</span>,</span>
-<span>  incl_tau         <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_mu_prior    <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_tau_prior   <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  mu_xlim          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">3.5</span><span class="op">)</span>,</span>
-<span>  tau_xlim         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  studyvar <span class="op">=</span>  <span class="va">Author</span>,</span>
+<span>  incl_tau <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  incl_mu_prior <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  incl_tau_prior <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  mu_xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">3.5</span><span class="op">)</span>,</span>
+<span>  tau_xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  plot_arrangement <span class="op">=</span> <span class="st">"vertical"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/overall_plot.png"></p>
@@ -355,47 +414,46 @@
 <div class="section level3">
 <h3 id="sensitivity-analysis">Sensitivity analysis<a class="anchor" aria-label="anchor" href="#sensitivity-analysis"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/sensitivity_plot.html">sensitivity_plot</a></span><span class="op">(</span></span>
-<span>  model           <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
-<span>  data            <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  estimand        <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>  studyvar        <span class="op">=</span> <span class="va">Author</span>,</span>
-<span>  rob_var         <span class="op">=</span> <span class="va">Overall</span>,</span>
+<span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
+<span>  data  <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  studyvar <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  rob_var <span class="op">=</span> <span class="va">Overall</span>,</span>
 <span>  exclude_high_rob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  incl_pet_peese  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_mixture    <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_bma        <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  model_bma       <span class="op">=</span> <span class="va">robma_fits_bin</span>,</span>
-<span>  priors          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    vague       <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
-<span>    weakreg     <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    informative <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  xlim            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
-<span>  add_null_range  <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  incl_mixture <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  incl_bma  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  model_bma <span class="op">=</span> <span class="va">robma_fits_bin</span>,</span>
+<span>  priors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    vague <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">10</span><span class="op">)</span>,</span>
+<span>    weakreg <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    informative <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
+<span>  add_null_range <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/sens_plot.png"></p>
 </div>
 <div class="section level3">
 <h3 id="ecdf-plot">ECDF plot<a class="anchor" aria-label="anchor" href="#ecdf-plot"></a>
 </h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ecdf_plot</span><span class="op">(</span></span>
-<span>  model            <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
-<span>  data             <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
-<span>  estimand         <span class="op">=</span> <span class="st">"OR"</span>,</span>
-<span>  studyvar         <span class="op">=</span> <span class="va">Author</span>,</span>
-<span>  rob_var          <span class="op">=</span> <span class="va">Overall</span>,</span>
+<span>  model <span class="op">=</span> <span class="va">one_stage_re</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">binary_outcome</span>,</span>
+<span>  estimand <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  studyvar <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  rob_var <span class="op">=</span> <span class="va">Overall</span>,</span>
 <span>  exclude_high_rob <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_pet_peese   <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_mixture     <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  incl_bma         <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  model_bma        <span class="op">=</span> <span class="va">robma_fits_bin</span>,</span>
-<span>  priors           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>weakreg <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  xlim             <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
-<span>  add_null_range   <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  prob_reference   <span class="op">=</span> <span class="st">"null"</span></span>
+<span>  incl_pet_peese <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  incl_mixture <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  incl_bma <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  model_bma <span class="op">=</span> <span class="va">robma_fits_bin</span>,</span>
+<span>  priors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>weakreg <span class="op">=</span> <span class="fu"><a href="reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
+<span>  add_null_range <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  prob_reference <span class="op">=</span> <span class="st">"null"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/ecdf_plot.png"></p>
 </div>
@@ -546,13 +604,13 @@
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>If you use bayesma in your research, please cite:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="sc">@</span>Manual{,</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  title  <span class="ot">=</span> {bayesma<span class="sc">:</span> Bayesian Meta<span class="sc">-</span>Analysis using Stan <span class="cf">in</span> R},</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  author <span class="ot">=</span> {Benjamin Moran and Thomas Payne},</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  year   <span class="ot">=</span> {<span class="dv">2026</span>},</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  note   <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="dv">0</span>.<span class="fl">0.9000</span>},</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  url    <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>BLMoran<span class="sc">/</span>bayesma},</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="sc">@</span>Manual{,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  title  <span class="ot">=</span> {bayesma<span class="sc">:</span> Bayesian Meta<span class="sc">-</span>Analysis using Stan <span class="cf">in</span> R},</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  author <span class="ot">=</span> {Benjamin Moran and Thomas Payne},</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  year   <span class="ot">=</span> {<span class="dv">2026</span>},</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  note   <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="dv">0</span>.<span class="fl">0.9000</span>},</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  url    <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>BLMoran<span class="sc">/</span>bayesma},</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="feedback-issues-and-contributing">Feedback, Issues, and Contributing<a class="anchor" aria-label="anchor" href="#feedback-issues-and-contributing"></a>

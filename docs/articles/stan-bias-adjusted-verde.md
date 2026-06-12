@@ -16,33 +16,28 @@ for the statistical rationale.
 **Decomposition:**
 
 ``` math
-
 y_i = \theta_i + b_i + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, s_i^2)
 ```
 
 **True effects:**
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu, \tau^2)
 ```
 
 **Bias component:**
 
 ``` math
-
 b_i \sim \mathcal{N}(\rho_i \cdot \xi,\, \sigma_b^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 ``` math
-
 \xi \sim \mathcal{N}(0,\, 0.5), \qquad \sigma_b \sim \text{Half-Normal}(0,\, 0.5)
 ```
 
@@ -92,6 +87,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type  = "bias_corrected",

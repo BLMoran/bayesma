@@ -12,28 +12,24 @@ effects $`y_i`$ are noisy realisations of $`\theta_i`$.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Random effects:**
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu,\, \tau^2) \quad \Longleftrightarrow \quad \theta_i = \mu + \tau z_i, \quad z_i \sim \mathcal{N}(0, 1)
 ```
 
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 **Derived quantities:**
 
 ``` math
-
 u_i = \tau z_i \quad (\text{study-level deviation}), \qquad b\_\text{Intercept} = \mu
 ```
 
@@ -84,6 +80,7 @@ substantial prior mass below $`\tau = 1`$ while allowing larger values.
 It can be changed with `tau_prior`:
 
 ``` r
+
 bayesma(data, model_type = "random_effect", tau_prior = half_normal(0, 0.25))
 ```
 

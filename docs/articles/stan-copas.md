@@ -13,14 +13,12 @@ effect and the selection mechanism jointly.
 **Outcome model:**
 
 ``` math
-
 y_i = \mu + \epsilon_i, \quad \epsilon_i \sim \mathcal{N}(0,\, s_i^2 + \tau^2)
 ```
 
 **Selection mechanism:**
 
 ``` math
-
 P(\text{published}_i \mid \gamma) = \Phi\!\left(\gamma_0 + \frac{\gamma_1}{s_i}\right)
 ```
 
@@ -34,7 +32,6 @@ The outcome $`y_i`$ and the selection indicator $`\delta_i = 1`$ are
 jointly modelled as a bivariate normal:
 
 ``` math
-
 \begin{pmatrix} y_i \\ \delta_i^* \end{pmatrix} \sim \mathcal{N}_2\!\left(\begin{pmatrix} \mu \\ \gamma_0 + \gamma_1/s_i \end{pmatrix}, \begin{pmatrix} s_i^2 + \tau^2 & \rho \sigma_y \\ \rho \sigma_y & 1 \end{pmatrix}\right)
 ```
 
@@ -45,7 +42,6 @@ $`\delta_i^* > 0 \Rightarrow \delta_i = 1`$.
 The observed-data likelihood (conditioning on $`\delta_i = 1`$) is:
 
 ``` math
-
 p(y_i \mid \delta_i = 1) \propto \phi\!\left(\frac{y_i - \mu}{\sigma_i}\right) \cdot \Phi\!\left(\frac{\gamma_0 + \gamma_1/s_i + \rho(y_i - \mu)/\sigma_i}{\sqrt{1 - \rho^2}}\right)
 ```
 
@@ -54,7 +50,6 @@ where $`\sigma_i^2 = s_i^2 + \tau^2`$.
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \gamma_0 \sim \mathcal{N}(0,\, 1), \qquad \gamma_1 \sim \text{Half-Normal}(0,\, 1), \qquad \rho \sim \text{Uniform}(-1,\, 1)
 ```
 
@@ -100,6 +95,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type = "selection_copas",
@@ -124,6 +120,7 @@ $`\gamma_0`$ or $`\rho`$. **bayesma** provides a sensitivity plot over a
 grid of $`(\gamma_0, \gamma_1)`$ values:
 
 ``` r
+
 sensitivity_plot(fit_copas, type = "copas_grid")
 ```
 

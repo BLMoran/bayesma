@@ -95,8 +95,9 @@ Functions for specifying prior distributions.
   [`dirichlet()`](https://blmoran.github.io/bayesma/reference/priors.md)
   [`beta()`](https://blmoran.github.io/bayesma/reference/priors.md)
   [`scaled_inv_chi_sq()`](https://blmoran.github.io/bayesma/reference/priors.md)
-  [`lkj()`](https://blmoran.github.io/bayesma/reference/priors.md) :
-  Prior distribution constructors
+  [`lkj()`](https://blmoran.github.io/bayesma/reference/priors.md)
+  [`inv_gamma()`](https://blmoran.github.io/bayesma/reference/priors.md)
+  : Prior distribution constructors
 - [`prior_bias()`](https://blmoran.github.io/bayesma/reference/prior_bias.md)
   [`prior_weight_function()`](https://blmoran.github.io/bayesma/reference/prior_bias.md)
   [`prior_pet()`](https://blmoran.github.io/bayesma/reference/prior_bias.md)

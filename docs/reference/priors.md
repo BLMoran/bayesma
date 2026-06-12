@@ -31,6 +31,8 @@ beta(alpha, beta)
 scaled_inv_chi_sq(df, scale)
 
 lkj(eta)
+
+inv_gamma(shape, scale)
 ```
 
 ## Arguments
@@ -49,8 +51,7 @@ lkj(eta)
 
 - scale:
 
-  Numeric. Scale of a Cauchy, Student-t, or scaled inverse chi-squared
-  prior.
+  Numeric. Scale parameter β of an inverse-gamma prior.
 
 - df:
 
@@ -79,7 +80,18 @@ lkj(eta)
   uniform; `eta > 1` concentrates toward the identity; `eta < 1`
   concentrates toward perfect correlation.
 
+- shape:
+
+  Numeric. Shape parameter α of an inverse-gamma prior.
+
 ## Value
 
 A `bayesma_prior` object: a list with the family name and
 hyperparameters.
+
+## Details
+
+`inv_gamma(shape, scale)` corresponds to the Stan distribution
+`inv_gamma(alpha, beta)` with density proportional to \\x^{-\alpha - 1}
+\exp(-\beta / x)\\. The default `inv_gamma(1, 0.15)` matches RoBMA's
+default heterogeneity prior (Bartoš et al. 2021, PSMA ensemble).

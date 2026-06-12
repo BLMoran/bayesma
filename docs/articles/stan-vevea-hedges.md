@@ -19,7 +19,6 @@ $`\{0.025, 0.05, 0.10, 0.25, 0.50, 1.0\}`$.
 **Selection weights:**
 
 ``` math
-
 w_j = P(\text{published} \mid p_i \in (c_{j-1}, c_j])
 ```
 
@@ -29,7 +28,6 @@ so $`w_1 = 1`$ (studies with $`p < 0.025`$ are always published).
 **Weighted likelihood:**
 
 ``` math
-
 L(\mu, \tau, \mathbf{w} \mid \mathbf{y}) = \prod_{i=1}^{k} \frac{w_{b(i)} \cdot p(y_i \mid \mu, \tau)}{\sum_{j=1}^{J} w_j \cdot P(p_i \in (c_{j-1}, c_j] \mid \mu, \tau)}
 ```
 
@@ -40,7 +38,6 @@ falling in each bin under the model.
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5), \qquad w_j \sim \text{Beta}(1,\, 1) \text{ for } j > 1
 ```
 
@@ -89,6 +86,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type       = "selection_weight",

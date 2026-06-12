@@ -223,6 +223,7 @@ false positive rate. *Research Synthesis Methods*, 11(4):535-552.
 ## Examples
 
 ``` r
+
 # Example with binary outcome data
 result <- bayesma_egger(
   data = my_meta_data,

@@ -27,14 +27,12 @@ Each study $`i`$ has a latent bias indicator $`I_i \in \{0, 1\}`$, where
 $`I_i = 1`$ means the study is biased. The observed effect is:
 
 ``` math
-
 y_i \mid I_i \sim \mathcal{N}\!\left(\theta_i^B,\; s_i^2\right)
 ```
 
 where the apparent effect under bias is
 
 ``` math
-
 \theta_i^B = \theta_i + I_i \cdot \beta_i
 ```
 
@@ -49,14 +47,12 @@ where the apparent effect under bias is
 True effects are exchangeable across studies:
 
 ``` math
-
 \theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
 ```
 
 Bias magnitudes are also treated as random:
 
 ``` math
-
 \beta_i \mid \mu_\beta, \tau_\beta \sim \mathcal{N}(\mu_\beta,\; \tau_\beta^2), \quad \mu_\beta \geq 0
 ```
 
@@ -66,7 +62,6 @@ inflates rather than deflates effects.
 Bias prevalence:
 
 ``` math
-
 I_i \mid \phi \sim \text{Bernoulli}(\phi), \qquad \phi \sim \text{Beta}(1,\; 4)
 ```
 
@@ -77,12 +72,10 @@ systematic review are not severely biased.
 ### Priors
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
 ``` math
-
 \mu_\beta \sim \text{Half-Normal}(0,\; 0.5), \qquad \tau_\beta \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
@@ -94,13 +87,13 @@ probability $`\phi_i`$ can be informed by risk-of-bias assessments
 studies receive a higher prior probability of being biased:
 
 ``` math
-
 \text{logit}(\phi_i) = \alpha + \gamma \cdot \text{RoB}_i
 ```
 
 where $`\text{RoB}_i`$ is a numeric risk-of-bias score for study $`i`$.
 
 ``` r
+
 #| eval: false
 fit_jung <- bayesma(
   data,
@@ -115,6 +108,7 @@ original formulation).
 ## Fitting the model
 
 ``` r
+
 #| eval: false
 # Without RoB scores (Verde 2021 version)
 fit_verde <- bayesma(data, model = "jung_aloe")
@@ -147,6 +141,7 @@ bias.
 ## Comparing with the uncorrected model
 
 ``` r
+
 #| eval: false
 fit_re   <- bayesma(data)
 fit_jung <- bayesma(data, model = "jung_aloe", rob_scores = data$rob_score)
@@ -166,6 +161,7 @@ from
 can be passed directly:
 
 ``` r
+
 #| eval: false
 rob <- inspect_sr(data)
 fit_jung <- bayesma(data, model = "jung_aloe", rob_scores = rob$rob_score)
@@ -262,6 +258,7 @@ $`\xi_d`$ for shrinkage towards zero.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type      = "bias_corrected",

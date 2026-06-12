@@ -92,45 +92,104 @@ diagram](man/figures/workflow-diagram.png)](https://blmoran.github.io/bayesma/ar
 ### Fit a random-effects meta-analysis (binary outcome)
 
 ``` r
-one_stage_re <- bayesma(
-  data       = binary_outcome,
-  studyvar   = "Author",
+bayesma(
+  data = binary_outcome,
+  studyvar  = "Author",
   event_ctrl = "Event_Control",
-  event_int  = "Event_Intervention",
-  n_ctrl     = "N_Control",
-  n_int      = "N_Intervention",
+  event_int = "Event_Intervention",
+  n_ctrl = "N_Control",
+  n_int = "N_Intervention",
   likelihood = "binomial",
-  estimand   = "OR",
+  estimand = "OR",
   model_type = "random_effect",
-  stage      = "one_stage",
-  mu_prior   = normal(0, 1),
-  tau_prior  = half_cauchy(0, 0.5)
+  stage = "one_stage",
+  mu_prior = normal(0, 1),
+  tau_prior = half_cauchy(0, 0.5)
 )
 ```
 
-<img src="man/figures/bayesma.png" width="413" />
+     Likelihood: binomial 
+         Stage: one_stage 
+         Model: random_effect (normal random effects)
+      Estimand: OR 
+        Studies: 12 
+          Draws: 1 chains, each with iter_sampling = 1000; warmup = 1000;
+                 total post-warmup draws = 1000 
+
+    Priors:
+      mu: N(0, 1) 
+      tau: HC(0, 0.5) 
+      gamma (baseline): N(0, 10) 
+
+    Pooled Effect (log_or):
+       Estimate Est.Error  Q2.5 Q97.5 Bulk_ESS Tail_ESS Rhat
+    mu    -0.64      0.14 -0.92 -0.39     2944     2762 1.00
+
+    Heterogeneity:
+        Estimate Est.Error Q2.5 Q97.5 Bulk_ESS Tail_ESS Rhat
+    tau     0.15      0.13 0.01  0.51     1393     1687 1.00
+
+    Draws were sampled using CmdStan. For each parameter, Bulk_ESS
+    and Tail_ESS are effective sample size measures, and Rhat is the
+    potential scale reduction factor on split chains (at convergence, Rhat = 1).
 
 ### Bayesian Egger regression and funnel plot
 
 ``` r
 egger_fit <- egger(
-  data       = binary_outcome,
-  studyvar   = "Author",
+  data = binary_outcome,
+  studyvar = "Author",
   event_ctrl = "Event_Control",
-  event_int  = "Event_Intervention",
-  n_ctrl     = "N_Control",
-  n_int      = "N_Intervention",
+  event_int = "Event_Intervention",
+  n_ctrl = "N_Control",
+  n_int = "N_Intervention",
   likelihood = "binomial"
 )
+
+summary(egger_fit)
 ```
 
-<img src="man/figures/egger.png" width="481" />
+     Likelihood: binomial 
+        Measure: log-OR 
+    Heterogeneity: multiplicative 
+        Studies: 12 
+          Draws: 1 chains, each with iter_sampling = 4000; warmup = 2000;
+                 total post-warmup draws = 4000 
+
+    Priors:
+      alpha: N(0, 100) 
+       beta: N(0, 100) 
+      kappa: U(0, 2)
+
+    Regression Coefficients:
+          Estimate Est.Error   Q5.0  Q95.0 Bulk_ESS Tail_ESS  Rhat
+    alpha   -0.144     0.411 -0.857  0.530     3149     4409 1.000
+    beta    -1.238     0.985 -2.863  0.461     3021     4691 1.000
+    kappa    0.921     0.221  0.647  1.452     5991     3617 1.000
+    d       -0.728     0.135 -0.983 -0.505     4388     7072 1.000
+    tau      0.182     0.147  0.029  0.519      418      213 1.001
+
+    Egger's Test (90% CrI):
+    Posterior probability of negative small-study effect: 89.1%
+
+    Moderate evidence of negative small-study effects:
+      - studies with larger SE tend to show more negative effects
+      - This pattern could suggest missing studies with positive/null results.
+
+    90% CrI for beta: [-2.863, 0.461]
+
+    Note: While the 90% CrI includes zero, there is still a 89% posterior probability
+    of a negative effect. Consider this probabilistic evidence rather than a binary decision. 
+
+    Draws were sampled using CmdStan. For each parameter, Bulk_ESS
+    and Tail_ESS are effective sample size measures, and Rhat is the
+    potential scale reduction factor on split chains (at convergence, Rhat = 1).
 
 ``` r
 egger_plot(egger_fit, type = "both")
 ```
 
-<img src="man/figures/egger_plot.png" width="541" />
+![](README_files/figure-gfm/egger_plot-1.png)<!-- -->
 
 ### Forest plot
 
@@ -186,8 +245,8 @@ forest(
 
 ``` r
 rob_plot(
-  data           = binary_outcome,
-  rob_tool       = "rob2",
+  data  = binary_outcome,
+  rob_tool = "rob2",
   add_rob_legend = TRUE
 )
 ```
@@ -198,15 +257,15 @@ rob_plot(
 
 ``` r
 overall_plot(
-  data             = binary_outcome,
-  model            = one_stage_re,
-  estimand         = "OR",
-  studyvar         = "Author",
-  incl_tau         = TRUE,
-  incl_mu_prior    = TRUE,
-  incl_tau_prior   = TRUE,
-  mu_xlim          = c(0.1, 3.5),
-  tau_xlim         = c(0, 1),
+  data = binary_outcome,
+  model = one_stage_re,
+  estimand = "OR",
+  studyvar =  Author,
+  incl_tau = TRUE,
+  incl_mu_prior = TRUE,
+  incl_tau_prior = TRUE,
+  mu_xlim = c(0.1, 3.5),
+  tau_xlim = c(0, 1),
   plot_arrangement = "vertical"
 )
 ```
@@ -217,23 +276,22 @@ overall_plot(
 
 ``` r
 sensitivity_plot(
-  model           = one_stage_re,
-  data            = binary_outcome,
-  estimand        = "OR",
-  studyvar        = Author,
-  rob_var         = Overall,
+  model = one_stage_re,
+  data  = binary_outcome,
+  estimand = "OR",
+  studyvar = Author,
+  rob_var = Overall,
   exclude_high_rob = TRUE,
   incl_pet_peese  = TRUE,
-  incl_mixture    = TRUE,
-  incl_bma        = TRUE,
-  model_bma       = robma_fits_bin,
-  priors          = list(
-    vague       = normal(0, 10),
-    weakreg     = normal(0, 1),
-    informative = normal(0, 0.5)
-  ),
-  xlim            = c(0.25, 1.5),
-  add_null_range  = TRUE
+  incl_mixture = TRUE,
+  incl_bma  = TRUE,
+  model_bma = robma_fits_bin,
+  priors = list(
+    vague = normal(0, 10),
+    weakreg = normal(0, 1),
+    informative = normal(0, 0.5)),
+  xlim = c(0.25, 1.5),
+  add_null_range = TRUE
 )
 ```
 
@@ -243,20 +301,20 @@ sensitivity_plot(
 
 ``` r
 ecdf_plot(
-  model            = one_stage_re,
-  data             = binary_outcome,
-  estimand         = "OR",
-  studyvar         = Author,
-  rob_var          = Overall,
+  model = one_stage_re,
+  data = binary_outcome,
+  estimand = "OR",
+  studyvar = Author,
+  rob_var = Overall,
   exclude_high_rob = TRUE,
-  incl_pet_peese   = TRUE,
-  incl_mixture     = TRUE,
-  incl_bma         = TRUE,
-  model_bma        = robma_fits_bin,
-  priors           = list(weakreg = normal(0, 1)),
-  xlim             = c(0.25, 1.5),
-  add_null_range   = TRUE,
-  prob_reference   = "null"
+  incl_pet_peese = TRUE,
+  incl_mixture = TRUE,
+  incl_bma = TRUE,
+  model_bma = robma_fits_bin,
+  priors = list(weakreg = normal(0, 1)),
+  xlim = c(0.25, 1.5),
+  add_null_range = TRUE,
+  prob_reference = "null"
 )
 ```
 

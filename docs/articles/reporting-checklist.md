@@ -143,6 +143,7 @@ See
 for the full workflow.
 
 ``` r
+
 bayesma_report(
   fit,
   output_file = "meta_analysis_report.qmd",

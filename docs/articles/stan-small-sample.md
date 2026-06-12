@@ -17,19 +17,16 @@ for the statistical rationale.
 **Likelihood (HKSJ):**
 
 ``` math
-
 y_i \mid \mu, \tau, \phi \sim t_{k-1}\!\left(\mu + u_i,\, \phi \cdot s_i\right)
 ```
 
 ``` math
-
 u_i \sim \mathcal{N}(0,\, \tau^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5), \qquad \phi \sim \text{Half-}t_3(0,\, 1)
 ```
 
@@ -80,12 +77,10 @@ distribution, effectively matching the tail behaviour of the frequentist
 $`t`$-based confidence interval:
 
 ``` math
-
 \mu \sim t_{k-1}(0,\, \sigma_\mu)
 ```
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2), \quad \theta_i \sim \mathcal{N}(\mu,\, \tau^2)
 ```
 
@@ -126,6 +121,7 @@ generated quantities {
 ## How bayesma calls these models
 
 ``` r
+
 bayesma(data, model_type = "random_effect", small_sample_adjustment = "hksj")
 bayesma(data, model_type = "random_effect", small_sample_adjustment = "t_approx")
 ```

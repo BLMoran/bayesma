@@ -14,21 +14,18 @@ from the data.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 **Random effects (mixture):**
 
 ``` math
-
 p(\theta_i) = \pi \cdot \mathcal{N}(\theta_i \mid \mu_1,\, \tau_1^2) + (1 - \pi) \cdot \mathcal{N}(\theta_i \mid \mu_2,\, \tau_2^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \pi \sim \text{Beta}(2,\, 2), \qquad \mu_j \sim \mathcal{N}(0,\, 1), \qquad \tau_j \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
@@ -78,6 +75,7 @@ generated quantities {
 Selected by `model_type = "random_effect"` with `re_dist = "mixture"`.
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

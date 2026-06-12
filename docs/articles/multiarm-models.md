@@ -24,12 +24,10 @@ treatment indicator for arm $`j`$ is $`t_{ij} \in \{0, 1, \ldots, T\}`$
 where $`T`$ is the number of active treatments.
 
 ``` math
-
 r_{ij} \sim \text{Binomial}(n_{ij},\, \pi_{ij})
 ```
 
 ``` math
-
 \text{logit}(\pi_{ij}) = \gamma_i + \sum_{t=1}^{T} \theta_t \cdot \mathbb{1}[t_{ij} = t] + \epsilon_{ij}
 ```
 
@@ -45,12 +43,10 @@ The $`\epsilon_{ij}`$ for arms within the same study are correlated.
 random effects:
 
 ``` math
-
 \boldsymbol{\epsilon}_i \sim \mathcal{N}(\mathbf{0},\, \text{diag}(\boldsymbol{\tau}) \cdot \Omega \cdot \text{diag}(\boldsymbol{\tau}))
 ```
 
 ``` math
-
 \Omega \sim \text{LKJ}(\eta)
 ```
 
@@ -63,7 +59,6 @@ arms).
 For continuous outcomes the model is analogous with a normal likelihood:
 
 ``` math
-
 y_{ij} \sim \mathcal{N}(\gamma_i + \sum_t \theta_t \cdot \mathbb{1}[t_{ij} = t] + \epsilon_{ij},\, \sigma^2)
 ```
 
@@ -80,6 +75,7 @@ $`\boldsymbol{\epsilon}_i`$.
 ## Fitting multiarm models
 
 ``` r
+
 fit <- bayesma(
   data,
   model_type = "random_effect",
@@ -101,6 +97,7 @@ Pairwise treatment contrasts $`\theta_a - \theta_b`$ can be derived from
 the joint posterior:
 
 ``` r
+
 bayesma_extract(fit, contrast = c("treatment_a", "treatment_b"))
 ```
 
@@ -197,6 +194,7 @@ Selected when `multiarm = TRUE` and `stage = "one_stage"`. The
 `rho_prior` argument sets the LKJ concentration:
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

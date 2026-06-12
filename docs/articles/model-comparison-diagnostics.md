@@ -25,14 +25,12 @@ that miss the true value). For a predictive distribution $`F_i`$ and
 observed value $`y_i`$:
 
 ``` math
-
 \text{CRPS}(F_i, y_i) = \int_{-\infty}^{\infty} \left[F_i(x) - \mathbb{1}(x \geq y_i)\right]^2 dx
 ```
 
 Lower CRPS is better. The total LOSO-CRPS is
 
 ``` math
-
 \overline{\text{CRPS}} = \frac{1}{k} \sum_{i=1}^{k} \text{CRPS}(F_{-i}, y_i)
 ```
 
@@ -56,7 +54,6 @@ widely applicable information criterion (WAIC). These approximate
 leave-one-observation-out CV on the log-score scale.
 
 ``` math
-
 \text{WAIC} = -2\left(\sum_i \log \overline{p}(y_i \mid \theta) - \sum_i \text{Var}_\theta[\log p(y_i \mid \theta)]\right)
 ```
 
@@ -68,6 +65,7 @@ unreliable; LOSO-CV is preferable for these cases.
 ## Running model comparison
 
 ``` r
+
 fit_ce  <- bayesma(data, model_type = "common_effect")
 fit_re  <- bayesma(data, model_type = "random_effect")
 fit_t   <- bayesma(data, model_type = "random_effect", re_dist = "t")
@@ -118,6 +116,7 @@ diagnostic for identifying influential outliers or subgroups that
 require separate modelling.
 
 ``` r
+
 comp$study_scores |>
   dplyr::arrange(dplyr::desc(loso_crps)) |>
   head(5)

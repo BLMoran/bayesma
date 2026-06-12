@@ -30,6 +30,7 @@ Once rendered, the output is a normal `.qmd` you can edit by hand.
 ## Quick start
 
 ``` r
+
 library(bayesma)
 
 bayesma_report(
@@ -106,6 +107,7 @@ blocks. All are optional; defaults are generic.
 Example:
 
 ``` r
+
 bayesma_report(
   ...,
   background = c(
@@ -149,6 +151,7 @@ analysis — there are no orphan headings.
 Toggles that take companion arguments:
 
 ``` r
+
 bayesma_report(
   ...,
   run_metareg  = TRUE,  moderators   = c("MeanAge", "PercentFemale"),
@@ -183,6 +186,7 @@ plot, posterior, and any downstream sensitivity / RoBMA work.
 To override automatic selection:
 
 ``` r
+
 bayesma_report(..., primary_model = "two_stage_re_hksj")
 ```
 
@@ -208,6 +212,7 @@ and reports a prior sensitivity panel covering `vague`, `weak_reg`, and
 To pass custom priors:
 
 ``` r
+
 my_priors <- list(
   weak_reg = list(
     mu_prior  = normal(0, 1),
@@ -254,6 +259,7 @@ exactly as before.
 Pass a pre-scored RoB data frame via `rob_data` when `run_rob = TRUE`:
 
 ``` r
+
 bayesma_report(..., run_rob = TRUE, rob_data = rob_2_scored)
 ```
 
@@ -268,6 +274,7 @@ message.
 Reproducing an EEG-guided anaesthesia report:
 
 ``` r
+
 library(bayesma)
 library(readxl)
 

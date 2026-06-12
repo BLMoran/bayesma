@@ -98,57 +98,7 @@ bayesma_future_pmap_dfr <- function(.l, .f, parallel = FALSE, workers = NULL, se
 }
 
 
-# ============================================================================
-# Internal: RoBMA draw extraction
-# ============================================================================
-#' @noRd
-robma_to_sensitivity_draws <- function(robma_fit,
-                                       estimand,
-                                       prior,
-                                       prior_label,
-                                       section_label = "RoBMA") {
-
-  x <- NULL
-
-  # Preferred alias if present
-  if (!is.null(robma_fit$ma_posterior)) {
-    x <- robma_fit$ma_posterior
-  }
-
-  # Your bayesma_robma output: averaged_draws$mu
-  if (is.null(x) && !is.null(robma_fit$averaged_draws)) {
-    if (is.data.frame(robma_fit$averaged_draws) && "mu" %in% names(robma_fit$averaged_draws)) {
-      x <- robma_fit$averaged_draws$mu
-    } else if (is.list(robma_fit$averaged_draws) && !is.null(robma_fit$averaged_draws$mu)) {
-      x <- robma_fit$averaged_draws$mu
-    }
-  }
-
-  # Fallback: bayesma-style draws
-  if (is.null(x) && !is.null(robma_fit$draws$mu)) {
-    x <- robma_fit$draws$mu
-  }
-
-  if (is.null(x)) {
-    cli::cli_abort(c(
-      "Could not find model-averaged posterior draws in {.arg robma_fit}.",
-      "i" = "Expected $ma_posterior, $averaged_draws$mu, or $draws$mu."
-    ))
-  }
-
-  x <- as.numeric(x)
-
-  if (estimand %in% c("OR", "RR", "HR", "IRR")) {
-    x <- exp(x)
-  }
-
-  tibble::tibble(
-    x = x,
-    prior = prior,
-    prior_label = prior_label,
-    section_label = section_label
-  )
-}
+# robma_to_sensitivity_draws() is defined in sensitivity_plot_helpers.R
 
 
 # ============================================================================

@@ -23,7 +23,6 @@ with `model = "pet_peese"`.
 PET regresses the effect estimate on its standard error:
 
 ``` math
-
 y_i = \alpha + \beta \cdot SE_i + \varepsilon_i
 ```
 
@@ -35,7 +34,6 @@ precise studies report larger effects.
 The error term allows for residual heterogeneity:
 
 ``` math
-
 \varepsilon_i \sim \mathcal{N}(0,\; s_i^2 + \tau^2)
 ```
 
@@ -49,7 +47,6 @@ some of the real effect, biasing $`\hat{\alpha}`$ downward.
 PEESE replaces the linear $`SE_i`$ term with $`SE_i^2`$:
 
 ``` math
-
 y_i = \alpha + \beta \cdot SE_i^2 + \varepsilon_i
 ```
 
@@ -62,7 +59,6 @@ suggests a non-zero effect.
 ## Priors
 
 ``` math
-
 \alpha \sim \mathcal{N}(0,\; 1), \qquad \beta \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
@@ -72,6 +68,7 @@ symmetric — it does not enforce the direction of small-study effects.
 ## Fitting PET-PEESE in bayesma
 
 ``` r
+
 #| eval: false
 fit_pet   <- bayesma(data, model = "pet")
 fit_peese <- bayesma(data, model = "peese")
@@ -95,6 +92,7 @@ The Bayesian version of this rule uses the posterior probability that
 $`\alpha_\text{PET} \neq 0`$:
 
 ``` r
+
 #| eval: false
 # Fit both
 fit_pet   <- bayesma(data, model = "pet")
@@ -201,6 +199,7 @@ informative prior on $`\tau`$ helps.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(data, model_type = "pet_peese", pet_peese_form = "peese")
 bayesma(data, model_type = "pet_peese", pet_peese_form = "pet")
 ```

@@ -23,7 +23,6 @@ Each study $`i`$ is assigned latent membership $`z_i \in \{0, 1\}`$:
 The likelihood is
 
 ``` math
-
 p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \mathcal{N}(y_i \mid \theta, \sigma_\theta^2 + s_i^2) + \pi_b \cdot \mathcal{N}(y_i \mid \mu_b, \sigma_b^2 + s_i^2)
 ```
 
@@ -45,17 +44,14 @@ negative effects, the constraint is $`\mu_b < \theta`$.
 ## Priors
 
 ``` math
-
 \theta \sim \mathcal{N}(0, 1), \qquad \sigma_\theta \sim \text{Half-Cauchy}(0, 0.5)
 ```
 
 ``` math
-
 \mu_b \sim \mathcal{N}(\theta + \delta_b, \sigma_b^2), \quad \delta_b \sim \text{Half-Normal}(0, 0.5)
 ```
 
 ``` math
-
 \sigma_b \sim \text{Half-Cauchy}(0, 0.5), \qquad \pi_b \sim \text{Beta}(1, 4)
 ```
 
@@ -76,6 +72,7 @@ assumption that most published studies are genuine.
 ## Fitting the mixture model
 
 ``` r
+
 fit_mix <- bayesma(
   data,
   model_type   = "mixture_model",
@@ -186,6 +183,7 @@ sensitivity to the prior on $`\pi_b`$.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type   = "mixture_model",

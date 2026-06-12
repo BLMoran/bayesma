@@ -12,21 +12,18 @@ errors (PEESE). The intercept estimates the effect at infinite precision
 **PET likelihood:**
 
 ``` math
-
 y_i \mid \alpha, \beta \sim \mathcal{N}(\alpha + \beta \cdot s_i,\, s_i^2 + \tau^2)
 ```
 
 **PEESE likelihood:**
 
 ``` math
-
 y_i \mid \alpha, \beta \sim \mathcal{N}(\alpha + \beta \cdot s_i^2,\, s_i^2 + \tau^2)
 ```
 
 **Priors:**
 
 ``` math
-
 \alpha \sim \mathcal{N}(0,\, 1), \qquad \beta \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
@@ -65,6 +62,7 @@ For the PET model, replace `square(se)` with `se` in both the mean and
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(data, model_type = "pet_peese", pet_peese_form = "peese")
 bayesma(data, model_type = "pet_peese", pet_peese_form = "pet")
 ```

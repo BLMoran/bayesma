@@ -31,14 +31,12 @@ The joint distribution of effects and publication indicators is modelled
 as
 
 ``` math
-
 (\theta_i, \delta_i) \sim G
 ```
 
 where $`G`$ is drawn from a Dirichlet process:
 
 ``` math
-
 G \sim \text{DP}(\alpha_0, G_0)
 ```
 
@@ -47,7 +45,6 @@ with concentration parameter $`\alpha_0`$ and base distribution $`G_0`$.
 The selection mechanism enters through the publication probability:
 
 ``` math
-
 P(\delta_i = 1 \mid \theta_i, s_i) = \pi(s_i, \theta_i)
 ```
 
@@ -58,7 +55,6 @@ $`\theta_i`$.
 The likelihood for the observed data is
 
 ``` math
-
 p(\mathbf{y} \mid G) = \prod_{i=1}^{k} \int \mathcal{N}(y_i \mid \theta_i, s_i^2) \cdot \pi(s_i, \theta_i) \cdot dG(\theta_i)
 ```
 
@@ -68,7 +64,6 @@ The primary estimand is the marginal distribution of $`\theta`$ under
 $`G`$, averaged over studies:
 
 ``` math
-
 \mu_{\text{adj}} = \mathbb{E}_G[\theta]
 ```
 
@@ -86,6 +81,7 @@ $`\text{Gamma}(1, 1)`$ prior on $`\alpha_0`$ by default.
 ## Fitting the BC-BNP model
 
 ``` r
+
 fit_bcbnp <- bayesma(
   data,
   model_type    = "bc_bnp",
@@ -120,6 +116,7 @@ posterior when $`k`$ is moderate, a sensitivity analysis over
 $`\alpha_0`$ is recommended. Compare the bias-corrected estimate across:
 
 ``` r
+
 fit_alpha1  <- bayesma(data, model_type = "bc_bnp", alpha_prior = gamma(1, 1))
 fit_alpha5  <- bayesma(data, model_type = "bc_bnp", alpha_prior = gamma(1, 0.2))
 fit_alpha10 <- bayesma(data, model_type = "bc_bnp", alpha_prior = gamma(1, 0.1))
@@ -206,6 +203,7 @@ very small.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type   = "bc_bnp",

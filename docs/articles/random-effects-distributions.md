@@ -6,7 +6,6 @@ The standard random-effects model places a Gaussian distribution on the
 study-level true effects:
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu, \tau^2)
 ```
 
@@ -23,7 +22,6 @@ two-component mixture.
 ## Gaussian (default)
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu, \tau^2)
 ```
 
@@ -35,7 +33,6 @@ to an alternative only when there is substantive or data-driven reason.
 ## Student-$`t`$
 
 ``` math
-
 \theta_i \sim t_\nu(\mu, \tau^2)
 ```
 
@@ -49,7 +46,6 @@ estimate.
 A prior on $`\nu`$ must be specified. **bayesma** uses
 
 ``` math
-
 \nu \sim \text{Gamma}(2, 0.1)
 ```
 
@@ -67,7 +63,6 @@ The Student-$`t`$ random-effects model is appropriate when:
 ## Skew-normal
 
 ``` math
-
 \theta_i \sim \text{SN}(\mu, \tau, \alpha)
 ```
 
@@ -91,7 +86,6 @@ $`\alpha \sim \mathcal{N}(0, 1)`$ by default.
 ## Two-component mixture
 
 ``` math
-
 \theta_i \sim \pi \cdot \mathcal{N}(\mu_1, \tau_1^2) + (1 - \pi) \cdot \mathcal{N}(\mu_2, \tau_2^2)
 ```
 
@@ -116,7 +110,6 @@ sensitivity analysis is essential.
 Priors:
 
 ``` math
-
 \pi \sim \text{Beta}(2, 2), \qquad
 \mu_j \sim \mathcal{N}(0, 1), \qquad
 \tau_j \sim \text{Half-Cauchy}(0, 0.5)
@@ -328,6 +321,7 @@ prior predictive simulation to verify identifiability before fitting.
 ## How bayesma calls this model
 
 ``` r
+
 # Student-t
 bayesma(
   data,

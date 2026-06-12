@@ -23,14 +23,12 @@ $`s_{it}`$. The longitudinal model has two levels.
 **Level 1 (within-study):**
 
 ``` math
-
 y_{it} \mid \theta_{it} \sim \mathcal{N}(\theta_{it},\, s_{it}^2)
 ```
 
 **Level 2 (between-study trajectory):**
 
 ``` math
-
 \theta_{it} = f(t;\, \boldsymbol{\mu}) + u_i + v_{it}
 ```
 
@@ -48,7 +46,6 @@ where:
 ### Linear trajectory
 
 ``` math
-
 f(t;\, \boldsymbol{\mu}) = \mu_0 + \mu_1 t
 ```
 
@@ -59,7 +56,6 @@ rate of change per unit time.
 ### Exponential decay
 
 ``` math
-
 f(t;\, \boldsymbol{\mu}) = \mu_\infty + (\mu_0 - \mu_\infty) e^{-\lambda t}
 ```
 
@@ -70,7 +66,6 @@ decay rate.
 ### Piecewise linear (spline)
 
 ``` math
-
 f(t;\, \boldsymbol{\mu}) = \mu_0 + \mu_1 t + \sum_j \mu_{2j} (t - \kappa_j)_+
 ```
 
@@ -80,7 +75,6 @@ Flexible enough to capture non-monotone trajectories.
 ## Priors
 
 ``` math
-
 \mu_0, \mu_1 \sim \mathcal{N}(0, 1), \quad
 \tau_u, \tau_v \sim \text{Half-Cauchy}(0, 0.5)
 ```
@@ -93,6 +87,7 @@ weakly informative choice.
 ## Fitting longitudinal models
 
 ``` r
+
 fit_lma <- bayesma(
   data,
   model_type = "random_effect",
@@ -198,6 +193,7 @@ then reduces to a random-intercept longitudinal meta-analysis.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

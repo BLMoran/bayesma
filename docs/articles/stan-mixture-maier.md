@@ -15,7 +15,6 @@ for the full statistical rationale.
 **Mixture likelihood:**
 
 ``` math
-
 p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \mathcal{N}\!\left(y_i;\, \theta,\, \sigma_\theta^2 + s_i^2\right) + \pi_b \cdot \mathcal{N}\!\left(y_i;\, \mu_b,\, \sigma_b^2 + s_i^2\right)
 ```
 
@@ -25,17 +24,14 @@ effect).
 **Priors:**
 
 ``` math
-
 \theta \sim \mathcal{N}(0,\, 1), \qquad \sigma_\theta \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 ``` math
-
 \delta_b = \mu_b - \theta \sim \text{Half-Normal}(0,\, 0.5), \qquad \sigma_b \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 ``` math
-
 \pi_b \sim \text{Beta}(1,\, 4)
 ```
 
@@ -86,6 +82,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type   = "mixture_model",

@@ -26,14 +26,12 @@ Let $`y_i`$ denote the effect estimate from study $`i = 1, \ldots, k`$,
 and $`s_i`$ its known standard error. The common-effect likelihood is
 
 ``` math
-
 y_i \mid \theta \sim \mathcal{N}(\theta,\, s_i^2)
 ```
 
 A weakly informative prior is placed on the shared effect:
 
 ``` math
-
 \theta \sim \mathcal{N}(0,\, \sigma_\theta^2)
 ```
 
@@ -44,19 +42,16 @@ $`\mathcal{N}(0, 1)`$.
 The posterior is
 
 ``` math
-
 \theta \mid \mathbf{y} \propto \mathcal{N}(0, \sigma_\theta^2) \prod_{i=1}^{k} \mathcal{N}(y_i \mid \theta, s_i^2)
 ```
 
 For a conjugate Gaussian prior the posterior is also Gaussian:
 
 ``` math
-
 \theta \mid \mathbf{y} \sim \mathcal{N}\!\left(\hat{\mu},\, \hat{\sigma}^2\right)
 ```
 
 ``` math
-
 \hat{\sigma}^{-2} = \sigma_\theta^{-2} + \sum_{i=1}^{k} s_i^{-2}, \qquad
 \hat{\mu} = \hat{\sigma}^2 \sum_{i=1}^{k} \frac{y_i}{s_i^2}
 ```
@@ -79,12 +74,10 @@ model replaces the normal approximation with the exact binomial
 likelihood:
 
 ``` math
-
 r_{ij} \sim \text{Binomial}(n_{ij},\, \pi_{ij}), \quad j \in \{\text{ctrl}, \text{trt}\}
 ```
 
 ``` math
-
 \text{logit}(\pi_{ij}) = \gamma_i + \theta \cdot \mathbb{1}[j = \text{trt}]
 ```
 
@@ -175,6 +168,7 @@ selects this model when `model_type = "common_effect"`. The data list
 passed to Stan contains:
 
 ``` r
+
 list(
   N  = nrow(data),
   y  = data$yi,       # pre-computed effect estimates

@@ -60,6 +60,7 @@ with helpers like `emit_prior_target()` and `emit_robust_likelihood()`.
 The idea would be:
 
 ``` r
+
 # Each block has its own builder
 build_data_block(stage, likelihood, use_t_likelihood, use_multi_arm, ...)
 build_parameters_block(model_type, re_dist, use_robust, ...)
@@ -391,6 +392,7 @@ If you forced them into `generate_stan_model()`, you’d end up with
 something like:
 
 ``` r
+
 if (ctx$model_family == "egger" && ctx$egger_type == "binomial" && 
     ctx$heterogeneity == "multiplicative") {
   # completely different data block

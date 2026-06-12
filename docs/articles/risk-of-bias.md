@@ -30,6 +30,7 @@ produces a traffic-light display of domain-level RoB ratings, one row
 per study.
 
 ``` r
+
 rob_plot(
   data,
   domains = c("randomisation", "deviations", "missing_data",
@@ -47,6 +48,7 @@ The simplest approach treats aggregate RoB as a study-level moderator in
 meta-regression:
 
 ``` r
+
 fit_rob <- meta_reg(
   data,
   formula    = ~ rob_score,
@@ -66,6 +68,7 @@ A targeted sensitivity analysis restricts the meta-analysis to low-risk
 studies only:
 
 ``` r
+
 low_risk <- dplyr::filter_out(data, rob_overall != "low")
 
 fit_full    <- bayesma(data,      model_type = "random_effect")

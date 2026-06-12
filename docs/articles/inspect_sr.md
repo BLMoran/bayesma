@@ -60,6 +60,7 @@ The package ships `inspect_sr_example`, an eight-trial simulated review:
 Code
 
 ``` r
+
 data(inspect_sr_example)
 
 # One row per study — manual items as columns, variable-length data as list-columns
@@ -77,6 +78,7 @@ dplyr::glimpse(dplyr::select(inspect_sr_example, study, d1_1, d2_1, d3_1, d4_1))
 Code
 
 ``` r
+
 # Baseline data for the first study
 inspect_sr_example$baseline[[1]]
 ```
@@ -89,6 +91,7 @@ inspect_sr_example$baseline[[1]]
 Code
 
 ``` r
+
 # Test statistics for a study with two tests
 inspect_sr_example$statistics[[2]]
 ```
@@ -112,8 +115,10 @@ The eight trials span a range of profiles:
 Code
 
 ``` r
+
 freq_results <- inspect_sr(inspect_sr_example, studyvar = study)
 ```
+
 
     INSPECT-SR Trustworthiness Assessment
     ==================================================
@@ -145,6 +150,7 @@ and `bayes_forest()`.
 Code
 
 ``` r
+
 # All automated check details
 inspect_sr_table(freq_results)
 ```
@@ -227,6 +233,7 @@ inspect_sr_table(freq_results)
 Code
 
 ``` r
+
 # Only failures
 inspect_sr_table(freq_results, only_failed = TRUE)
 ```
@@ -246,9 +253,10 @@ inspect_sr_table(freq_results, only_failed = TRUE)
 Code
 
 ``` r
+
 # Individual Tables
 # E.g. Callaghan study
-inspect_sr_table(freq_results, study = "Callaghan (1994)")
+inspect_sr_table(freq_results, study = "Callahan (1994)")
 ```
 
 - [Callahan (1994)](#tabset-1-1)
@@ -382,6 +390,7 @@ highlighted in red; passes in green.
 Code
 
 ``` r
+
 inspect_plot(
   freq_results,
   add_legend = TRUE,
@@ -397,6 +406,7 @@ Sort by severity:
 Code
 
 ``` r
+
 inspect_plot(freq_results, sort_studies_by = "overall",
              title = "INSPECT-SR Assessment (sorted by concern level)")
 ```
@@ -414,6 +424,7 @@ p-value) appear alongside the manual items.
 Code
 
 ``` r
+
 inspect_plot(freq_results, incl_checks = TRUE,
              title = "INSPECT-SR per-item view")
 ```
@@ -425,6 +436,7 @@ inspect_plot(freq_results, incl_checks = TRUE,
 Code
 
 ``` r
+
 inspect_summary_plot(freq_results,
                      title = "Distribution of Trustworthiness Judgements")
 ```
@@ -436,6 +448,7 @@ inspect_summary_plot(freq_results,
 Code
 
 ``` r
+
 # Primary analysis: exclude Serious concerns
 data_primary <- filter_trustworthy(
   my_meta_data, freq_results,
@@ -458,8 +471,10 @@ Pass `bayes = TRUE` to get Bayes factors instead of pass/fail:
 Code
 
 ``` r
+
 bayes_results <- inspect_sr(inspect_sr_example, studyvar = study, bayes = TRUE)
 ```
+
 
     Bayesian INSPECT-SR Trustworthiness Assessment
     ======================================================================
@@ -484,6 +499,7 @@ The per-check BFs are visible in the table:
 Code
 
 ``` r
+
 inspect_sr_table(bayes_results, only_failed = TRUE)
 ```
 
@@ -511,6 +527,7 @@ inspect_sr_table(bayes_results, only_failed = TRUE)
 Code
 
 ``` r
+
 r90 <- inspect_sr(inspect_sr_example, studyvar = study, bayes = TRUE,
                   prior_prob_trustworthy = 0.90, verbose = FALSE)
 r75 <- inspect_sr(inspect_sr_example, studyvar = study, bayes = TRUE,
@@ -547,6 +564,7 @@ impossible.
 Code
 
 ``` r
+
 grim_test(3.45, n = 20)   # consistent
 ```
 
@@ -565,6 +583,7 @@ grim_test(3.45, n = 20)   # consistent
 Code
 
 ``` r
+
 grim_test(3.47, n = 20)   # impossible
 ```
 
@@ -583,6 +602,7 @@ grim_test(3.47, n = 20)   # impossible
 Code
 
 ``` r
+
 grim_test(2.45, n = 90)   # impossible (x.x5 at n=90)
 ```
 
@@ -603,6 +623,7 @@ Bayesian version:
 Code
 
 ``` r
+
 bayes_grim_test(2.45, n = 90)
 ```
 
@@ -635,6 +656,7 @@ bayes_grim_test(2.45, n = 90)
 Code
 
 ``` r
+
 verify_pvalue("chi_sq", statistic = 4.12, df = 1, reported_p = 0.04)
 ```
 
@@ -659,6 +681,7 @@ verify_pvalue("chi_sq", statistic = 4.12, df = 1, reported_p = 0.04)
 Code
 
 ``` r
+
 verify_pvalue("chi_sq", statistic = 3.84, df = 1, reported_p = 0.004)
 ```
 
@@ -685,6 +708,7 @@ verify_pvalue("chi_sq", statistic = 3.84, df = 1, reported_p = 0.004)
 Code
 
 ``` r
+
 carlisle_test(c(0.45, 0.12, 0.78, 0.33, 0.91))
 ```
 
@@ -709,6 +733,7 @@ carlisle_test(c(0.45, 0.12, 0.78, 0.33, 0.91))
 Code
 
 ``` r
+
 carlisle_test(c(0.93, 0.81, 0.95, 0.94, 0.85, 0.95))
 ```
 
@@ -735,6 +760,7 @@ carlisle_test(c(0.93, 0.81, 0.95, 0.94, 0.85, 0.95))
 Code
 
 ``` r
+
 check_n_consistency(
   n_randomised_int = 150, n_randomised_ctrl = 150,
   n_analysed_int = 142, n_analysed_ctrl = 138,

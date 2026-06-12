@@ -40,41 +40,42 @@ get_inspect_sr_domains <- function(full_text = TRUE) {
 #' @return A gt table object.
 #' @noRd
 inspect_sr_table_fn <- function(df, font = NULL) {
-
   judgement_cols <- c("D1", "D2", "D3", "D4", "Overall")
 
-  trust_text <- c("Trust-", "worthi-", "ness", "")
   col_labels <- list(
     Study   = "Study",
-    D1      = gt::md(paste0("**", trust_text[1], "**\n", "D1")),
-    D2      = gt::md(paste0("**", trust_text[2], "**\n", "D2")),
-    D3      = gt::md(paste0("**", trust_text[3], "**\n", "D3")),
-    D4      = gt::md(paste0("**", trust_text[4], "**\n", "D4")),
-    Overall = gt::md("&nbsp;\nOverall")
+    D1      = "D1",
+    D2      = "D2",
+    D3      = "D3",
+    D4      = "D4",
+    Overall = "Overall"
   )
 
   df |>
     gt::gt() |>
     gt::cols_label(.list = col_labels) |>
-    gt::cols_align(align = "left", columns = "Study") |>
+    gt::tab_spanner(
+      label   = "Trustworthiness",
+      columns = c("D1", "D2", "D3", "D4"),
+      level   = 1
+    ) |>
+    gt::tab_style(
+      style    = gt::cell_text(weight = "bold"),
+      locations = gt::cells_column_spanners()
+    ) |>
+    gt::cols_align(align = "left",   columns = "Study") |>
     gt::cols_align(align = "center", columns = judgement_cols) |>
     gt::tab_options(
-      column_labels.font.weight = "bold",
-      table.border.top.color = "white",
-      table.border.bottom.color = "white",
-      table.font.names = font
+      column_labels.font.weight  = "bold",
+      table.border.top.color     = "white",
+      table.border.bottom.color  = "white",
+      table.font.names           = font
     ) |>
     gt::opt_table_lines(extent = "none") |>
     gt::text_case_match(
-      "Serious concerns" ~ fontawesome::fa(
-        name = "circle-xmark", fill = "#e32400", height = "1.1em"
-      ),
-      "No concerns" ~ fontawesome::fa(
-        name = "circle-check", fill = "#77bb41", height = "1.1em"
-      ),
-      "Some concerns" ~ fontawesome::fa(
-        name = "circle-exclamation", fill = "#f5ec00", height = "1.1em"
-      ),
+      "Serious concerns"  ~ fontawesome::fa("circle-xmark",        fill = "#e32400", height = "1.1em"),
+      "No concerns"       ~ fontawesome::fa("circle-check",        fill = "#77bb41", height = "1.1em"),
+      "Some concerns"     ~ fontawesome::fa("circle-exclamation",  fill = "#f5ec00", height = "1.1em"),
       .locations = gt::cells_body(columns = judgement_cols)
     ) |>
     gt::sub_missing(columns = judgement_cols, missing_text = "\u2014")

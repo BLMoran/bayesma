@@ -31,6 +31,7 @@ runs a six-stage internal pipeline:
 Any stage can be returned early for inspection:
 
 ``` r
+
 spec  <- bayesma(data, model_type = "random_effect", return_stage = "spec")
 code  <- bayesma(data, model_type = "random_effect", return_stage = "code")
 sdata <- bayesma(data, model_type = "random_effect", return_stage = "data")
@@ -96,6 +97,7 @@ behaved in the NCP.
 ## Extracting and modifying Stan code
 
 ``` r
+
 code <- bayesma(data, model_type = "random_effect", return_stage = "code")
 cat(code)
 ```
@@ -104,6 +106,7 @@ The returned string is valid Stan. It can be edited and passed back via
 `custom_model`:
 
 ``` r
+
 modified <- stringr::str_replace(
   code,
   "target \\+= cauchy_lpdf\\(tau \\| 0, 0.5\\);",
@@ -116,6 +119,7 @@ fit <- bayesma(data, custom_model = modified)
 For larger modifications, write the custom code to a `.stan` file:
 
 ``` r
+
 writeLines(code, "my_model.stan")
 # ... edit my_model.stan ...
 fit <- bayesma(data, custom_model = readLines("my_model.stan"))
@@ -127,6 +131,7 @@ fit <- bayesma(data, custom_model = readLines("my_model.stan"))
 `adapt_delta`:
 
 ``` r
+
 bayesma(data, adapt_delta = 0.99)
 ```
 

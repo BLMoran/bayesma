@@ -17,28 +17,24 @@ the statistical rationale.
 **Likelihood (marginalised over latent component assignment):**
 
 ``` math
-
 p(y_i \mid G, \pi) = \int \mathcal{N}(y_i \mid \theta, s_i^2) \cdot \pi(s_i, \theta) \cdot dG(\theta) \bigg/ C(\pi, G)
 ```
 
 **Dirichlet process approximation (truncated stick-breaking):**
 
 ``` math
-
 G \approx \sum_{h=1}^{H} \pi_h \cdot \delta_{\mu_h}, \qquad \pi_h = v_h \prod_{l < h}(1 - v_l), \qquad v_h \sim \text{Beta}(1, \alpha_0)
 ```
 
 **Component distributions:**
 
 ``` math
-
 \mu_h \sim \mathcal{N}(0,\, \sigma_h^2), \qquad \sigma_h \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 **Selection probability:**
 
 ``` math
-
 \pi(s_i, \theta) = \text{logistic}(\lambda_0 + \lambda_1 / s_i)
 ```
 
@@ -101,6 +97,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type   = "bc_bnp",

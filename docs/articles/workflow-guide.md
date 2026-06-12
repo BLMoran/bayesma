@@ -44,6 +44,7 @@ multi-arm studies). The exact columns depend on the likelihood:
 #### For Binary Outcomes (Binomial)
 
 ``` r
+
 data <- tibble::tibble(
   study = c("Author 2020", "Author 2021"),           # Study identifier
   event_int = c(10, 15),                              # Events in intervention
@@ -56,6 +57,7 @@ data <- tibble::tibble(
 #### For Continuous Outcomes (Gaussian)
 
 ``` r
+
 data <- tibble::tibble(
   study = c("Author 2020", "Author 2021"),
   mean_int = c(5.2, 6.1),                             # Intervention mean
@@ -70,6 +72,7 @@ data <- tibble::tibble(
 #### For Count Outcomes (Poisson)
 
 ``` r
+
 data <- tibble::tibble(
   study = c("Author 2020", "Author 2021"),
   event_int = c(25, 30),                              # Count, intervention
@@ -84,6 +87,7 @@ data <- tibble::tibble(
 Add a `multi_arm` column to group arms within a study:
 
 ``` r
+
 data <- tibble::tibble(
   study = rep(c("Author 2020", "Author 2020"), each = 2),  # Repeated study name
   arm = c("Arm1", "Arm2", "Arm1", "Arm2"),
@@ -97,6 +101,7 @@ data <- tibble::tibble(
 Run basic validation:
 
 ``` r
+
 # Check required columns
 bayesma::check_statistics_consistency(data, likelihood = "binomial")
 bayesma::check_n_consistency(data)
@@ -122,6 +127,7 @@ Create a data frame with study-level information and trustworthiness
 judgements:
 
 ``` r
+
 sr_data <- tibble::tibble(
   study = c("Smith 2020", "Jones 2021"),
   # D1: Post-publication notices (3 items)
@@ -158,6 +164,7 @@ sr_data <- tibble::tibble(
 ### Step 2: Run INSPECT-SR Assessment
 
 ``` r
+
 inspect_results <- bayesma::inspect_sr(sr_data, studyvar = study)
 
 # View summary
@@ -170,6 +177,7 @@ bayesma::inspect_sr_table(inspect_results, only_failed = TRUE)
 ### Step 3: Visualize Trustworthiness
 
 ``` r
+
 # Plot trustworthiness across studies
 bayesma::inspect_plot(inspect_results)
 
@@ -180,6 +188,7 @@ bayesma::inspect_summary_plot(inspect_results)
 ### Step 4: Filter for Analysis
 
 ``` r
+
 # Option 1: Exclude serious concerns
 meta_data <- bayesma::filter_trustworthy(
   data, 
@@ -206,6 +215,7 @@ outcome-driven decisions).
 ### Full Workflow in One Call
 
 ``` r
+
 primed_results <- bayesma::primed(
   data = meta_data,
   studyvar = study,
@@ -226,6 +236,7 @@ function produces:
 multiple effects, missing data
 
 ``` r
+
 # Access via:
 primed_results$summary
 ```
@@ -233,6 +244,7 @@ primed_results$summary
 **2. Dependence Structure** — How effect sizes nest within studies
 
 ``` r
+
 # Access via:
 primed_results$dependence_table  # E.g., "52 effects from 18 studies"
 ```
@@ -240,6 +252,7 @@ primed_results$dependence_table  # E.g., "52 effects from 18 studies"
 **3. Study Characteristics** — Moderator frequencies and distributions
 
 ``` r
+
 primed_results$moderator_tables
 ```
 
@@ -247,6 +260,7 @@ primed_results$moderator_tables
 completeness
 
 ``` r
+
 primed_results$auxiliary_inspection
 ```
 
@@ -254,6 +268,7 @@ primed_results$auxiliary_inspection
 summary)
 
 ``` r
+
 primed_results$es_distribution_plot
 ```
 
@@ -262,6 +277,7 @@ primed_results$es_distribution_plot
 If you prefer granular control:
 
 ``` r
+
 # Dependence structure
 meta_data |>
   dplyr::group_by(study) |>
@@ -294,6 +310,7 @@ bias domains.
 ### Prepare RoB Data
 
 ``` r
+
 rob_data <- tibble::tibble(
   study = meta_data$study,
   selection_bias = c("Low", "Unclear", "High"),         # Domain judgements
@@ -307,6 +324,7 @@ rob_data <- tibble::tibble(
 ### Visualize RoB
 
 ``` r
+
 # RoB traffic light plot
 bayesma::rob_plot(rob_data, studyvar = study)
 
@@ -334,6 +352,7 @@ effect structure, and bias-handling mechanisms.
 Fit a simple random-effects model:
 
 ``` r
+
 spec <- bayesma::bayesma_spec(
   data = meta_data,
   studyvar = study,
@@ -358,6 +377,7 @@ print(spec)
 ### With Bias Correction
 
 ``` r
+
 spec <- bayesma::bayesma_spec(
   data = meta_data,
   studyvar = study,
@@ -377,6 +397,7 @@ spec <- bayesma::bayesma_spec(
 ### With Publication Bias (Selection Model)
 
 ``` r
+
 spec <- bayesma::bayesma_spec(
   data = meta_data,
   studyvar = study,
@@ -397,6 +418,7 @@ spec <- bayesma::bayesma_spec(
 ### With Robust Outlier Mixture
 
 ``` r
+
 spec <- bayesma::bayesma_spec(
   data = meta_data,
   studyvar = study,
@@ -416,6 +438,7 @@ spec <- bayesma::bayesma_spec(
 ### For Meta-Regression (Moderation)
 
 ``` r
+
 spec <- bayesma::meta_reg_spec(
   data = meta_data,
   studyvar = study,
@@ -439,6 +462,7 @@ spec <- bayesma::meta_reg_spec(
 Fit multiple bias-handling models simultaneously:
 
 ``` r
+
 spec <- bayesma::robma_spec(
   data = meta_data,
   studyvar = study,
@@ -458,6 +482,7 @@ spec <- bayesma::robma_spec(
 Document your choices:
 
 ``` r
+
 # Visualize priors vs. possible effect sizes
 bayesma::bayesma_prior_density(
   spec,
@@ -480,6 +505,7 @@ extracts results.
 ### Standard Workflow
 
 ``` r
+
 # One-call pipeline
 fit <- bayesma::bayesma(
   data = meta_data,
@@ -512,6 +538,7 @@ print(fit)
 For more control, use individual stages:
 
 ``` r
+
 # Stage 1: Specification
 spec <- bayesma::bayesma_spec(...)
 
@@ -535,6 +562,7 @@ output <- bayesma::bayesma_output(fit, spec, effects)
 ### Meta-Regression Fitting
 
 ``` r
+
 # One call
 mreg_fit <- bayesma::meta_reg(
   data = meta_data,
@@ -562,6 +590,7 @@ mreg_output <- bayesma::meta_reg_output(mreg_fit, mreg_spec, mreg_effects)
 ### RoBMA Fitting
 
 ``` r
+
 robma_fit <- bayesma::robma(
   data = meta_data,
   studyvar = study,
@@ -583,6 +612,7 @@ print(robma_fit)
 ### Egger Regression for Publication Bias
 
 ``` r
+
 egger_fit <- bayesma::egger(
   data = meta_data,
   studyvar = study,
@@ -614,6 +644,7 @@ within-stage comparison.
 ### Compare Multiple Models
 
 ``` r
+
 fit_re <- bayesma::bayesma(
   data = meta_data,
   studyvar = study,
@@ -653,6 +684,7 @@ print(comparison)
 ### Visualization
 
 ``` r
+
 # LOSO-CRPS (continuous ranked probability score) comparison
 bayesma::compare_plot(comparison, type = "loso_crps")
 
@@ -690,6 +722,7 @@ suggests the model misrepresents the data.
 produces a single patchwork panel combining all key diagnostics:
 
 ``` r
+
 bayesma::diagnostics(fit_re)
 ```
 
@@ -706,6 +739,7 @@ The page contains six panels:
 ### Posterior Predictive Check
 
 ``` r
+
 # Default: density overlay
 bayesma::pp_check(fit_re)
 
@@ -719,6 +753,7 @@ For a **prior predictive check** (verify priors are sensible *before*
 seeing data):
 
 ``` r
+
 fit_prior <- bayesma::bayesma(
   data = meta_data,
   studyvar = study,
@@ -741,6 +776,7 @@ bayesma::pp_check(fit_prior)
 | E-BFMI        | \> 0.3  | Reparameterise or adjust priors     |
 
 ``` r
+
 # Re-run with stricter sampler settings if diagnostics flag issues
 fit_re <- bayesma::bayesma(
   data = meta_data,
@@ -764,6 +800,7 @@ and intra-class correlation.
 ### Extract Heterogeneity Estimates
 
 ``` r
+
 # From standard meta-analysis
 tau_summary <- fit |>
   bayesma::extract_summary() |>
@@ -780,6 +817,7 @@ cat("95% CrI for τ:", tau_summary$q2.5, "to", tau_summary$q97.5, "\n")
 ### Visualizations
 
 ``` r
+
 # Prior-posterior plot for tau
 bayesma::build_tau_prior_overlay(fit)
 
@@ -792,6 +830,7 @@ bayesma::bayes_forest(fit, data = meta_data)
 What to expect in a new study:
 
 ``` r
+
 # Extract predictive draws for a new study
 pred_draws <- fit$draws |>
   posterior::subset_draws(variable = "mu_new") |>
@@ -825,6 +864,7 @@ results to unbiased model.
 ### Publication Bias (Selection Models)
 
 ``` r
+
 # Fit selection model
 fit_selection <- bayesma::bayesma(
   data = meta_data,
@@ -853,6 +893,7 @@ print(comparison_bias)
 ### Small-Study Effects (PET-PEESE)
 
 ``` r
+
 # PET-PEESE regression
 fit_pet_peese <- bayesma::bayesma(
   data = meta_data,
@@ -873,6 +914,7 @@ bayesma::overall_plot(fit_pet_peese, data = meta_data)
 ### Systematic Study Bias (Bias-Corrected Model)
 
 ``` r
+
 # Bias-corrected model: assumes some studies have systematic bias
 fit_bias_corrected <- bayesma::bayesma(
   data = meta_data,
@@ -901,6 +943,7 @@ comparison_bias2 <- bayesma::compare_models(
 Fit multiple bias models simultaneously and average:
 
 ``` r
+
 robma_fit <- bayesma::robma(
   data = meta_data,
   studyvar = study,
@@ -923,6 +966,7 @@ print(robma_fit)
 Visual test for publication bias:
 
 ``` r
+
 fit_egger <- bayesma::egger(
   data = meta_data,
   studyvar = study,
@@ -948,6 +992,7 @@ print(slope_summary)
 ### Funnel Plot
 
 ``` r
+
 # Standard funnel plot
 bayesma::funnel_plot(fit_re, data = meta_data)
 
@@ -968,6 +1013,7 @@ moderators.
 ### Model Specification
 
 ``` r
+
 spec <- bayesma::meta_reg_spec(
   data = meta_data,
   studyvar = study,
@@ -993,6 +1039,7 @@ print(spec)
 ### Fitting
 
 ``` r
+
 mreg_fit <- bayesma::meta_reg(
   data = meta_data,
   studyvar = study,
@@ -1013,6 +1060,7 @@ print(mreg_fit)
 ### Results
 
 ``` r
+
 # Extract moderator coefficients
 mreg_effects <- bayesma::extract_summary(mreg_fit) |>
   dplyr::filter(grepl("beta", variable))
@@ -1040,6 +1088,7 @@ For a continuous moderator (e.g., study year), plot the regression
 surface:
 
 ``` r
+
 # Data with new study years to predict
 new_years <- tibble::tibble(study_year = seq(2010, 2025, by = 1))
 
@@ -1059,6 +1108,7 @@ print(pred)
 For categorical moderators (e.g., intervention type), compare subgroups:
 
 ``` r
+
 # Summarize effects by subgroup
 subgroup_summary <- mreg_fit$summary |>
   dplyr::filter(grepl("beta_intervention", variable)) |>
@@ -1084,6 +1134,7 @@ summarizes how results change.
 Does the posterior depend on the prior?
 
 ``` r
+
 # Fit with weak prior
 spec_weak <- bayesma::bayesma_spec(
   data = meta_data,
@@ -1121,6 +1172,7 @@ print(comparison_prior)
 Does the conclusion hold when excluding studies?
 
 ``` r
+
 # Remove outliers or studies with concerns
 meta_subset <- meta_data |>
   dplyr::filter(!study %in% c("Outlier 2020", "Flagged 2021"))
@@ -1144,6 +1196,7 @@ comparison_subset <- bayesma::compare_models(
 Automated sensitivity across multiple bias assumptions:
 
 ``` r
+
 # RoBMA includes implicit sensitivity via model averaging
 robma_fit <- bayesma::robma(
   data = meta_data,
@@ -1165,6 +1218,7 @@ bayesma::robma_table(robma_fit)
 Does the stage of analysis matter?
 
 ``` r
+
 fit_1s <- bayesma::bayesma(
   data = meta_data,
   studyvar = study,
@@ -1194,6 +1248,7 @@ print(comparison_stage)
 ### Random Effects Distribution Sensitivity
 
 ``` r
+
 fit_normal <- bayesma::bayesma(
   data = meta_data,
   studyvar = study,
@@ -1229,6 +1284,7 @@ print(comparison_re)
 ### Automated Sensitivity Plots
 
 ``` r
+
 # Create sensitivity plot object
 sens_plot <- bayesma::sensitivity_plot(
   fit_re,
@@ -1250,6 +1306,7 @@ print(sens_rendered)
 ### For RoBMA: Robust Model Averaging Sensitivity
 
 ``` r
+
 # RoBMA automatically averages over multiple bias assumptions
 robma_fit <- bayesma::robma(
   data = meta_data,
@@ -1270,6 +1327,7 @@ bayesma::bayes_forest(robma_fit, data = meta_data)
 ### ROBMA Sensitivity Plot
 
 ``` r
+
 # Visualize robustness: how does effect estimate change with assumption?
 robma_sensitivity <- bayesma::robma_sensitivity(
   robma_fit,
@@ -1296,6 +1354,7 @@ and evidential summaries.
 ### Summary Statistics
 
 ``` r
+
 # Get all summary statistics
 summary_df <- fit_re |>
   bayesma::extract_summary()
@@ -1322,6 +1381,7 @@ cat("  Median (95% CrI):",
 ### Probability of Effect Direction & Magnitude
 
 ``` r
+
 # P(θ > 0) — probability effect is positive
 theta_draws <- fit_re$draws |>
   posterior::subset_draws(variable = "mu") |>
@@ -1339,6 +1399,7 @@ cat("P(effect in [−0.1, 0.1]):", round(prob_null, 3), "\n")
 ### Bayes Factor & Coefficient of Evidence
 
 ``` r
+
 # Bayes factor: null (θ = 0) vs. alternative
 bf_null <- bayesma::coefficient_evidence(fit_re)
 print(bf_null)
@@ -1357,6 +1418,7 @@ if (bf_null$bf10 > 10) {
 ### Model Weights (RoBMA)
 
 ``` r
+
 # Posterior model probabilities
 robma_summary <- print(robma_fit)
 
@@ -1377,6 +1439,7 @@ cat("  Median (95% CrI):",
 ### Publication-Ready Tables
 
 ``` r
+
 # Forest plot table
 forest_table <- bayesma::bayes_forest(fit_re, data = meta_data)
 print(forest_table)
@@ -1439,6 +1502,7 @@ sensitivity, random-effects distribution sensitivity
 Below is a condensed example for a binary outcome:
 
 ``` r
+
 # Load data
 data(dat.smith2021, package = "bayesma")
 meta_data <- dat.smith2021

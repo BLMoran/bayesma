@@ -21,17 +21,14 @@ latent bias in that study. The model decomposes the observed effect into
 a true effect and a bias component:
 
 ``` math
-
 y_i \mid \theta_i, b_i \sim \mathcal{N}(\theta_i + b_i,\, s_i^2)
 ```
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu,\, \tau^2)
 ```
 
 ``` math
-
 b_i \mid \rho_i \sim \mathcal{N}(\rho_i \cdot \xi,\, \sigma_b^2)
 ```
 
@@ -53,12 +50,10 @@ $`b_i`$ is centred at zero with SD $`\sigma_b`$. When $`\rho_i = 1`$
 ## Prior distributions
 
 ``` math
-
 \mu \sim \mathcal{N}(0, 1), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
 ```
 
 ``` math
-
 \xi \sim \mathcal{N}(0, 0.5), \qquad \sigma_b \sim \text{Half-Normal}(0, 0.5)
 ```
 
@@ -84,6 +79,7 @@ domain-specific bias estimates.
 ## Fitting the model
 
 ``` r
+
 fit_verde <- bayesma(
   data,
   model_type  = "bias_corrected",
@@ -190,6 +186,7 @@ essential.
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type  = "bias_corrected",

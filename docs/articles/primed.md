@@ -53,6 +53,7 @@ can extend or customise.
 Code
 
 ``` r
+
 source("primed.R")
 ```
 
@@ -70,6 +71,7 @@ structure.
 Code
 
 ``` r
+
 library(metafor)
 
 data("dat.assink2016", package = "metafor")
@@ -88,6 +90,7 @@ The key variables are:
 Code
 
 ``` r
+
 meta_df <- dat.assink2016 |>
   dplyr::mutate(
     se = sqrt(vi),
@@ -102,6 +105,7 @@ A single call runs all four steps:
 Code
 
 ``` r
+
 results <- primed(
   data        = meta_df,
   es_col      = "yi",
@@ -131,6 +135,7 @@ effects are nested within higher-level units.
 Code
 
 ``` r
+
 # Basic structure summary
 results$tables$step1_structure
 
@@ -168,6 +173,7 @@ studies and number of effects per level:
 Code
 
 ``` r
+
 results$plots$step2_cat_deltype
 ```
 
@@ -191,6 +197,7 @@ individual observations:
 Code
 
 ``` r
+
 results$plots$step2_cont_year
 ```
 
@@ -207,6 +214,7 @@ results$plots$step2_cont_year
 Code
 
 ``` r
+
 results$tables$step2_missingness
 ```
 
@@ -221,6 +229,7 @@ of categories appear together *within the same study*:
 Code
 
 ``` r
+
 results$tables$step2_cooccurrence$cooccurrence_deltype
 ```
 
@@ -237,6 +246,7 @@ into between-sample and within-sample components:
 Code
 
 ``` r
+
 results$tables$step2_decomposition$decomposition_year
 ```
 
@@ -255,6 +265,7 @@ aren’t the primary quantity of interest.
 Code
 
 ``` r
+
 results$plots$step3_se_by_sample
 ```
 
@@ -275,13 +286,13 @@ which induces artefactual variation even when the underlying $`n`$ is
 identical. The scaled SE removes this artefact:
 
 ``` math
-
 SE_{\text{scaled}} = \sqrt{SE^2 - \frac{d^2}{2\nu}}
 ```
 
 Code
 
 ``` r
+
 results$plots$step3_scaled_se
 ```
 
@@ -298,6 +309,7 @@ function of the assumed within-sample correlation $`\rho`$:
 Code
 
 ``` r
+
 results$plots$step3_isc_weights
 ```
 
@@ -321,6 +333,7 @@ sizes themselves.
 Code
 
 ``` r
+
 results$plots$step4_es_density
 results$plots$step4_sample_es_density
 ```
@@ -337,6 +350,7 @@ typically tighter than the effect-level one. The gap between them is the
 Code
 
 ``` r
+
 results$tables$step4_outliers_effect
 results$tables$step4_outliers_sample
 ```
@@ -352,6 +366,7 @@ report on.
 Code
 
 ``` r
+
 results$plots$step4_forest
 ```
 
@@ -375,6 +390,7 @@ levels → you want a three-level model or robust variance estimation.
 Code
 
 ``` r
+
 results$plots$step4_funnel          # effect-level
 results$plots$step4_funnel_sample   # aggregated to sample level
 ```
@@ -425,6 +441,7 @@ ggplot syntax:
 Code
 
 ``` r
+
 results$plots$step4_forest +
   ggplot2::labs(title = "My custom title") +
   ggplot2::theme(plot.title = ggplot2::element_text(face = "bold"))

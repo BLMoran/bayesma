@@ -129,7 +129,7 @@ inspect_sr_table(freq_results, only_failed = TRUE)
 
 # Individual Tables
 # E.g. Callaghan study
-inspect_sr_table(freq_results, study = "Callaghan (1994)")
+inspect_sr_table(freq_results, study = "Callahan (1994)")
 
 ```
 
@@ -153,7 +153,7 @@ The table is grouped by study with thick separators. Failures are highlighted in
 
 ### Traffic-light plot
 
-```{r}
+```{r, warning=FALSE}
 #| label: traffic-light
 #| fig-width: 12
 #| fig-height: 6

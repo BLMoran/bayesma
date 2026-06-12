@@ -15,6 +15,7 @@ the best model is actually good.
 ## Running posterior predictive checks
 
 ``` r
+
 fit <- bayesma(data, model_type = "random_effect")
 pp_check(fit)
 ```
@@ -31,6 +32,7 @@ The most common PPC plots the density of the observed effect estimates
 against the density of multiple simulated datasets:
 
 ``` r
+
 pp_check(fit, type = "dens_overlay", n_sims = 100)
 ```
 
@@ -44,6 +46,7 @@ Plots the quantiles of the observed data against the corresponding
 quantiles of the posterior predictive distribution:
 
 ``` r
+
 pp_check(fit, type = "ecdf_overlay")
 ```
 
@@ -58,7 +61,6 @@ maximum, or user-defined functions. The posterior predictive $`p`$-value
 for a statistic $`T`$ is
 
 ``` math
-
 p_\text{PPC} = P(T(\mathbf{y}^\text{rep}) \geq T(\mathbf{y}) \mid \mathbf{y})
 ```
 
@@ -66,6 +68,7 @@ Values near 0 or 1 indicate model misfit on the dimension captured by
 $`T`$.
 
 ``` r
+
 pp_check(fit, type = "stat", stat = "mean")
 pp_check(fit, type = "stat", stat = "sd")
 pp_check(fit, type = "stat_2d", stat1 = "mean", stat2 = "sd")
@@ -77,6 +80,7 @@ The LOO predictive check plots the observed $`y_i`$ against the
 leave-one-out posterior predictive median and interval:
 
 ``` r
+
 pp_check(fit, type = "loo_pit_overlay")
 ```
 

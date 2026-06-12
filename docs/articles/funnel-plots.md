@@ -20,6 +20,7 @@ regions based on latent standard errors.
 ## Basic funnel plot
 
 ``` r
+
 funnel_plot(fit)
 ```
 
@@ -34,6 +35,7 @@ the statistical significance regions. Studies outside the $`p < 0.05`$
 contour would be significant under the null of no effect.
 
 ``` r
+
 funnel_plot(fit, contour = TRUE)
 ```
 
@@ -50,6 +52,7 @@ implied by the model, which separates publication-bias-related precision
 from sampling variation.
 
 ``` r
+
 funnel_plot(fit, se_type = "latent")
 ```
 
@@ -62,6 +65,7 @@ When a grouping variable is available, studies can be coloured by
 subgroup:
 
 ``` r
+
 funnel_plot(fit, colour_by = "risk_of_bias_domain")
 ```
 
@@ -100,6 +104,7 @@ display:
 ## Worked example
 
 ``` r
+
 fit_re <- bayesma(dat_binary, model_type = "random_effect")
 
 funnel_plot(

@@ -106,6 +106,26 @@ lkj <- function(eta) {
             class = "bayesma_prior")
 }
 
+#' @rdname priors
+#' @export
+#' @param shape Numeric. Shape parameter α of an inverse-gamma prior.
+#' @param scale Numeric. Scale parameter β of an inverse-gamma prior.
+#'
+#' @details
+#' `inv_gamma(shape, scale)` corresponds to the Stan distribution
+#' `inv_gamma(alpha, beta)` with density proportional to
+#' \eqn{x^{-\alpha - 1} \exp(-\beta / x)}.
+#' The default `inv_gamma(1, 0.15)` matches RoBMA's default heterogeneity
+#' prior (Bartoš et al. 2021, PSMA ensemble).
+inv_gamma <- function(shape, scale) {
+  if (!is.numeric(shape) || length(shape) != 1 || shape <= 0)
+    cli::cli_abort("{.arg shape} must be a single positive number.")
+  if (!is.numeric(scale) || length(scale) != 1 || scale <= 0)
+    cli::cli_abort("{.arg scale} must be a single positive number.")
+  structure(list(family = "inv_gamma", shape = shape, scale = scale),
+            class = "bayesma_prior")
+}
+
 
 #' @noRd
 format.bayesma_prior <- function(x, ...) {
@@ -120,6 +140,7 @@ format.bayesma_prior <- function(x, ...) {
          dirichlet          = glue::glue("Dir({paste(x$alpha, collapse = ', ')})"),
          beta               = glue::glue("Beta({x$alpha}, {x$beta})"),
          scaled_inv_chi_sq  = glue::glue("Scaled-Inv-Chi2({x$df}, {x$scale})"),
+         inv_gamma          = glue::glue("InvGamma({x$shape}, {x$scale})"),
          as.character(x$family)
   )
 }

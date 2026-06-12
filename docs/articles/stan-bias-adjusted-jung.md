@@ -17,21 +17,18 @@ for the full statistical rationale.
 **Decomposition:**
 
 ``` math
-
 y_i = \theta_i + b_i + \varepsilon_i, \quad \varepsilon_i \sim \mathcal{N}(0, s_i^2)
 ```
 
 **True effects:**
 
 ``` math
-
 \theta_i \sim \mathcal{N}(\mu, \tau^2)
 ```
 
 **Bias component (domain-specific):**
 
 ``` math
-
 b_i \sim \mathcal{N}\!\left(\sum_{d=1}^{D} R_{id} \cdot \xi_d,\, \sigma_b^2\right)
 ```
 
@@ -42,12 +39,10 @@ $`d`$.
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\, 1), \qquad \tau \sim \text{Half-Cauchy}(0,\, 0.5)
 ```
 
 ``` math
-
 \xi_d \sim \mathcal{N}(0,\, 0.5), \quad d = 1, \ldots, D, \qquad \sigma_b \sim \text{Half-Normal}(0,\, 0.5)
 ```
 
@@ -99,6 +94,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 bayesma(
   data,
   model_type      = "bias_corrected",
@@ -129,6 +125,7 @@ to assess whether domain-specific coefficients improve predictive
 accuracy:
 
 ``` r
+
 compare_models(
   verde = fit_verde,
   jung  = fit_jung

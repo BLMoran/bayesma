@@ -21,12 +21,10 @@ Let $`x_{ij}`$ denote the $`j`$-th moderator for study $`i`$. The
 meta-regression model is
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 ```
 
 ``` math
-
 \theta_i = \mu + \sum_{j=1}^{p} \beta_j x_{ij} + u_i, \qquad u_i \sim \mathcal{N}(0, \tau^2)
 ```
 
@@ -41,7 +39,6 @@ where:
 Priors:
 
 ``` math
-
 \mu \sim \mathcal{N}(0, 1), \qquad \beta_j \sim \mathcal{N}(0, 0.5), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
 ```
 
@@ -51,6 +48,7 @@ priors can be specified via `beta_priors`.
 ## Fitting meta-regression
 
 ``` r
+
 fit_mr <- meta_reg(
   data,
   formula     = ~ intervention_duration + mean_age + risk_of_bias,
@@ -72,6 +70,7 @@ returns the posterior median, 95% credible interval, and a Bayes factor
 against the null hypothesis $`\beta_j = 0`$:
 
 ``` r
+
 coefficient_evidence(fit_mr)
 ```
 
@@ -82,6 +81,7 @@ $`H_1 : \beta_j \neq 0`$ relative to $`H_0 : \beta_j = 0`$.
 ## Visualisation
 
 ``` r
+
 metareg_mod_plot(fit_mr, moderator = "intervention_duration")
 bubble_plot(fit_mr, moderator = "mean_age")
 ```
@@ -100,6 +100,7 @@ category relative to the reference are the $`\beta_j`$ posteriors for
 the corresponding dummy variables.
 
 ``` r
+
 fit_mr_cat <- meta_reg(
   data,
   formula = ~ intervention_type,
@@ -210,6 +211,7 @@ uncorrelated and the sample size is adequate. Problems arise when:
 constructs the design matrix `X` from the user’s formula:
 
 ``` r
+
 fit_mr <- meta_reg(
   data,
   formula = ~ duration + mean_age,
@@ -226,6 +228,7 @@ scaling are applied before passing to Stan.
 Per-coefficient priors can be overridden:
 
 ``` r
+
 meta_reg(
   data,
   formula      = ~ duration + mean_age,

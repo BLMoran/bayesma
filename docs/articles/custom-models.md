@@ -16,6 +16,7 @@ touching the model structure.
 predictive analysis.
 
 ``` r
+
 fit_informative <- bayesma(
   data,
   model_type = "random_effect",
@@ -29,6 +30,7 @@ This requires only knowledge of the `*_prior` arguments. See
 all available constructors:
 
 ``` r
+
 normal(mu, sigma)
 half_normal(mu, sigma)
 half_cauchy(mu, sigma)
@@ -40,6 +42,7 @@ uniform(lower, upper)
 **Constraints** on the pooled effect can be added via `mu_constraint`:
 
 ``` r
+
 fit_positive <- bayesma(
   data,
   model_type    = "random_effect",
@@ -65,6 +68,7 @@ model without replacing the core likelihood. The workflow is:
 **Example**: Add a study-level covariate to the random-effects model.
 
 ``` r
+
 base_code <- bayesma(data, model_type = "random_effect", return_stage = "code")
 
 modified_code <- base_code |>
@@ -173,6 +177,7 @@ Pass this to
 [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md):
 
 ``` r
+
 fit_three_level <- bayesma(
   data,
   custom_model = three_level_stan,

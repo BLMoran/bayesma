@@ -12,26 +12,22 @@ shared control arm and between-arm correlations within studies.
 **Likelihood:**
 
 ``` math
-
 r_{ij} \sim \text{Binomial}(n_{ij},\, \pi_{ij}), \quad j = 1, \ldots, A_i
 ```
 
 ``` math
-
 \text{logit}(\pi_{ij}) = \gamma_i + \sum_{t=1}^{T} \theta_t \cdot \mathbb{1}[t_{ij} = t] + \varepsilon_{ij}
 ```
 
 **Within-study random effects:**
 
 ``` math
-
 \boldsymbol{\varepsilon}_i \sim \mathcal{N}_T(\mathbf{0},\, \boldsymbol{\Sigma}), \quad \boldsymbol{\Sigma} = \text{diag}(\boldsymbol{\tau}) \cdot \Omega \cdot \text{diag}(\boldsymbol{\tau})
 ```
 
 **Priors:**
 
 ``` math
-
 \gamma_i \sim \mathcal{N}(0,\, 10), \qquad \theta_t \sim \mathcal{N}(0,\, 2.5), \qquad \boldsymbol{\tau} \sim \text{Half-}t_3(0,\, 2.5), \qquad \Omega \sim \text{LKJ}(\eta)
 ```
 
@@ -91,6 +87,7 @@ Selected when `multiarm = TRUE` and `stage = "one_stage"`. The
 `rho_prior` argument sets the LKJ concentration:
 
 ``` r
+
 bayesma(
   data,
   model_type = "random_effect",

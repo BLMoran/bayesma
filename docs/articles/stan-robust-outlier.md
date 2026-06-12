@@ -24,14 +24,12 @@ with `model = "robust_outlier"`.
 **Likelihood:**
 
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\; s_i^2)
 ```
 
 **Outlier mixture prior on true effects:**
 
 ``` math
-
 p(\theta_i) = (1 - \pi) \cdot \mathcal{N}(\theta_i \mid \mu,\; \tau^2) + \pi \cdot \mathcal{N}(\theta_i \mid \mu,\; \tau_{\text{out}}^2)
 ```
 
@@ -43,14 +41,12 @@ extreme effect sizes without pulling $`\mu`$ toward them.
 **Marginalised likelihood:**
 
 ``` math
-
 p(y_i \mid \mu, \tau, \tau_{\text{out}}, \pi) = (1-\pi) \cdot \mathcal{N}(y_i \mid \mu,\; \tau^2 + s_i^2) + \pi \cdot \mathcal{N}(y_i \mid \mu,\; \tau_{\text{out}}^2 + s_i^2)
 ```
 
 **Outlier scale parameterisation:**
 
 ``` math
-
 \tau_{\text{out}} = C \cdot \tau, \quad C > 1
 ```
 
@@ -61,12 +57,10 @@ wider than the main component.
 **Priors:**
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
 ``` math
-
 \pi \sim \text{Beta}(1,\; 9)
 ```
 
@@ -125,6 +119,7 @@ generated quantities {
 ## How bayesma calls this model
 
 ``` r
+
 #| eval: false
 fit_outlier <- bayesma(
   data,
@@ -143,6 +138,7 @@ extracted and reported by `bayesma_output()`.
 ## Identifying outlier studies
 
 ``` r
+
 #| eval: false
 bayesma_output(fit_outlier, type = "outlier_probabilities")
 ```

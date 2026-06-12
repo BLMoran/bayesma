@@ -21,12 +21,10 @@ $`P`$ effect estimates from study $`i`$, with known within-study
 covariance matrix $`\mathbf{S}_i`$. The MVMA model is
 
 ``` math
-
 \mathbf{y}_i \mid \boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\theta}_i,\, \mathbf{S}_i)
 ```
 
 ``` math
-
 \boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\mu},\, \boldsymbol{\Sigma})
 ```
 
@@ -42,7 +40,6 @@ where:
 Priors:
 
 ``` math
-
 \mu_p \sim \mathcal{N}(0, \sigma_p^2), \quad
 \tau_p \sim \text{Half-Cauchy}(0, 0.5), \quad
 \Omega \sim \text{LKJ}(\eta)
@@ -70,6 +67,7 @@ must be approximated. **bayesma** supports:
 ## Fitting multivariate models
 
 ``` r
+
 fit_mv <- bayesma_mv(
   data,
   outcomes  = c("lnOR_primary", "lnOR_safety"),
@@ -179,6 +177,7 @@ Fitted via
 [`bayesma_mv()`](https://blmoran.github.io/bayesma/reference/bayesma_mv.md):
 
 ``` r
+
 bayesma_mv(
   data,
   outcomes   = c("lnOR_primary", "lnOR_secondary"),

@@ -21,13 +21,11 @@ from study $`i = 1, \ldots, k`$. The two-level hierarchy is:
 
 **Likelihood:**
 ``` math
-
 y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\; s_i^2)
 ```
 
 **Random-effects distribution:**
 ``` math
-
 \theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
 ```
 
@@ -35,7 +33,6 @@ Marginalising over the study-specific effects $`\theta_i`$ gives the
 integrated likelihood used for inference:
 
 ``` math
-
 y_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; s_i^2 + \tau^2)
 ```
 
@@ -47,7 +44,6 @@ differential narrows as $`\tau`$ grows.
 **bayesma** defaults:
 
 ``` math
-
 \mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
 ```
 
@@ -60,6 +56,7 @@ already very large.
 Priors can be overridden via the `prior_mu` and `prior_tau` arguments:
 
 ``` r
+
 #| eval: false
 fit <- bayesma(
   data,
@@ -77,6 +74,7 @@ for guidance.
 ## Fitting the model
 
 ``` r
+
 #| eval: false
 fit_re <- bayesma(data)  # Gaussian RE is the default
 
@@ -108,7 +106,6 @@ heterogeneity.
 **bayesma** reports the posterior distribution of $`I^2`$, defined as:
 
 ``` math
-
 I^2 = \frac{\tau^2}{\tau^2 + \tilde{s}^2}
 ```
 
@@ -123,7 +120,6 @@ $`\tau`$ rather than in isolation.
 The 95% prediction interval for a new study’s true effect is
 
 ``` math
-
 \mu \pm 1.96\,\tau
 ```
 
@@ -152,6 +148,7 @@ The Gaussian random-effects model assumes:
 ## Heterogeneity assessment
 
 ``` r
+
 #| eval: false
 bayesma_output(fit_re, type = "heterogeneity")
 ```
@@ -176,6 +173,7 @@ Bayesian model comparison via
 provides formal evidence for or against heterogeneity:
 
 ``` r
+
 #| eval: false
 fit_ce <- bayesma(data, model = "common_effect")
 compare_models(fit_ce, fit_re, labels = c("Common-effect", "Random-effects"))
@@ -259,5 +257,6 @@ substantial prior mass below $`\tau = 1`$ while allowing larger values.
 It can be changed with `tau_prior`:
 
 ``` r
+
 bayesma(data, model_type = "random_effect", tau_prior = half_normal(0, 0.25))
 ```
