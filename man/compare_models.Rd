@@ -2,134 +2,68 @@
 % Please edit documentation in R/compare_models.R
 \name{compare_models}
 \alias{compare_models}
-\title{Compare Multiple Bayesian Meta-Analysis Models}
+\title{Compare bayesma models}
 \usage{
 compare_models(
   ...,
-  data = NULL,
-  studyvar = NULL,
   criterion = c("loso", "loo"),
   loso = TRUE,
   coverage_levels = c(0.5, 0.8, 0.9, 0.95),
   moment_match = FALSE,
-  cores = getOption("mc.cores", 1),
   quiet = FALSE
 )
 }
 \arguments{
-\item{...}{Named or unnamed \code{bayesma} objects to compare. If unnamed,
-models are labeled "Model 1", "Model 2", etc.}
+\item{...}{Two or more \code{bayesma} objects, ideally named
+(e.g. \verb{re = fit_re, ce = fit_ce}).}
 
-\item{data}{The original data frame used to fit all models. Required for
-LOSO-CV (the default).}
+\item{criterion}{Ranking criterion: \code{"loso"} (mean CRPS, lower is better) or
+\code{"loo"} (ELPD, within stage).}
 
-\item{studyvar}{Column identifying studies in \code{data} (unquoted). Required
-for LOSO-CV.}
+\item{loso}{If \code{TRUE} (default), run LOSO-CV. This refits every model once
+per study, so it can be slow.}
 
-\item{criterion}{Character. Primary criterion for ranking.
-\code{"loso"} (default): leave-one-study-out CRPS on the effect-size
-scale. Comparable across stages.
-\code{"loo"}: within-stage LOO-CV only.}
+\item{coverage_levels}{Nominal levels for the LOSO calibration check.}
 
-\item{loso}{Logical. Run LOSO-CV. Default \code{TRUE}. Set to \code{FALSE}
-for a fast within-stage-only comparison.}
+\item{moment_match}{Passed to the \verb{$loo()} method of the fits.}
 
-\item{coverage_levels}{Numeric vector. Nominal coverage levels for
-calibration assessment in LOSO-CV. Default: \code{c(0.50, 0.80, 0.90, 0.95)}.}
-
-\item{moment_match}{Logical. Attempt moment matching for LOO-CV.
-Default \code{FALSE}.}
-
-\item{cores}{Integer. Number of cores for LOO computation.
-Default is \code{getOption("mc.cores", 1)}.}
-
-\item{quiet}{Logical. Suppress progress messages. Default \code{FALSE}.}
+\item{quiet}{If \code{TRUE}, suppress progress messages.}
 }
 \value{
-An object of class \code{"bayesma_comparison"} containing:
-\describe{
-\item{comparison}{Tibble with all comparison metrics}
-\item{loso_list}{List of LOSO-CV results per model (if computed)}
-\item{loo_compare}{List of \code{loo::loo_compare()} per stage group}
-\item{loo_list}{List of LOO objects per model}
-\item{waic_list}{List of WAIC objects per model}
-\item{diagnostics}{LOO diagnostics (Pareto k)}
-\item{model_names}{Character vector of model names}
-}
+An object of class \code{bayesma_comparison} with a \code{comparison} tibble
+(one row per model, ranked), the per-model LOSO and LOO results and Pareto
+\eqn{k} diagnostics.
 }
 \description{
-Compares fitted \code{bayesma} models using LOSO-CV (leave-one-study-out
-cross-validation) as the primary ranking criterion, plus within-stage
-LOO-CV for diagnostics. LOSO-CV evaluates all models on the same
-question — "predict a held-out study" — on the effect-size scale,
-making it valid for comparing across one-stage and two-stage models.
-}
-\details{
-\subsection{Why LOSO-CV?}{
-
-LOO-CV and WAIC operate on each model's native likelihood. One-stage
-models condition on arm-level counts; two-stage models condition on
-summary effect sizes. These likelihoods are on different scales, so
-their ELPD values are \strong{not comparable across stages}.
-
-LOSO-CV sidesteps this by asking each model the same question:
-\emph{"Given all studies except study s, what is your predictive distribution
-for study s's effect size?"}
-
-Both model types answer on the same scale (the effect-size scale),
-making the comparison valid.
-}
-
-\subsection{LOSO Metrics}{
-
-\describe{
-\item{LOSO-CRPS}{Continuous Ranked Probability Score averaged over
-held-out studies. A proper scoring rule that evaluates the full
-predictive distribution. Lower is better.}
-\item{LOSO-ELPD}{Mean log predictive density at the held-out study.
-Higher is better. Analogous to LOO-ELPD but truly out-of-sample.}
-\item{LOSO-Coverage}{At each nominal level, what proportion of
-held-out yi fall inside the corresponding prediction interval?
-Well-calibrated models have empirical ≈ nominal.}
-\item{LOSO-Miscalibration}{Mean |empirical − nominal| across
-coverage levels. Zero is perfect.}
-}
-}
-
-\subsection{Within-Stage LOO}{
-
-LOO-CV is still computed for within-stage diagnostics (Pareto k values
-identify influential studies) and within-stage ranking when all models
-share the same stage.
-}
-
-\subsection{Computational Cost}{
-
-LOSO-CV refits each model S times (once per study). For M models with
-S studies, this is M × S fits. Set \code{loso = FALSE} for a fast
-within-stage-only comparison, or use \code{quiet = TRUE} to suppress
-per-fold messages.
-}
+Compares two or more fits to the same studies. The primary criterion is
+leave-one-study-out cross-validation (LOSO-CV) on the effect-size scale,
+which is comparable across one- and two-stage models and different
+likelihoods: each study is held out in turn, the model is refitted, and the
+held-out effect is scored with the CRPS, the log predictive density and the
+coverage of its predictive interval. PSIS-LOO is also reported, but only
+compared within a stage.
 }
 \examples{
-\dontrun{
-comparison <- compare_models(
-  "RE (two-stage)" = mod_2s_re,
-  "RE (one-stage)"  = mod_1s_re,
-  "Heavy-tailed"    = mod_2s_t,
-  data = dat,
-  studyvar = author
+\dontshow{if (rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))) withAutoprint(\{ # examplesIf}
+\donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
-print(comparison)
-compare_plot(comparison, type = "loso_crps")
-compare_plot(comparison, type = "calibration")
-compare_table(comparison)
-
-# Fast within-stage only (no refitting)
-compare_models(mod1, mod2, criterion = "loo", loso = FALSE)
+fit_ce <- refit_bayesma(fit, model_type = "common_effect")
+cmp <- compare_models(random = fit, common = fit_ce)
+cmp
+compare_table(cmp)
+compare_plot(cmp, type = "calibration")
 }
-
+\dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[loo]{loo}}, \code{\link[loo]{loo_compare}}
+\code{\link[=compare_table]{compare_table()}}, \code{\link[=compare_plot]{compare_plot()}}.
 }

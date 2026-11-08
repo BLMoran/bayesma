@@ -1,9 +1,13 @@
 Package: bayesma
 Type: Package
 Title: Bayesian Meta Analyses in R
-Description: Provides Bayesian models for meta-analysis, including
-    common-effect and random-effects models, one-stage and two-stage
-    approaches, and models to adjust for small sample (publication) bias including bias-correction models, selection models, mixture models and PET-PEESE.
+Description: Fits Bayesian meta-analysis models using 'Stan', including
+    common-effect and random-effects models with flexible random-effects
+    distributions, one-stage and two-stage likelihoods, meta-regression,
+    multi-arm and multivariate models, and models adjusting for small-study
+    (publication) bias: PET-PEESE, bias-corrected models, Copas and weight
+    function selection models, and mixture models. Provides convergence
+    diagnostics, posterior predictive checks and model comparison.
 Version: 0.0.0.9000
 Authors@R: c(
     person(
@@ -21,47 +25,34 @@ URL: https://blmoran.github.io/bayesma, https://github.com/BLMoran/bayesma
 BugReports: https://github.com/BLMoran/bayesma/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends: R (>= 4.5.0)
 Imports:
     bayesplot,
-    bridgesampling,
     cli,
-    digest,
-    distributional,
     dplyr,
-    fontawesome,
-    forcats,
-    ggdist,
     ggplot2,
-    ggrepel,
     glue,
     gt,
     loo,
-    mirai,
-    paletteer,
+    Matrix,
     patchwork,
     posterior,
     purrr (>= 1.0.0),
-    RColorBrewer,
     rlang,
     scales,
+    stats,
     stringr,
     tibble,
-    tidybayes,
-    tidyr
+    tidyr,
+    utils
 Suggests:
-    bslib,
     cmdstanr,
-    DT,
+    metamedian,
     quarto,
-    readxl,
-    shiny,
     testthat (>= 3.0.0),
-    tidyverse,
-    withr,
-    writexl
+    withr
 Additional_repositories:
     https://stan-dev.r-universe.dev
 VignetteBuilder: quarto
 LazyData: true
+Config/roxygen2/version: 8.1.0

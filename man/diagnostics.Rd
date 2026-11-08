@@ -2,50 +2,56 @@
 % Please edit documentation in R/diagnostics.R
 \name{diagnostics}
 \alias{diagnostics}
-\alias{diagnostics.bayesma}
-\title{Single-Page Model Diagnostics for bayesma Objects}
+\title{Model diagnostics}
 \usage{
-diagnostics(object, ...)
-
-\method{diagnostics}{bayesma}(object, pars = NULL, ndraws = 100, ...)
+diagnostics(
+  x,
+  pars = NULL,
+  pp_type = c("dens_overlay", "ecdf_overlay", "intervals", "stat"),
+  lags = 20,
+  ndraws = 50
+)
 }
 \arguments{
-\item{object}{A \code{bayesma} object containing a \code{CmdStanMCMC} fit
-in \code{object$fit}.}
+\item{x}{A fit from \code{\link[=bayesma]{bayesma()}}, \code{\link[=bayesma_mv]{bayesma_mv()}} or \code{\link[=bayesma_long]{bayesma_long()}}.}
 
-\item{...}{Additional arguments (currently unused).}
+\item{pars}{Parameters for the trace and autocorrelation plots. \code{NULL}
+(default) picks the main parameters.}
 
-\item{pars}{Character vector of parameter names for trace/ACF plots.
-If \code{NULL}, sensible defaults are chosen based on the model stage.}
+\item{pp_type}{Type of posterior predictive check; see \code{\link[=pp_check.bayesma]{pp_check.bayesma()}}.}
 
-\item{ndraws}{Number of posterior draws for the posterior predictive check.
-Default is 100.}
+\item{lags}{Number of autocorrelation lags.}
+
+\item{ndraws}{Number of replicated datasets in the predictive check.}
 }
 \value{
-Invisibly returns a list of diagnostic values. Prints a composite
-\code{patchwork} plot as a side effect.
+A patchwork object. The sampler checks are attached as a tibble in
+the \code{"checks"} attribute.
 }
 \description{
-Produces a single-page diagnostic summary for a Bayesian meta-analysis model
-fitted via \code{cmdstanr}. Combines visual diagnostics (trace plots,
-posterior predictive check, Rhat, ESS) with a tabular summary of MCMC health
-indicators. All output is arranged on a single page using \code{patchwork}.
-}
-\details{
-The diagnostic page contains six panels:
-\describe{
-\item{Top-left}{Trace plots for key parameters.}
-\item{Top-right}{Posterior predictive check.}
-\item{Middle-left}{Rhat values for all parameters.}
-\item{Middle-right}{Effective sample size ratios for all parameters.}
-\item{Bottom-left}{Autocorrelation function for key parameters.}
-\item{Bottom-right}{MCMC diagnostics summary table.}
-}
+Combines trace plots, a posterior predictive check, autocorrelation plots and
+a table of sampler checks into one 'patchwork' figure. The checks are
+\eqn{\hat{R}} < 1.01, bulk and tail ESS of at least 10\% of the draws,
+no divergent transitions, no maximum-treedepth hits and E-BFMI > 0.3.
 }
 \examples{
-\dontrun{
-fit <- bayesma(data, likelihood = "binomial", ...)
+\dontshow{if (rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))) withAutoprint(\{ # examplesIf}
+\donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
 diagnostics(fit)
+attr(diagnostics(fit), "checks")
 }
-
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+\code{\link[=trace_plot]{trace_plot()}}, \code{\link[=acf_plot]{acf_plot()}}, \code{\link[=pp_check.bayesma]{pp_check.bayesma()}}.
 }

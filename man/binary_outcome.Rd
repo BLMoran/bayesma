@@ -9,7 +9,7 @@ A tibble with 12 rows and 18 columns:
 \describe{
 \item{\code{Author}}{Character. Study author/identifier.}
 \item{\code{Year}}{Numeric. Publication year.}
-\item{\code{Subgroup}}{Character. Surgical specialty subgroup.}
+\item{\code{Surgery}}{Character. Surgical specialty.}
 \item{\code{Control}}{Character. Control intervention label.}
 \item{\code{Intervention}}{Character. Active intervention label.}
 \item{\code{N_Total}}{Numeric. Total sample size.}

@@ -22,11 +22,26 @@ $$
 
 The first term is the in-sample log predictive density; the second term penalises model complexity (effective number of parameters). Lower WAIC is better.
 
-WAIC is fully Bayesian, using the entire posterior distribution rather than a point estimate. It can be computed directly from MCMC samples without refitting.
+WAIC is fully Bayesian, using the entire posterior distribution rather than a point estimate. It can be computed directly from the pointwise log-likelihood that every **bayesma** model stores, without refitting:
 
 ```r
-fit$waic()
+library(bayesma)
+
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+
+loo::waic(fit$fit$draws("log_lik", format = "matrix"))
 ```
+
+PSIS-LOO is generally preferred to WAIC, and is what `compare_models()` reports.
 
 ## LOO-IC
 
@@ -39,7 +54,7 @@ $$
 PSIS-LOO is more reliable than WAIC for heavy-tailed posteriors and provides per-observation diagnostics (Pareto $\hat{k}$).
 
 ```r
-fit$loo()
+fit$fit$loo()
 ```
 
 Pareto $\hat{k}$ values:
@@ -59,45 +74,56 @@ LOSO-CV (leave-one-study-out) refits the model $k$ times, each time withholding 
 compare_models(model1, model2, criterion = "loso")
 ```
 
-LOSO-CV is computationally expensive ($k$ additional fits per model). Use it for the primary model comparison after candidates have been screened with LOO-IC.
+LOSO-CV is computationally expensive ($k$ additional fits per model). Use it for the primary model comparison after candidates have been screened with PSIS-LOO:
+
+```r
+compare_models(model1, model2, loso = FALSE, criterion = "loo")
+```
 
 ## Comparing models
 
 ```r
+fit_ce <- refit_bayesma(fit, model_type = "common_effect")
+fit_t  <- refit_bayesma(fit, re_dist = "student_t")
+
 comp <- compare_models(
   "Common effect" = fit_ce,
-  "RE Gaussian"   = fit_re,
+  "RE Gaussian"   = fit,
   "RE Student-t"  = fit_t,
   criterion       = "loso"
 )
 
 compare_table(comp)
-compare_plot(comp)
+compare_plot(comp, type = "calibration")
 ```
 
-### Interpreting compare_table()
+### Interpreting the comparison
+
+`comp$comparison` holds one row per model:
 
 | Column | Meaning |
 |---|---|
 | `loso_crps` | Mean LOSO-CRPS (lower = better) |
-| `delta_crps` | Difference from best model |
-| `se_delta` | SE of the CRPS difference |
-| `coverage_50/80/90/95` | Empirical PI coverage at each nominal level |
+| `loso_elpd` | Mean held-out log predictive density (higher = better) |
+| `loso_cover_95`, `loso_width_95` | Empirical coverage and mean width of the 95% predictive intervals |
+| `loso_miscal` | Mean absolute difference between empirical and nominal coverage at 50/80/90/95% |
+| `elpd_loo`, `se_elpd_loo`, `p_loo` | PSIS-LOO estimates |
+| `elpd_diff`, `se_diff` | PSIS-LOO difference from the best model in the same stage |
+| `n_high_k`, `max_k` | Pareto $\hat{k}$ diagnostics |
 
-A model is preferred if its `loso_crps` is lowest AND its coverage is well-calibrated (close to the nominal levels). A model with lower CRPS but miscalibrated coverage should be investigated further.
+A model is preferred if its `loso_crps` is lowest and its coverage is well calibrated (close to the nominal levels). A model with lower CRPS but poor calibration should be investigated further. The coverage at every level is in `comp$loso_list[[model]]$calibration`.
 
 ### Comparing non-nested models
 
-WAIC and LOO-IC differences between non-nested models (e.g., random-effects Gaussian vs random-effects Student-$t$) can be tested using the standard error of the difference:
+PSIS-LOO differences between models fitted to the same data (e.g. Gaussian vs Student-$t$ random effects) can be judged against the standard error of the difference, `se_diff`:
 
 $$
-z = \frac{\Delta\text{LOO-IC}}{2 \cdot \hat{\sigma}_{\Delta}}
+z = \frac{\Delta\text{ELPD}}{\text{SE}(\Delta\text{ELPD})}
 $$
 
-A large $|z|$ indicates the difference is unlikely to be sampling noise. However, the null hypothesis (the two models are equally good) should be interpreted cautiously: a small CRPS difference may be practically negligible even if statistically significant.
+A large $|z|$ indicates the difference is unlikely to be sampling noise. Interpret it cautiously: with few studies the standard error is itself unreliable, and a difference can be statistically clear yet practically negligible.
 
 ## When model comparison is not appropriate
 
-- **Nested models where the simpler model is the null.** Use Bayes factors (via `robma()`) instead of LOO-IC for testing $H_0: \tau = 0$ vs $H_1: \tau > 0$.
-- **Non-comparable likelihoods.** LOO-IC on different likelihoods (e.g., log-OR vs log-RR) are not comparable; use LOSO-CV on a common effect scale.
-- **Bias-corrected vs uncorrected models.** These models are answering different questions; model comparison is misleading. Use sensitivity analysis instead.
+- **Non-comparable data.** PSIS-LOO values for models of different data (one-stage vs two-stage, or log-OR vs log-RR) are not comparable. LOSO-CV handles one- vs two-stage models on a common effect scale; models of different effect measures should not be compared at all.
+- **Bias-corrected vs uncorrected models.** These models are answering different questions; model comparison is misleading. Report them side by side as a sensitivity analysis instead.

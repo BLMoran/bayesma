@@ -14,3 +14,8 @@
 ^Untitled\.html$
 ^Untitled_files$
 ^vignettes/.*_files$
+^dev$
+^Untitled2\.qmd$
+^README_files$
+^references\.bib$
+^_extensions$

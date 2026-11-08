@@ -8,165 +8,181 @@ vignette: >
 
 ## Introduction
 
-Many clinical and psychological interventions produce effects that evolve over time. When studies report outcomes at multiple follow-up points, a longitudinal meta-analysis (LMA) models the trajectory of the treatment effect across time, rather than selecting a single time-point for pooling.
+Many interventions have effects that change over time. When studies report outcomes at several follow-up times, a longitudinal meta-analysis estimates the effect at each time point jointly, instead of picking one time point per study or analysing each time point separately.
 
-LMA answers questions that univariate meta-analysis cannot:
+It answers questions such as:
 
-- Does the treatment effect grow, decay, or plateau over time?
-- At which time-point is the effect largest?
-- Is there evidence that long-term and short-term effects differ?
+- Does the treatment effect grow, decay or persist over time?
+- At which follow-up time is the effect largest?
+- Is the long-term effect different from the short-term effect?
+
+**bayesma** fits longitudinal models with `bayesma_long()` and its `time_var` argument.
 
 ## Model specification
 
-Let $y_{it}$ be the effect estimate from study $i$ at time $t \in \{t_1, \ldots, t_{T_i}\}$, with known standard error $s_{it}$. The longitudinal model has two levels.
+Let $\theta_{st}$ be the true effect in study $s$ at time $t$, for the distinct time points $t_1 < t_2 < \dots < t_K$ found in the data. **bayesma** estimates a separate pooled effect $\mu_t$ at each time point; it does not impose a parametric trajectory, so the shape of the effect over time is whatever the data show.
 
-**Level 1 (within-study):**
+### Within studies
 
-$$
-y_{it} \mid \theta_{it} \sim \mathcal{N}(\theta_{it},\, s_{it}^2)
-$$
-
-**Level 2 (between-study trajectory):**
+**Two-stage.** Each study's arm-level summaries give one contrast per time point, $y_{st}$, modelled jointly:
 
 $$
-\theta_{it} = f(t;\, \boldsymbol{\mu}) + u_i + v_{it}
+\mathbf{y}_s \sim \mathcal{N}(\boldsymbol{\theta}_s,\; \mathbf{V}_s)
 $$
 
-where:
-
-- $f(t;\, \boldsymbol{\mu})$ is the population-level trajectory (parametric or non-parametric)
-- $u_i \sim \mathcal{N}(0, \tau_u^2)$ is a study-level random intercept
-- $v_{it} \sim \mathcal{N}(0, \tau_v^2)$ is a study-by-time random deviation
-
-## Trajectory specifications
-
-### Linear trajectory
+Repeated measurements on the same patients are correlated. The within-study correlation decays with the time between measurements as an AR(1) process:
 
 $$
-f(t;\, \boldsymbol{\mu}) = \mu_0 + \mu_1 t
+\text{Cor}(y_{st}, y_{st'}) = \rho_w^{|t - t'| / \Delta}
 $$
 
-Appropriate when the effect changes at a roughly constant rate. $\mu_0$ is the effect at $t = 0$ (baseline) and $\mu_1$ is the rate of change per unit time.
+where $\Delta$ is the smallest gap between time points in the data and $\rho_w$ is set with `rho_w` (default 0.5).
 
-### Exponential decay
+**One-stage.** The arm-level data are modelled directly, with a baseline for each study and time point. For MD the arm means are multivariate normal with the AR(1) correlation above; for OR and IRR the arms are modelled with independent binomial or Poisson likelihoods.
 
-$$
-f(t;\, \boldsymbol{\mu}) = \mu_\infty + (\mu_0 - \mu_\infty) e^{-\lambda t}
-$$
-
-Appropriate for effects that peak near treatment initiation and decay toward a long-run asymptote $\mu_\infty$. $\lambda > 0$ controls the decay rate.
-
-### Piecewise linear (spline)
+### Between studies
 
 $$
-f(t;\, \boldsymbol{\mu}) = \mu_0 + \mu_1 t + \sum_j \mu_{2j} (t - \kappa_j)_+
+\theta_{st} = \mu_t + \tau_t u_{st}, \qquad \text{Cor}(u_{st}, u_{st'}) = \phi^{|t - t'| / \Delta}
 $$
 
-where $\kappa_j$ are knot positions and $(x)_+ = \max(0, x)$. Flexible enough to capture non-monotone trajectories.
+- $\mu_t$ is the pooled effect at time $t$
+- $\tau_t$ is the between-study SD at time $t$ (or one common $\tau$ with `common_tau = TRUE`)
+- $\phi$ is the between-study AR(1) correlation per time step: how strongly a study's deviation from the average at one time carries over to the next
+
+Studies can report any subset of the time points; each contributes the time points it has. Studies with several intervention arms can be included through `arm_var`, as in [Multi-arm trials](multiarm-models.html).
 
 ## Priors
 
-$$
-\mu_0, \mu_1 \sim \mathcal{N}(0, 1), \quad
-\tau_u, \tau_v \sim \text{Half-Cauchy}(0, 0.5)
-$$
+| Parameter | Argument | Default |
+|---|---|---|
+| Effects $\mu_t$ | `mu_prior` | `normal(0, 1)` for each |
+| Heterogeneity $\tau_t$ | `tau_prior` | `normal(0, 0.5)` (half-normal) for each |
+| AR(1) correlation $\phi$ | `ar_prior` | `beta(2, 2)` |
+| Baselines (one-stage) | `gamma_prior` | `normal(0, 2)` for OR and IRR; centred on the observed control means for MD |
 
-Trajectory-specific parameters (e.g., $\lambda$, $\mu_\infty$) require domain-informed priors. Exponential decay requires $\lambda > 0$; a $\text{Half-Normal}(0, 1)$ prior is a reasonable weakly informative choice.
+## Data
+
+Long data with one row per study, arm and time point. The time column must be numeric and measured from the same origin in the same units across studies:
+
+```r
+library(bayesma)
+
+set.seed(2026)
+long_data <- tidyr::expand_grid(
+  study = paste("Trial", 1:8),
+  arm = c("Control", "Treatment"),
+  week = c(4, 12, 24)
+) |>
+  dplyr::mutate(
+    n = 100,
+    log_or = dplyr::if_else(
+      arm == "Treatment",
+      c(`4` = -0.6, `12` = -0.4, `24` = -0.2)[as.character(week)],
+      0
+    ),
+    events = rbinom(dplyr::n(), n, plogis(qlogis(0.3) + log_or))
+  ) |>
+  dplyr::filter_out(study %in% c("Trial 7", "Trial 8"), week == 24)
+```
+
+Trials 7 and 8 have no week-24 follow-up.
 
 ## Fitting longitudinal models
 
 ```r
-fit_lma <- bayesma(
-  data,
-  model_type = "random_effect",
-  time_col   = "weeks",
-  trajectory = "linear"
+fit_long <- bayesma_long(
+  long_data,
+  measure = "OR",
+  study_var = study,
+  arm_var = arm,
+  control = "Control",
+  time_var = week,
+  events = events,
+  n = n
 )
+fit_long
 ```
 
-The `time_col` argument names the column containing the time variable. `trajectory` accepts `"linear"`, `"exponential"`, or `"spline"`.
+The printed fit reports, for each time point, the pooled effect, the prediction for a new study, $\tau_t$ and $\Pr(\text{Benefit})$, followed by the posterior for $\phi$.
+
+The one-stage version, with a different prior for $\phi$:
+
+```r
+fit_long_1s <- bayesma_long(
+  long_data,
+  measure = "OR",
+  stage = "one_stage",
+  study_var = study,
+  arm_var = arm,
+  control = "Control",
+  time_var = week,
+  events = events,
+  n = n,
+  ar_prior = "beta(2, 2)"
+)
+```
 
 ## Estimands
 
-`bayesma()` returns the posterior trajectory $f(t)$ evaluated on a user-specified grid via `bayesma_marginal()`. This can be used to:
+Questions about the time course are answered from the joint posterior of the $\mu_t$. For example, the probability that the effect at week 24 is weaker (closer to the null) than at week 4:
 
-- plot the trajectory with pointwise credible bands
-- identify the time of maximum effect
-- compare trajectories across subgroups (via `meta_reg()`)
+```r
+mu <- posterior::as_draws_df(fit_long$fit$draws("mu"))
+mean(mu$`mu[3]` > mu$`mu[1]`)
+```
 
-## Alignment across studies
+`mu[k]` is the effect at the $k$-th time point in increasing order (here weeks 4, 12 and 24).
 
-Studies rarely measure outcomes at identical time-points. The model handles this naturally — each study contributes $(y_{it}, s_{it}, t)$ triplets, and the trajectory is estimated across all studies simultaneously. No imputation for missing time-points is needed.
+## Checking the model
+
+```r
+diagnostics(fit_long)
+pp_check(fit_long)
+trace_plot(fit_long)
+refit_bayesma(fit_long, rho_w = 0.8)
+```
 
 ## Limitations
 
-- Longitudinal models require that time is measured comparably across studies (same origin, same units).
-- The trajectory form must be specified. Model comparison between trajectory specifications is supported via `compare_models()`.
-- With $k < 10$ and heterogeneous time-points, both $\tau_u$ and $\tau_v$ are poorly identified.
+- Effects are estimated at the time points in the data, not as a smooth trajectory. Time points reported by only one or two studies are estimated imprecisely, and there is no interpolation between time points.
+- Time must be measured comparably across studies (same origin, same units). Round follow-up times to a common grid (e.g. weeks 4, 12, 24) before fitting, because every distinct value becomes its own time point.
+- The within-study correlation `rho_w` is assumed, not estimated. Report results under a range of values.
+- With few studies, $\tau_t$ and $\phi$ are weakly identified.
 
-## Stan Code
+## Stan code
+
+`stan_code(fit_long)` prints the program, which is shared with `bayesma_mv()`. For longitudinal models (`cov_type == 2`), the between-study correlation matrix is built from $\phi$ and the scaled times:
 
 ```stan
-data {
-  int<lower=1> N;
-  int<lower=1> K;
-  vector[N] y;
-  vector<lower=0>[N] se;
-  vector[N] time;
-  array[N] int<lower=1> study;
-}
-
 parameters {
-  real mu0;
-  real mu1;
-  real<lower=0> tau_u;
-  real<lower=0> tau_v;
-  vector[K] z_u;
-  vector[N] z_v;
+  vector[K] mu;
+  vector<lower=0>[re ? (common_tau ? 1 : K) : 0] tau;
+  array[cov_type == 2 ? 1 : 0] real<lower=0, upper=1> phi;
+  ...
 }
 
 transformed parameters {
-  vector[K] u = tau_u * z_u;
-  vector[N] v = tau_v * z_v;
+  ...
+  } else if (cov_type == 2) {
+    for (i in 1:K) for (j in 1:K) Omega[i, j] = pow(phi[1], abs(time[i] - time[j]));
+  }
+  ...
 }
 
 model {
-  target += normal_lpdf(mu0   | 0, 1);
-  target += normal_lpdf(mu1   | 0, 0.5);
-  target += cauchy_lpdf(tau_u | 0, 0.5);
-  target += cauchy_lpdf(tau_v | 0, 0.5);
-  target += std_normal_lpdf(z_u);
-  target += std_normal_lpdf(z_v);
-
-  target += normal_lpdf(y | (mu0 + u[study]) + mu1 * time + v, se);
-}
-
-generated quantities {
-  real b_Intercept = mu0;
-  real b_time      = mu1;
+  ...
+  if (cov_type == 2) phi[1] ~ beta(2, 2);
+  ...
 }
 ```
+
+`time` holds the time points scaled by the smallest gap, so $\phi$ is the correlation per time step.
 
 ## Parameterisation
 
-- $u_i$ is a study-level random intercept (deviation from $\mu_0$ at $t = 0$).
-- $v_{it}$ is a study-by-time residual capturing deviations from the linear trajectory within studies.
-- For the exponential decay trajectory, an additional parameter $\lambda > 0$ is required with a $\text{Half-Normal}(0, 1)$ prior.
-- `b_time` reports the posterior for the rate of change $\mu_1$ per unit of the centred time variable.
+The random effects are non-centred, with each study's correlation matrix restricted to the time points it reports. Scaling time by the smallest gap keeps $\phi$ interpretable when time points are unevenly spaced.
 
-## Known Sampling Difficulties
+## Known sampling difficulties
 
-The residual term $v_{it}$ can be weakly identified when each study contributes only one or two time-points. In this case, fix $\tau_v = 0$ (drop the $v_{it}$ term) to improve mixing. The model then reduces to a random-intercept longitudinal meta-analysis.
-
-## How bayesma calls this model
-
-```r
-bayesma(
-  data,
-  model_type = "random_effect",
-  time_col   = "weeks",
-  trajectory = "linear"
-)
-```
-
-The `time` vector in the Stan data is constructed from `data[[time_col]]`, centred at the median observation time for interpretability.
+$\phi$ is weakly identified when studies report only one or two time points each, and its posterior then reflects `ar_prior`. With many time points and few studies, setting `common_tau = TRUE` reduces the number of parameters and improves sampling.

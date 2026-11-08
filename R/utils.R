@@ -1,860 +1,1197 @@
-utils::globalVariables(c(
-  ".avg", ".ci_hi", ".ci_lo", ".df", ".empty_panel", ".es", ".es_avg",
-  ".last_in_group", ".lower", ".mod", ".n", ".row_j", ".sample",
-  ".sample_id", ".sample_mean", ".scaled_se", ".se", ".se_avg",
-  ".study", ".upper", ".width", ":=",
-  "Author", "Author_label", "Author_ordered", "Author_original",
-  "Author_pooled", "Code", "D1", "Description", "Diagnostic", "Overall",
-  "Subgroup", "Year", "a", "b", "b_Intercept", "category", "ci_fmt",
-  "ctrl_mean_sd", "density", "domain", "effect_draws", "estimate",
-  "estimate_fmt", "int_mean_sd", "is_null_draw", "judgement", "k", "l95",
-  "level", "level_num", "m", "max_level", "mean_effect", "mean_w", "med",
-  "med_se", "model_type", "mu", "n_missing", "null_line_to_use",
-  "p_outside_null", "pd_fmt", "pi_lower", "pi_median", "pi_upper",
-  "plot_row", "pr_benefit_gt_delta", "pr_harm", "pr_harm_gt_delta",
-  "pred", "prior", "prior_label", "qnorm", "r_Author", "rho",
-  "sd_Author__Intercept", "section_label", "sei", "side", "sigma",
-  "sigma_median", "spread_df", "study", "study_count",
-  "subgroup.forest.summary", "subgroup_model", "tau", "term", "u95",
-  "unweighted_effect", "vi", "w", "w_norm", "x", "x_plot", "x_studies",
-  "x_val", "xdist", "y", "yi"
-))
+# ---- Probabilities for display -------------------------------------------------
+# Posterior probabilities from finite draws are never shown as exactly 0 or 1
 
-# ---- CmdStan output file check ----
-
-#' @noRd
-check_fit_accessible <- function(fit, call = rlang::caller_env()) {
-  files   <- tryCatch(fit$output_files(), error = function(e) character(0))
-  missing <- files[!file.exists(files)]
-  if (length(missing) > 0) {
-    cli::cli_abort(
-      c(
-        "Stan output files no longer exist.",
-        "i" = "cmdstanr stores draws in temporary CSV files that are deleted when the R session ends.",
-        "i" = "Re-run your model to restore the fit."
-      ),
-      call = call
-    )
-  }
-  invisible(TRUE)
+format_prob <- function(x) {
+  dplyr::case_when(
+    is.na(x) ~ NA_character_,
+    x > 0.99 ~ ">0.99",
+    x < 0.01 ~ "<0.01",
+    .default = sprintf("%.2f", x))
 }
 
-# ---- CmdStan summary helper ----
-
-#' @noRd
-stan_summary <- function(fit, variables = NULL) {
-  fit$summary(
-    variables = variables,
-    "median", "mean", "mad", "sd",
-    ~posterior::quantile2(.x, probs = c(0.025, 0.975)),
-    "ess_bulk", "ess_tail", "rhat"
-  ) |> tibble::as_tibble()
+# For sentences: "Pr(x) = 0.52", "Pr(x) > 0.99", "Pr(x) < 0.01"
+format_prob_relation <- function(x) {
+  dplyr::case_when(
+    is.na(x) ~ NA_character_,
+    x > 0.99 ~ "> 0.99",
+    x < 0.01 ~ "< 0.01",
+    .default = sprintf("= %.2f", x))
 }
 
-# ---- CmdStan model cache (compile once per Stan code hash) ----
-.bayesma_cmdstan_cache <- new.env(parent = emptyenv())
+# ---- Measure properties ------------------------------------------------------
 
-#' @noRd
-get_cmdstan_model_cached <- function(stan_code, compile = TRUE,
-                                     force_recompile = FALSE,
-                                     compile_model_methods = FALSE, ...) {
-  if (!compile) return(NULL)
+get_measure_properties <- function(measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD")) {
 
-  if (!requireNamespace("cmdstanr", quietly = TRUE)) {
-    cli::cli_abort("{.pkg cmdstanr} is required to compile Stan models.")
-  }
+  measure <- rlang::arg_match(measure)
 
-  # Use digest if available; otherwise fall back to no caching
-  has_digest <- requireNamespace("digest", quietly = TRUE)
-  # Include compile_model_methods in cache key so bridge-sampling-ready
-
-  # models are cached separately from standard ones
-  key <- if (has_digest) {
-    digest::digest(list(stan_code, compile_model_methods = compile_model_methods))
-  } else {
-    NULL
-  }
-
-  if (!force_recompile && !is.null(key) && exists(key, envir = .bayesma_cmdstan_cache, inherits = FALSE)) {
-    return(get(key, envir = .bayesma_cmdstan_cache, inherits = FALSE))
-  }
-
-  stan_file <- cmdstanr::write_stan_file(stan_code)
-  mod <- cmdstanr::cmdstan_model(stan_file,
-                                 compile_model_methods = compile_model_methods, ...)
-
-  if (!is.null(key)) {
-    assign(key, mod, envir = .bayesma_cmdstan_cache)
-  }
-
-  mod
-}
-
-
-#' Internal function to disambiguate duplicate Author names
-#'
-#' When multiple studies share the same Author name, this function appends a
-#' letter suffix to make each row unique. Two layers of disambiguation are
-#' applied:
-#'
-#' 1. **Display-level (Year suffix):** When the same Author appears with the
-#'    same Year (e.g. multi-arm trials), a letter is appended to the Year
-#'    column (e.g. "1999" -> "1999a", "1999b"). This ensures the tables show
-#'    "Smith (1999a)" and "Smith (1999b)".
-#'
-#' 2. **Internal-level (Author suffix):** When the same Author name appears
-#'    more than once (regardless of Year), the Author column itself is made
-#'    unique by appending a letter (e.g. "Smith" -> "Smith_a", "Smith_b").
-#'    This is needed so that ggplot2 maps each study to its own row on the
-#'    y-axis.
-#'
-#' The original Author name is preserved in a new column `Author_original` so
-#' it can be restored for display purposes later.
-#'
-#' @param data A data frame containing at least `Author` and `Year` columns.
-#'
-#' @return The data frame with unique `Author` values, disambiguated `Year`
-#'   values where needed, and a new `Author_original` column containing the
-#'   original (possibly duplicated) names.
-#'
-#' @noRd
-make_authors_unique <- function(data) {
-  # Preserve the original name for display in tables
-  data$Author_original <- data$Author
-
-  # --- Step 1: Disambiguate Year for same Author + same Year combos ---
-  data$Year <- as.character(data$Year)
-
-  author_year_combos <- paste(data$Author, data$Year, sep = "|||")
-  dup_combos <- author_year_combos[duplicated(author_year_combos)]
-
-  if (length(dup_combos) > 0) {
-    for (combo in unique(dup_combos)) {
-      idx <- which(author_year_combos == combo)
-      suffixes <- letters[seq_along(idx)]
-      original_year <- strsplit(combo, "|||", fixed = TRUE)[[1]][2]
-      data$Year[idx] <- paste0(original_year, suffixes)
-    }
-  }
-
-  # --- Step 2: Disambiguate Author names that appear more than once ---
-  dup_authors <- data$Author[duplicated(data$Author)]
-
-  if (length(dup_authors) > 0) {
-    for (author_name in unique(dup_authors)) {
-      idx <- which(data$Author == author_name)
-      suffixes <- letters[seq_along(idx)]
-      data$Author[idx] <- paste0(author_name, "_", suffixes)
-    }
-  }
-
-  return(data)
-}
-
-#' Internal function to sort studies
-#'
-#' @noRd
-sort_studies_fn <- function(.data, sort_studies_by = NULL) {
-  sort_by <- if (is.null(sort_studies_by)) "author" else sort_studies_by
-  has_subgroup <- "Subgroup" %in% names(.data) &&
-    !all(is.na(.data$Subgroup)) &&
-    dplyr::n_distinct(.data$Subgroup) > 1
-
-  # Separate rows (Pooled Effect & Prediction) from actual studies.
-  pooled <- .data |> dplyr::filter(Author == "Pooled Effect")
-  prediction <- .data |> dplyr::filter(Author == "Prediction")
-  studies <- .data |> dplyr::filter(!Author %in% c("Pooled Effect", "Prediction"))
-
-  # Arrange studies
-  studies <- switch(
-    sort_by,
-    "author" = studies |> dplyr::arrange(dplyr::across(any_of("Subgroup")), Author),
-    "year" = studies |> dplyr::arrange(dplyr::across(any_of("Subgroup")), Year, Author),
-    "effect" = studies |> dplyr::arrange(dplyr::across(any_of("Subgroup")), yi, Author),
-    cli::cli_abort("Invalid value for {.arg sort_studies_by}. Must be one of {.val author}, {.val year}, or {.val effect}.")
-  )
-
-  # Recombine: studies, then Pooled Effect, then Prediction
-  full <- dplyr::bind_rows(studies, pooled, prediction)
-
-  full <- full |>
-    dplyr::mutate(
-      Author = factor(Author, levels = unique(Author))
-    )
-
-  return(full)
-}
-
-#' Get subgroup order based on sorting preference
-#'
-#' @noRd
-get_subgroup_order <- function(data, sort_subgroup_by) {
-  if (!"Subgroup" %in% names(data)) {
-    return(NULL)
-  }
-
-  unique_subgroups <- unique(data$Subgroup[!is.na(data$Subgroup)])
-
-  if (is.character(sort_subgroup_by)) {
-    if (length(sort_subgroup_by) == 1) {
-      subgroup_order <- switch(
-        sort_subgroup_by,
-        "alphabetical" = sort(unique_subgroups),
-        "effect" = {
-          data |>
-            dplyr::summarise(mean_effect = mean(yi, na.rm = TRUE), .by = Subgroup) |>
-            dplyr::arrange(mean_effect) |>
-            dplyr::pull(Subgroup)
-        },
-        cli::cli_abort(
-          "Invalid {.arg sort_subgroup_by} value: {.val {sort_subgroup_by}}. Must be {.val alphabetical}, {.val effect}, or a character vector of subgroup names."
-        )
-      )
-    } else {
-      missing_groups <- setdiff(sort_subgroup_by, unique_subgroups)
-      if (length(missing_groups) > 0) {
-        rlang::warn(
-          paste0("These subgroups in sort_subgroup_by were not found in data: ",
-                 paste(missing_groups, collapse = ", "))
-        )
-      }
-      subgroup_order <- sort_subgroup_by
-    }
-  } else {
-    cli::cli_abort(
-      "{.arg sort_subgroup_by} must be a character vector. Use {.val alphabetical}, {.val effect}, or provide a vector of subgroup names."
-    )
-  }
-
-  c(subgroup_order, "Overall")
-}
-
-
-#' Detect whether a model has random effects (i.e., is not a common/fixed effect model)
-#'
-#' Checks `model$meta$model_type` for bayesma objects.
-#'
-#' @param model A bayesma object.
-#'
-#' @return Logical. TRUE if the model has random effects, FALSE otherwise.
-#'
-#' @noRd
-has_random_effects <- function(model) {
-  if (!inherits(model, "bayesma")) {
-    cli::cli_abort("{.arg model} must be a {.cls bayesma} object.")
-  }
-  model$meta$model_type != "common_effect"
-}
-
-
-#' Extract fixed effect summary from a bayesma model
-#'
-#' Returns a 1x4 matrix with columns Estimate, Est.Error, Q2.5, Q97.5.
-#'
-#' @param model A bayesma object.
-#'
-#' @return A 1x4 matrix.
-#'
-#' @noRd
-extract_fixef <- function(model) {
-  if (!inherits(model, "bayesma")) {
-    cli::cli_abort("{.arg model} must be a {.cls bayesma} object.")
-  }
-
-  # Extract mu draws from the cmdstanr fit
-  mu_draws <- as.numeric(
-    posterior::subset_draws(model$fit$draws("mu"), variable = "mu")
-  )
-
-  mat <- matrix(
-    c(
-      stats::median(mu_draws),
-      stats::mad(mu_draws),
-      stats::quantile(mu_draws, 0.025),
-      stats::quantile(mu_draws, 0.975)
-    ),
-    nrow = 1,
-    dimnames = list("Intercept", c("Estimate", "Est.Error", "Q2.5", "Q97.5"))
-  )
-
-  mat
-}
-
-
-# ============================================================================
-# refit_bayesma: refit a bayesma model on new data
-# ============================================================================
-
-#' Refit a bayesma model on new (subset) data
-#'
-#' Uses the stored call_args from the original fit to re-run bayesma()
-#' with different data. Used internally for subgroup analysis and
-#' RoB exclusion.
-#'
-#' @param model A bayesma object with stored call_args.
-#' @param newdata A data frame (subset of original).
-#'
-#' @return A new bayesma object.
-#'
-#' @noRd
-refit_bayesma <- function(model, newdata) {
-  if (is.null(model$meta$call_args)) {
-    cli::cli_abort(
-      c(
-        "Cannot refit: bayesma object does not contain stored call arguments.",
-        "i" = "Refit your model with the latest version of bayesma to store call_args."
-      )
-    )
-  }
-
-  args <- model$meta$call_args
-  args$data <- newdata
-  do.call(bayesma::bayesma, args)
-}
-
-#' Refit a bayesma model with updated arguments
-#'
-#' Starts from model$meta$call_args and overrides any provided arguments.
-#' Ensures data is passed in (since call_args intentionally doesn't store it).
-#'
-#' @param model A bayesma object with stored call_args.
-#' @param data Data frame to refit on (required unless stored elsewhere).
-#' @param ... Named overrides (e.g., model_type, mu_prior, tau_prior, robust, stage).
-#'
-#' @return A bayesma object.
-#'
-#' @noRd
-refit_bayesma_update <- function(model, data, ...) {
-  if (!inherits(model, "bayesma")) {
-    cli::cli_abort("{.fn refit_bayesma_update} requires a {.cls bayesma} object.")
-  }
-  if (is.null(model$meta$call_args)) {
-    cli::cli_abort(c(
-      "Cannot refit: bayesma object does not contain stored call arguments.",
-      "i" = "Ensure {.fn bayesma} stores {.code meta$call_args}."
-    ))
-  }
-  if (missing(data) || is.null(data)) {
-    cli::cli_abort("{.arg data} must be supplied for refitting.")
-  }
-
-  args <- model$meta$call_args
-  args$data <- data
-
-  dots <- list(...)
-  if (length(dots)) {
-    for (nm in names(dots)) args[[nm]] <- dots[[nm]]
-  }
-
-  do.call(bayesma::bayesma, args)
-}
-
-#' Internal function to join sections of forest plot
-#'
-#' @noRd
-patchwork_fn <- function(table.left,
-                         study.density.plot,
-                         table.right,
-                         add_rob_legend = FALSE,
-                         rob_tool = "rob2",
-                         plot_width = NULL,
-                         title = NULL,
-                         subtitle = NULL,
-                         title_align = "center",
-                         font = NULL){
-  if (is.null(plot_width)){
-    plot_width <- 4
-  }
-
-  # Create the base plot layout
-  if (isFALSE(add_rob_legend)) {
-    base_plot <- patchwork::wrap_table(table.left, space = "fixed") +
-      study.density.plot +
-      patchwork::wrap_table(table.right, space = "fixed") +
-      patchwork::plot_layout(widths = grid::unit(c(-1, plot_width, -1),
-                                                 c("null", "cm", "null")))
-  } else {
-    rob_legend <- rob_legend_fn(rob_tool, font)
-    # Include rob_legend to the right of table.right
-    base_plot <- patchwork::wrap_table(table.left, space = "fixed") +
-      study.density.plot +
-      patchwork::wrap_table(table.right, space = "fixed") +
-      patchwork::wrap_table(rob_legend, space = "fixed") +
-      patchwork::plot_layout(widths = grid::unit(c(-1, plot_width, -1, -1),
-                                                 c("null", "cm", "null", "null")))
-  }
-
-  # Add title and/or subtitle if provided
-  if (!is.null(title) || !is.null(subtitle)) {
-    # Set alignment value based on title_align parameter
-    hjust_val <- switch(title_align,
-                        "left" = 0,
-                        "center" = 0.5,
-                        "centre" = 0.5,
-                        "right" = 1,
-                        0.5) # default to center if invalid input
-
-    # Create theme elements
-    title_theme <- ggplot2::theme()
-
-    if (!is.null(title)) {
-      title_theme <- title_theme +
-        ggplot2::theme(
-          plot.title = ggplot2::element_text(
-            size = 16,
-            face = "bold",
-            hjust = hjust_val,
-            margin = ggplot2::margin(b = if (is.null(subtitle)) 10 else 5),
-            family = font))
-    }
-
-    if (!is.null(subtitle)) {
-      title_theme <- title_theme +
-        ggplot2::theme(
-          plot.subtitle = ggplot2::element_text(
-            size = 14,
-            hjust = hjust_val,
-            margin = ggplot2::margin(b = 10),
-            color = "gray30",
-            family = font))
-    }
-
-    base_plot <- base_plot +
-      patchwork::plot_annotation(
-        title = title,
-        subtitle = subtitle,
-        theme = title_theme
-      )
-  }
-
-  return(base_plot)
-}
-
-
-#' Get recommended figure height for a bayesma plot
-#'
-#' Extracts the recommended figure height (in inches) stored by
-#' \code{\link{bayesma::forest}} or \code{\link{sensitivity_plot}}.
-#' Useful for setting \code{fig-height} dynamically in Quarto/Rmd chunks.
-#'
-#' @param plot A patchwork object returned by \code{bayesma::forest} or
-#'   \code{sensitivity_plot}.
-#' @param default Fallback height if the attribute is not found.
-#'
-#' @return A numeric scalar (inches).
-#'
-#' @examples
-#' \dontrun{
-#' p <- bayesma::forest(model, data, measure = "OR", studyvar = Author)
-#' # In a Quarto chunk header:
-#' # fig-height: !expr bayesma::fig_height(p)
-#' }
-#'
-#' @noRd
-#' @keywords internal
-fig_height <- function(plot, default = 8) {
-  attr(plot, "recommended_height") %||% default
-}
-
-
-#' Get recommended figure width for a bayesma plot
-#'
-#' Extracts the recommended figure width (in inches) stored by
-#' \code{\link{bayesma::forest}} or \code{\link{sensitivity_plot}}.
-#'
-#' @inheritParams fig_height
-#'
-#' @return A numeric scalar (inches).
-#' @noRd
-#' @keywords internal
-fig_width <- function(plot, default = 14) {
-  attr(plot, "recommended_width") %||% default
-}
-
-
-#' Calculate recommended figure height from number of rows
-#'
-#' Computes an appropriate figure height (in inches) for forest plots and
-#' sensitivity plots based on the number of study rows. Use this in Quarto
-#' chunk headers when the plot object is not yet available.
-#'
-#' @param n_rows Number of rows (studies + pooled effect + subgroup headers).
-#' @param has_title Logical; does the plot have a title/subtitle?
-#' @param per_row Height per row in inches. Default 0.55.
-#' @param base Baseline height for axes, labels, etc. Default 1.5.
-#'
-#' @return A numeric scalar (inches).
-#'
-#' @examples
-#' \dontrun{
-#' # In a Quarto chunk header:
-#' #| fig-height: !expr bayesma::calc_fig_height(nrow(my_data) + 1)
-#' }
-#'
-#' @noRd
-#' @keywords internal
-calc_fig_height <- function(n_rows, has_title = TRUE, per_row = 0.55, base = 1.5) {
-  base + n_rows * per_row + if (has_title) 0.8 else 0
-}
-
-
-#' Internal function to get certain properties dependent on measure
-#'
-#' Likelihood-estimand-data mapping:
-#' - Binomial  → OR, RR, RD  (binary: Event_Control/Intervention, N_Control/Intervention)
-#' - Gaussian  → MD, SMD      (continuous: Mean, SD, N per arm)
-#' - Poisson   → IRR          (count/rate: Count + Exposure per arm)
-#' - Log-normal summary → HR  (pre-aggregated: HR and SE_HR)
-#' - Binomial single-arm → Proportion (N and Events, one arm)
-#'
-#' @noRd
-get_measure_properties <- function(measure) {
-  switch(measure,
-    "OR" = list(
+  switch(
+    measure,
+    OR = list(
       null_value = 1,
-      log_scale  = TRUE,
+      log_scale = TRUE,
+      label = "Odds Ratio",
+      x_label = "Odds Ratio (log scale)",
       likelihood = "binomial",
-      x_label    = "Odds Ratio (log scale)",
-      data_cols  = c("Event_Control", "N_Control", "Event_Intervention", "N_Intervention")
-    ),
-    "RR" = list(
+      required = c("event_ctrl", "n_ctrl", "event_int", "n_int")),
+    RR = list(
       null_value = 1,
-      log_scale  = TRUE,
-      likelihood = "binomial",
-      x_label    = "Risk Ratio (log scale)",
-      data_cols  = c("Event_Control", "N_Control", "Event_Intervention", "N_Intervention")
-    ),
-    "RD" = ,
-    "ARR" = list(
-      null_value = 0,
-      log_scale  = FALSE,
-      likelihood = "binomial",
-      x_label    = "Risk Difference",
-      data_cols  = c("Event_Control", "N_Control", "Event_Intervention", "N_Intervention")
-    ),
-    "HR" = list(
+      log_scale = TRUE,
+      label = "Risk Ratio",
+      x_label = "Risk Ratio (log scale)",
+      likelihood = NA_character_,
+      required = c("event_ctrl", "n_ctrl", "event_int", "n_int")),
+    IRR = list(
       null_value = 1,
-      log_scale  = TRUE,
-      likelihood = "normal",
-      x_label    = "Hazard Ratio (log scale)",
-      data_cols  = c("N_Control", "N_Intervention", "HR", "CI_Lower", "CI_Upper")
-    ),
-    "IRR" = list(
-      null_value = 1,
-      log_scale  = TRUE,
+      log_scale = TRUE,
+      label = "Incidence Rate Ratio",
+      x_label = "Incidence Rate Ratio (log scale)",
       likelihood = "poisson",
-      x_label    = "Incidence Rate Ratio (log scale)",
-      data_cols  = c("N_Control", "N_Intervention",
-                     "Count_Control", "Time_Control",
-                     "Count_Intervention", "Time_Intervention")
-    ),
-    "MD" = list(
+      required = c("event_ctrl", "time_ctrl", "event_int", "time_int")),
+    MD = list(
       null_value = 0,
-      log_scale  = FALSE,
+      log_scale = FALSE,
+      label = "Mean Difference",
+      x_label = "Mean Difference",
       likelihood = "gaussian",
-      x_label    = "Mean Difference",
-      data_cols  = c("Mean_Control", "SD_Control", "N_Control",
-                     "Mean_Intervention", "SD_Intervention", "N_Intervention")
-    ),
-    "SMD" = list(
+      required = c("mean_ctrl", "sd_ctrl", "n_ctrl", "mean_int", "sd_int", "n_int")),
+    SMD = list(
       null_value = 0,
-      log_scale  = FALSE,
-      likelihood = "gaussian",
-      x_label    = "Standardised Mean Difference",
-      data_cols  = c("Mean_Control", "SD_Control", "N_Control",
-                     "Mean_Intervention", "SD_Intervention", "N_Intervention")
-    ),
-    "Proportion" = list(
-      null_value = NULL,
-      log_scale  = FALSE,
-      likelihood = "binomial",
-      x_label    = "Proportion",
-      data_cols  = c("N", "Events")
-    ),
-    "ATE" = list(
+      log_scale = FALSE,
+      label = "Standardised Mean Difference",
+      x_label = "Standardised Mean Difference",
+      likelihood = NA_character_,
+      required = c("mean_ctrl", "sd_ctrl", "n_ctrl", "mean_int", "sd_int", "n_int")),
+    MedD = list(
       null_value = 0,
-      log_scale  = FALSE,
-      likelihood = NULL,
-      x_label    = "Average Treatment Effect",
-      data_cols  = NULL
-    ),
-    "ATT" = list(
-      null_value = 0,
-      log_scale  = FALSE,
-      likelihood = NULL,
-      x_label    = "Average Treatment Effect on the Treated",
-      data_cols  = NULL
-    ),
-    "CATE" = list(
-      null_value = 0,
-      log_scale  = FALSE,
-      likelihood = NULL,
-      x_label    = "Conditional Average Treatment Effect",
-      data_cols  = NULL
-    ),
-    cli::cli_abort(
-      "Measure must be one of: {.val OR}, {.val RR}, {.val RD}, {.val ARR}, {.val HR}, {.val IRR}, {.val MD}, {.val SMD}, {.val Proportion}, {.val ATE}, {.val ATT}, {.val CATE}."
-    )
-  )
+      log_scale = FALSE,
+      label = "Difference in Medians",
+      x_label = "Difference in Medians",
+      likelihood = NA_character_,
+      required = c("n_ctrl", "n_int")))
 }
 
-#' Map a marginal estimand to the underlying model-scale measure
-#'
-#' Used by forest/funnel plots to display individual study effects on the
-#' native model scale (log-OR, MD, IRR) rather than the marginal scale.
-#'
-#' @noRd
-underlying_measure <- function(estimand, likelihood) {
-  if (!is_marginal_estimand(estimand)) return(estimand)
-  switch(likelihood,
-    binomial = "OR",
-    poisson  = "IRR",
-    gaussian = "MD"
-  )
-}
+# ---- Study labels ------------------------------------------------------------
+# Same Author + Year -> 1999a, 1999b; same Author -> Smith_a, Smith_b
+# Adds `Author_original` and a unique `study_label`, e.g. "Smith (1999a)"
 
-#' Extract Tau Prior from Model
-#'
-#' @description
-#' Extracts the prior specification for the heterogeneity parameter (tau)
-#' from a bayesma model.
-#'
-#' @param model A fitted bayesma object.
-#'
-#' @return Character string of the tau prior, or NA if not found.
-#'
-#' @noRd
-extract_tau_from_model <- function(model) {
+make_authors_unique <- function(data,
+                                study_var = "Author",
+                                year_var = NULL) {
 
-  if (!inherits(model, "bayesma")) {
-    return(NA_character_)
-  }
+  data <- dplyr::mutate(data, Author_original = as.character(.data[[study_var]]))
 
-  # Extract tau prior from stored priors in meta
-  tau_prior <- model$meta$priors$tau
-  if (is.null(tau_prior)) return(NA_character_)
-
-  # Convert bayesma_prior to a string representation
-  format(tau_prior)
-}
-
-#' Convert Prior String to Unicode Format
-#'
-#' @description
-#' Converts prior distribution strings to Unicode mathematical notation
-#' for pretty printing in tables. Works with bayesma prior format strings.
-#'
-#' @param prior_string Character string representing a prior distribution.
-#'
-#' @return Unicode-formatted prior string.
-#'
-#' @details
-#' Supports conversion of:
-#' \itemize{
-#'   \item N() to 𝒩() (normal)
-#'   \item HN() to 𝒩⁺() (half-normal)
-#'   \item C() to 𝒞() (cauchy)
-#'   \item HC() to 𝒞⁺() (half-cauchy)
-#'   \item t() to 𝓉() (student-t)
-#'   \item Exp() to ℰ() (exponential)
-#' }
-#'
-#' @noRd
-prior_to_unicode <- function(prior_string) {
-  if (is.null(prior_string) || is.na(prior_string)) {
-    return(NA_character_)
-  }
-
-  # Unicode math-script letters (STIX Two Math)
-  script_N <- "\U0001D4A9"
-  script_C <- "\U0001D49E"
-  script_t <- "\U0001D4C9"
-  script_E <- "\U2130"
-
-  prior_string <- trimws(prior_string)
-
-  # ---- bayesma format strings ----
-  # HN(mean, sd) -> half-normal
-  if (grepl("^HN\\s*\\(", prior_string)) {
-    params <- sub("^HN\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    params <- gsub("\\s+", "", params)
-    return(paste0(script_N, "\u207A(", params, ")\u2009"))
-  }
-
-  # HC(location, scale) -> half-cauchy
-  if (grepl("^HC\\s*\\(", prior_string)) {
-    params <- sub("^HC\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    params <- gsub("\\s+", "", params)
-    return(paste0(script_C, "\u207A(", params, ")\u2009"))
-  }
-
-  # N(mean, sd) -> normal
-  if (grepl("^N\\s*\\(", prior_string)) {
-    params <- sub("^N\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    params <- gsub("\\s+", "", params)
-    return(paste0(script_N, "(", params, ")\u2009"))
-  }
-
-  # C(location, scale) -> cauchy
-  if (grepl("^C\\s*\\(", prior_string)) {
-    params <- sub("^C\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    params <- gsub("\\s+", "", params)
-    return(paste0(script_C, "(", params, ")\u2009"))
-  }
-
-  # t(df, location, scale) -> half-student-t
-  if (grepl("^t\\s*\\(", prior_string)) {
-    params <- sub("^t\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    parts <- strsplit(params, ",")[[1]]
-    parts <- trimws(parts)
-    if (length(parts) == 3) {
-      df  <- gsub("\\s+", "", parts[1])
-      loc <- gsub("\\s+", "", parts[2])
-      scl <- gsub("\\s+", "", parts[3])
-      if (nchar(df) == 1 && grepl("^[0-9]$", df)) {
-        df <- c(
-          "0" = "\u2080", "1" = "\u2081", "2" = "\u2082", "3" = "\u2083",
-          "4" = "\u2084", "5" = "\u2085", "6" = "\u2086", "7" = "\u2087",
-          "8" = "\u2088", "9" = "\u2089"
-        )[df]
-      }
-      return(paste0(script_t, df, "(", loc, ", ", scl, ")\u2009"))
-    }
-  }
-
-  # Exp(rate) -> exponential
-  if (grepl("^Exp\\s*\\(", prior_string)) {
-    params <- sub("^Exp\\s*\\(([^)]+)\\).*$", "\\1", prior_string)
-    params <- gsub("\\s+", "", params)
-    return(paste0(script_E, "(", params, ")\u2009"))
-  }
-
-  prior_string
-}
-
-#' Extract Mu and Tau Priors
-#'
-#' @description
-#' Extracts and formats the prior specifications for both the mean (mu) and
-#' heterogeneity (tau) parameters from a list of priors. Supports bayesma
-#' priors (named lists of bayesma_prior objects).
-#'
-#' @param priors Named list of prior specifications.
-#' @param model A fitted bayesma object (for extracting default tau prior).
-#'
-#' @return A tibble with columns: prior, prior_label, mu_prior_unicode, tau_prior_unicode.
-#'
-#' @noRd
-extract_mu_tau_priors <- function(priors, model) {
-
-  model_tau <- extract_tau_from_model(model)
-
-  purrr::imap(priors, function(prior_obj, prior_name) {
-
-    # bayesma priors: named list with bayesma_prior objects
-    mu_prior_str <- if (!is.null(prior_obj$mu_prior)) {
-      format(prior_obj$mu_prior)
-    } else {
-      NA_character_
-    }
-
-    tau_prior_str <- if (!is.null(prior_obj$tau_prior)) {
-      format(prior_obj$tau_prior)
-    } else {
-      NA_character_
-    }
-
-    tibble::tibble(
-      prior = prior_name,
-      prior_label = dplyr::recode(
-        prior_name,
-        vague = "Vague",
-        weakreg = "Weakly Regularising",
-        informative = "Informative",
-        .default = stringr::str_to_sentence(prior_name)
-      ),
-      mu_prior_unicode =
-        if (!is.na(mu_prior_str)) prior_to_unicode(mu_prior_str) else NA_character_,
-      tau_prior_unicode =
-        if (!is.na(tau_prior_str)) {
-          prior_to_unicode(tau_prior_str)
-        } else if (!is.na(model_tau)) {
-          prior_to_unicode(model_tau)
+  if (!is.null(year_var)) {
+    data <- data |>
+      dplyr::mutate(!!year_var := as.character(.data[[year_var]])) |>
+      dplyr::mutate(
+        !!year_var := if (dplyr::n() > 1) {
+          paste0(.data[[year_var]], letters[dplyr::row_number()])
         } else {
-          NA_character_
-        }
-    )
-  }) |> purrr::list_rbind()
+          .data[[year_var]]
+        },
+        .by = c("Author_original", dplyr::all_of(year_var)))
+  }
+
+  data |>
+    dplyr::mutate(
+      !!study_var := if (dplyr::n() > 1) {
+        paste0(.data$Author_original, "_", letters[dplyr::row_number()])
+      } else {
+        .data$Author_original
+      },
+      .by = "Author_original") |>
+    dplyr::mutate(
+      study_label = if (is.null(year_var)) {
+        .data[[study_var]]
+      } else {
+        paste0(.data$Author_original, " (", .data[[year_var]], ")")
+      })
 }
 
-#' Apply Math Font to GT Table
-#'
-#' @description
-#' Applies a mathematical font (like STIX Two Math) to specific columns
-#' in a gt table for proper rendering of mathematical symbols.
-#'
-#' @param gt_tbl A gt table object.
-#' @param columns Column names to apply the math font to.
-#' @param math_font Character string. Name of the math font. Default is "STIX Two Math".
-#'
-#' @return Modified gt table object.
-#'
-#' @noRd
-apply_math_font <- function(
-    gt_tbl,
-    columns,
-    math_font = "STIX Two Math"
-) {
-  gt_tbl |>
-    gt::tab_style(
-      style = gt::cell_text(font = math_font),
-      locations = gt::cells_body(columns = columns))
+# ---- Effect sizes (two-stage only) -------------------------------------------
+
+compute_es <- function(data,
+                       measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD"),
+                       study_var,
+                       event_ctrl = NULL,
+                       event_int = NULL,
+                       mean_ctrl = NULL,
+                       mean_int = NULL,
+                       sd_ctrl = NULL,
+                       sd_int = NULL,
+                       n_ctrl = NULL,
+                       n_int = NULL,
+                       time_ctrl = NULL,
+                       time_int = NULL,
+                       median_ctrl = NULL,
+                       median_int = NULL,
+                       q1_ctrl = NULL,
+                       q1_int = NULL,
+                       q3_ctrl = NULL,
+                       q3_int = NULL,
+                       min_ctrl = NULL,
+                       min_int = NULL,
+                       max_ctrl = NULL,
+                       max_int = NULL) {
+
+  measure <- rlang::arg_match(measure)
+
+  if (measure == "MedD") {
+    summaries <- dplyr::transmute(
+      data,
+      min.g1 = {{ min_int }}, q1.g1 = {{ q1_int }}, med.g1 = {{ median_int }},
+      q3.g1 = {{ q3_int }}, max.g1 = {{ max_int }}, n.g1 = {{ n_int }},
+      mean.g1 = {{ mean_int }}, sd.g1 = {{ sd_int }},
+      min.g2 = {{ min_ctrl }}, q1.g2 = {{ q1_ctrl }}, med.g2 = {{ median_ctrl }},
+      q3.g2 = {{ q3_ctrl }}, max.g2 = {{ max_ctrl }}, n.g2 = {{ n_ctrl }},
+      mean.g2 = {{ mean_ctrl }}, sd.g2 = {{ sd_ctrl }})
+
+    return(
+      data |>
+        dplyr::select({{ study_var }}) |>
+        dplyr::bind_cols(median_difference_es(summaries, dplyr::pull(data, {{ study_var }}))))
+  }
+
+  switch(
+    measure,
+    OR = data |>
+      dplyr::transmute(
+        {{ study_var }},
+        a = {{ event_int }},
+        b = {{ n_int }} - {{ event_int }},
+        c = {{ event_ctrl }},
+        d = {{ n_ctrl }} - {{ event_ctrl }},
+        cc = dplyr::if_else(a == 0 | b == 0 | c == 0 | d == 0, 0.5, 0),
+        yi = log(((a + cc) * (d + cc)) / ((b + cc) * (c + cc))),
+        sei = sqrt(1 / (a + cc) + 1 / (b + cc) + 1 / (c + cc) + 1 / (d + cc))),
+
+    RR = data |>
+      dplyr::transmute(
+        {{ study_var }},
+        a = {{ event_int }},
+        c = {{ event_ctrl }},
+        n_t = {{ n_int }},
+        n_c = {{ n_ctrl }},
+        cc = dplyr::if_else(a == 0 | c == 0 | a == n_t | c == n_c, 0.5, 0),
+        yi = log(((a + cc) / (n_t + 2 * cc)) / ((c + cc) / (n_c + 2 * cc))),
+        sei = sqrt(1 / (a + cc) - 1 / (n_t + 2 * cc) + 1 / (c + cc) - 1 / (n_c + 2 * cc))),
+
+    IRR = data |>
+      dplyr::transmute(
+        {{ study_var }},
+        e_t = {{ event_int }},
+        e_c = {{ event_ctrl }},
+        cc = dplyr::if_else(e_t == 0 | e_c == 0, 0.5, 0),
+        yi = log(((e_t + cc) / {{ time_int }}) / ((e_c + cc) / {{ time_ctrl }})),
+        sei = sqrt(1 / (e_t + cc) + 1 / (e_c + cc))),
+
+    MD = data |>
+      dplyr::transmute(
+        {{ study_var }},
+        yi = {{ mean_int }} - {{ mean_ctrl }},
+        sei = sqrt({{ sd_int }}^2 / {{ n_int }} + {{ sd_ctrl }}^2 / {{ n_ctrl }})),
+
+    SMD = data |>
+      dplyr::transmute(
+        {{ study_var }},
+        n_t = {{ n_int }},
+        n_c = {{ n_ctrl }},
+        sp = sqrt(((n_c - 1) * {{ sd_ctrl }}^2 + (n_t - 1) * {{ sd_int }}^2) / (n_c + n_t - 2)),
+        j = 1 - 3 / (4 * (n_c + n_t) - 9),
+        yi = j * ({{ mean_int }} - {{ mean_ctrl }}) / sp,
+        sei = sqrt((n_c + n_t) / (n_c * n_t) + yi^2 / (2 * (n_c + n_t))))
+  ) |>
+    dplyr::select({{ study_var }}, yi, sei)
 }
 
-#' Extract Priors from RoBMA Fit
-#'
-#' @description
-#' Extracts and formats prior specifications from a RoBMA fit object
-#' for display in tables.
-#'
-#' @param robma_fit A RoBMA fit object.
-#'
-#' @return List with mu_prior_unicode and tau_prior_unicode.
-#'
-#' @noRd
-extract_priors_from_robma_fit <- function(robma_fit) {
+# Quantile estimation (McGrath et al., 2020) from the summaries each study
+# reports; g1 is the intervention, so yi = median(intervention) - median(control).
+# Fitted study by study so that a failure can name the study.
+median_difference_es <- function(summaries, labels, call = rlang::caller_env()) {
 
-  prior_to_label <- function(p) {
-    fam <- tolower(p$family %||% "")
-    if (fam %in% c("normal", "gaussian")) {
-      sprintf("N(%.2f, %.2f)", p$mean %||% 0, p$sd %||% NA_real_)
-    } else if (fam %in% c("student_t", "student-t", "t", "student")) {
-      sprintf("t(df=%.1f, loc=%.2f, scale=%.2f)", p$df, p$location, p$scale)
-    } else {
-      fam
+  rlang::check_installed("metamedian", reason = "for `measure = \"MedD\"`.", call = call)
+
+  fits <- purrr::map(seq_len(nrow(summaries)), \(i) {
+    tryCatch(
+      metamedian::metamedian(as.data.frame(summaries[i, ]), median_method = "qe", pool_studies = FALSE),
+      error = \(e) list(yi = NA_real_, sei = NA_real_))
+  })
+
+  es <- tibble::tibble(
+    yi = purrr::map_dbl(fits, "yi"),
+    sei = purrr::map_dbl(fits, "sei"))
+
+  failed <- labels[!is.finite(es$yi) | !is.finite(es$sei) | es$sei <= 0]
+  if (length(failed) > 0) {
+    cli::cli_abort(
+      c("Could not estimate the difference in medians for {length(failed)} stud{?y/ies}: {.val {failed}}.",
+        "i" = "Each arm needs {.arg n} and one of: minimum, median, maximum; first quartile, median, third quartile; all five; or mean and SD."),
+      call = call)
+  }
+
+  es
+}
+
+# ---- Study columns (shared by forest_df & draws) -----------------------------
+
+add_study_cols <- function(df, data, study_var, year_var = NULL) {
+
+  year_cols <- year_var %||% character()
+
+  lookup <- data |>
+    dplyr::transmute(
+      .study_key = study_label,
+      !!study_var := Author_original,
+      dplyr::across(dplyr::all_of(year_cols)))
+
+  df |>
+    dplyr::rename(.study_key = study) |>
+    dplyr::left_join(lookup, by = ".study_key") |>
+    dplyr::mutate(!!study_var := dplyr::coalesce(.data[[study_var]], .study_key)) |>
+    dplyr::select(-.study_key) |>
+    dplyr::relocate(dplyr::all_of(c(study_var, year_cols)))
+}
+
+# ---- Posterior draws ---------------------------------------------------------
+
+build_draws <- function(fit,
+                        data,
+                        measure,
+                        model_type = "random_effect",
+                        study_var = "Author",
+                        year_var = NULL,
+                        mods_info = NULL,
+                        bias_vars = NULL,
+                        bias_mods_info = NULL,
+                        re_dist = "normal") {
+
+  props <- get_measure_properties(measure)
+  re <- has_re(model_type)
+  tf <- if (props$log_scale) exp else identity
+  labels <- data$study_label
+
+  ids <- c(".chain", ".iteration", ".draw")
+
+  # Moderator coefficients: per-unit change on the original covariate scale,
+  # exponentiated for ratio measures; long format (one row per draw x moderator)
+  beta <- if (!is.null(mods_info)) {
+    fit$draws("beta", format = "draws_df") |>
+      tibble::as_tibble() |>
+      tidyr::pivot_longer(dplyr::starts_with("beta["), names_to = "moderator", values_to = "beta") |>
+      dplyr::mutate(
+        k = as.integer(stringr::str_extract(moderator, "\\d+")),
+        moderator = mods_info$names[k],
+        beta = tf(beta / mods_info$scale[k])) |>
+      dplyr::select(dplyr::all_of(ids), moderator, beta)
+  }
+
+  # Bias-model parameters (wide: one column per parameter), effect-scale ones
+  # exponentiated for ratio measures; bias-regression slopes per covariate unit
+  bias <- if (!is.null(bias_vars) && nrow(bias_vars) > 0) {
+    b <- fit$draws(bias_vars$stan, format = "draws_df") |>
+      tibble::as_tibble() |>
+      dplyr::rename(!!!rlang::set_names(bias_vars$stan, bias_vars$variable)) |>
+      dplyr::select(dplyr::all_of(c(ids, bias_vars$variable))) |>
+      dplyr::mutate(dplyr::across(dplyr::all_of(bias_vars$variable[bias_vars$effect]), tf))
+    if (!is.null(bias_mods_info)) {
+      for (k in seq_along(bias_mods_info$names)) {
+        nm <- paste0("a_", bias_mods_info$names[k])
+        b[[nm]] <- b[[nm]] / bias_mods_info$scale[k]
+      }
     }
+    b
   }
 
-  if (!is.null(robma_fit$meta$priors)) {
-
-    eff <- robma_fit$meta$priors$effect %||% list()
-    het <- robma_fit$meta$priors$heterogeneity %||% list()
-
-    mu_labels  <- unique(purrr::map_chr(eff, prior_to_label))
-    tau_labels <- unique(purrr::map_chr(het, prior_to_label))
-
-    mu_prior_unicode <- paste(mu_labels, collapse = " / ")
-    tau_prior_unicode <- paste(tau_labels, collapse = " / ")
-
-    return(list(
-      mu_prior_unicode = mu_prior_unicode,
-      tau_prior_unicode = tau_prior_unicode
-    ))
+  # Non-normal RE distribution: derived shape quantities (wide)
+  re_vars <- re_vars_tbl(re_dist)
+  re_dist_dr <- if (!is.null(re_vars)) {
+    re_dist_draws(fit, re_dist) |>
+      tibble::as_tibble() |>
+      dplyr::mutate(dplyr::across(dplyr::all_of(re_vars$variable[re_vars$effect]), tf))
   }
 
-  cli::cli_abort(c(
-    "Cannot extract priors from this RoBMA object.",
-    "i" = "Expected robma_fit$meta$priors$effect and $heterogeneity."
-  ))
+  vars <- if (re) c("mu", "tau", "theta_new", "theta") else "mu"
+
+  dr <- fit$draws(variables = vars, format = "draws_df") |>
+    tibble::as_tibble()
+
+  mu <- dr |>
+    dplyr::select(dplyr::all_of(ids), mu) |>
+    dplyr::mutate(mu = tf(mu))
+
+  if (!re) {
+    return(list(mu = mu, tau = NULL, prediction = NULL, study = NULL, beta = beta, bias = bias, re_dist = NULL))
+  }
+
+  tau <- dplyr::select(dr, dplyr::all_of(ids), tau)
+
+  prediction <- dr |>
+    dplyr::select(dplyr::all_of(ids), prediction = theta_new) |>
+    dplyr::mutate(prediction = tf(prediction))
+
+  study <- dr |>
+    dplyr::select(dplyr::all_of(ids), mu, tau, dplyr::starts_with("theta[")) |>
+    tidyr::pivot_longer(
+      cols = dplyr::starts_with("theta["),
+      names_to = "study",
+      values_to = "theta") |>
+    dplyr::mutate(
+      study = labels[as.integer(stringr::str_extract(study, "\\d+"))],
+      theta = tf(theta),
+      mu = tf(mu)) |>
+    dplyr::relocate(theta, .after = .draw) |>
+    add_study_cols(data, study_var, year_var)
+
+  list(mu = mu, tau = tau, prediction = prediction, study = study, beta = beta, bias = bias,
+       re_dist = re_dist_dr)
 }
 
+# ---- Summarise ---------------------------------------------------------
+
+summarise_fit <- function(fit,
+                          measure,
+                          model_type = "random_effect",
+                          benefit = c("lower", "higher"),
+                          prob_delta = NULL,
+                          rope_level = NULL,
+                          mods_info = NULL,
+                          bias_vars = NULL,
+                          bias_mods_info = NULL,
+                          re_dist = "normal") {
+
+  benefit <- rlang::arg_match(benefit)
+  props <- get_measure_properties(measure)
+
+  # ---- Checks (natural scale, e.g. OR not log OR) ----
+  if (!is.null(prob_delta) && (!is.numeric(prob_delta) || length(prob_delta) != 1)) {
+    cli::cli_abort("{.arg prob_delta} must be a single number.")
+  }
+  if (!is.null(rope_level)) {
+    if (!is.numeric(rope_level) || length(rope_level) != 2) {
+      cli::cli_abort("{.arg rope_level} must be {.code c(lower, upper)}.")
+    }
+    rope_level <- sort(rope_level)
+  }
+  if (props$log_scale && any(c(prob_delta, rope_level) <= 0)) {
+    cli::cli_abort("{.arg prob_delta} and {.arg rope_level} must be > 0 for {.val {measure}} (ratio scale).")
+  }
+
+  # ---- Estimates ----
+  vars <- if (has_re(model_type)) c("mu", "tau", "theta_new") else "mu"
+
+  summ <- \(v) fit$summary(
+    variables = v,
+    mean = mean,
+    median = stats::median,
+    sd = stats::sd,
+    ~ posterior::quantile2(.x, probs = c(0.025, 0.975)),
+    "rhat", "ess_bulk", "ess_tail") |>
+    tibble::as_tibble()
+
+  # Moderator coefficients back-transformed to per-unit change on the original
+  # covariate scale (beta / sd); variables named "b_<column>"
+  beta_est <- if (!is.null(mods_info)) {
+    summ("beta") |>
+      dplyr::mutate(
+        dplyr::across(c(mean, median, sd, q2.5, q97.5), \(v) v / mods_info$scale),
+        variable = paste0("b_", mods_info$names))
+  }
+
+  # Bias-model parameters, renamed to their output names (see bias_vars_tbl())
+  bias_est <- if (!is.null(bias_vars) && nrow(bias_vars) > 0) {
+    summ(bias_vars$stan) |>
+      dplyr::mutate(variable = bias_vars$variable[match(variable, bias_vars$stan)]) |>
+      rescale_bias_alpha(bias_mods_info)
+  }
+
+  # Non-normal RE distribution: interpretable shape summaries (see re_dist.R)
+  re_vars <- re_vars_tbl(re_dist)
+  re_est <- summarise_re_dist(fit, re_dist)
+
+  # Effect-scale quantities are exponentiated for ratio measures
+  effect_vars <- c("mu", "theta_new", bias_vars$variable[bias_vars$effect], re_vars$variable[re_vars$effect])
+
+  estimates <- dplyr::bind_rows(summ(vars), beta_est, bias_est, re_est) |>
+    dplyr::mutate(
+      dplyr::across(
+        c(mean, median, q2.5, q97.5),
+        \(x) dplyr::if_else(props$log_scale & (variable %in% effect_vars | startsWith(variable, "b_")), exp(x), x))) |>
+    # 0/1 indicators: the mean is the posterior probability; quantiles are meaningless
+    dplyr::mutate(dplyr::across(c(q2.5, q97.5), \(x) dplyr::if_else(variable %in% c("bimodal", "re_sep"), NA_real_, x)))
+
+  # ---- Probabilities (pooled effect, natural scale) ----
+  mu <- posterior::extract_variable(fit$draws("mu"), "mu")
+  if (props$log_scale) mu <- exp(mu)
+
+  better <- switch(
+    benefit,
+    lower = \(x, ref) x < ref,
+    higher = \(x, ref) x > ref)
+
+  fmt <- \(v) format(v, digits = 3)
+
+  probabilities <- dplyr::bind_rows(
+    tibble::tibble(
+      stat = "benefit",
+      label = as.character(glue::glue("Pr(Benefit) [vs {fmt(props$null_value)}]")),
+      value = mean(better(mu, props$null_value))),
+    if (!is.null(prob_delta)) tibble::tibble(
+      stat = "delta",
+      label = as.character(glue::glue("Pr(Benefit > delta) [delta = {fmt(prob_delta)}]")),
+      value = mean(better(mu, prob_delta))),
+    if (!is.null(rope_level)) tibble::tibble(
+      stat = c("rope_below", "rope_within", "rope_above"),
+      label = c(
+        as.character(glue::glue("Pr(below ROPE) [< {fmt(rope_level[1])}]")),
+        as.character(glue::glue("Pr(within ROPE) [{fmt(rope_level[1])}, {fmt(rope_level[2])}]")),
+        as.character(glue::glue("Pr(above ROPE) [> {fmt(rope_level[2])}]"))),
+      value = c(
+        mean(mu < rope_level[1]),
+        mean(mu >= rope_level[1] & mu <= rope_level[2]),
+        mean(mu > rope_level[2]))),
+    if (identical(re_dist, "two_cluster")) tibble::tibble(
+      stat = "two_clusters",
+      label = "Pr(Two clusters)",
+      value = re_est$mean[re_est$variable == "re_sep"]))
+
+  list(
+    estimates = estimates,
+    probabilities = probabilities,
+    bias_vars = bias_vars,
+    re_vars = re_vars,
+    settings = list(benefit = benefit, prob_delta = prob_delta, rope_level = rope_level))
+}
+
+# ---- Forest data -------------------------------------------------------------
+
+summarise_draws_row <- function(draws, label, log_scale) {
+  if (log_scale) draws <- exp(draws)
+  tibble::tibble(
+    study = label,
+    estimate = stats::median(draws),
+    lower = stats::quantile(draws, 0.025, names = FALSE),
+    upper = stats::quantile(draws, 0.975, names = FALSE))
+}
+
+build_forest_df <- function(fit,
+                            es,
+                            data,
+                            measure,
+                            model_type = "random_effect",
+                            study_var = "Author",
+                            year_var = NULL) {
+
+  props <- get_measure_properties(measure)
+  re <- has_re(model_type)
+  tf <- if (props$log_scale) exp else identity
+  year_cols <- year_var %||% character()
+
+  observed <- es |>
+    dplyr::transmute(
+      study = study_label,
+      obs_estimate = tf(yi),
+      obs_lower = tf(yi - 1.96 * sei),
+      obs_upper = tf(yi + 1.96 * sei))
+
+  # Study rows: shrunken theta (RE) or observed (CE)
+  study_rows <- if (re) {
+    theta <- posterior::as_draws_matrix(fit$draws("theta"))
+    purrr::imap(observed$study, \(lab, i) {
+      summarise_draws_row(as.vector(theta[, i]), lab, props$log_scale)
+    }) |>
+      purrr::list_rbind()
+  } else {
+    observed |>
+      dplyr::transmute(
+        study,
+        estimate = obs_estimate,
+        lower = obs_lower,
+        upper = obs_upper)
+  }
+
+  study_rows <- dplyr::left_join(study_rows, observed, by = "study")
+
+  # Bias-corrected models: posterior probability that each study is biased
+  if (is_bc(model_type)) {
+    study_rows$pr_bias <- tibble::as_tibble(fit$summary("p_biased", "mean"))$mean
+  }
+
+  # Mixture: most probable component of each study
+  if (model_type == "mixture") {
+    study_rows <- dplyr::bind_cols(study_rows, selmix_assignments(fit, nrow(study_rows)))
+  }
+  if (model_type == "outlier") {
+    study_rows$pr_outlier <- outlier_probs(fit, nrow(study_rows))
+  }
+
+  draw_var <- \(v) posterior::extract_variable(fit$draws(v), v)
+
+  pooled_row <- summarise_draws_row(draw_var("mu"), "Pooled", props$log_scale)
+
+  re_rows <- if (re) {
+    dplyr::bind_rows(
+      summarise_draws_row(draw_var("tau"), "Tau", log_scale = FALSE),
+      summarise_draws_row(draw_var("theta_new"), "Prediction", props$log_scale))
+  }
+
+  dplyr::bind_rows(study_rows, pooled_row, re_rows) |>
+    add_study_cols(data, study_var, year_var)
+
+}
+
+# ---- Display helpers ---------------------------------------------------------
+
+model_formula <- function(stage, likelihood, model_type, re_dist = "normal", small_sample = "none",
+                          has_mods = FALSE, meta = NULL) {
+
+  re_lab <- re_dist_props(re_dist)$label
+
+  # ---- Bias / selection models (two-stage) ----
+  if (model_type == "pet_peese") {
+    x_i <- if (identical(meta$pet_peese$selected, "PEESE")) "sigma_i^2" else "sigma_i"
+    return(c(
+      "y_i ~ Normal(theta_i, sigma_i^2)",
+      glue::glue("theta_i ~ {re_lab}(mu + b * {x_i}, tau^2)"),
+      "mu = effect in a study with sigma_i = 0"))
+  }
+
+  if (is_selmix(model_type)) return(selmix_formula(meta, html = FALSE))
+
+  if (model_type == "copas") {
+    return(c(
+      "y_i | z_i > 0 ~ Normal(theta_i, sigma_i^2)",
+      "z_i = gamma0 + gamma1 / sigma_i + delta_i, Cor(y_i, z_i) = rho",
+      glue::glue("theta_i ~ {re_lab}(mu, tau^2)")))
+  }
+
+  if (is_bc(model_type)) {
+    s <- if (identical(meta$bias$direction, "negative")) "-" else ""
+    bias_ind <- if (model_type == "bc_jung") {
+      "I_i = 0 (low RoB), 1 (high RoB), ~ Bernoulli(pi_bias) (unclear RoB)"
+    } else if (!is.null(meta$bias_mods_info)) {
+      "I_i ~ Bernoulli(pi_i), logit(pi_i) = a0 + x_i'a"
+    } else {
+      "I_i ~ Bernoulli(pi_bias)"
+    }
+    return(c(
+      "y_i ~ Normal(theta_i^B, sigma_i^2)",
+      "theta_i^B = theta_i + I_i * beta_i",
+      "theta_i ~ Normal(mu, tau^2)",
+      glue::glue("beta_i ~ Normal({s}mu_beta, tau^2 (1 / q_i - 1)), q_i ~ Beta(nu, 1)"),
+      bias_ind))
+  }
+
+  # ---- Standard models ----
+  re <- has_re(model_type)
+  loc <- if (has_mods) "mu + x_i'beta" else "mu"
+  eff <- if (re) "theta_i" else if (has_mods) "(mu + x_i'beta)" else "mu"
+
+  lik <- if (stage == "two_stage") {
+    if (small_sample == "hksj") {
+      glue::glue("y_i ~ Student-t(S - 1, {eff}, phi^2 * sigma_i^2)")
+    } else {
+      glue::glue("y_i ~ Normal({eff}, sigma_i^2)")
+    }
+  } else {
+    switch(
+      likelihood,
+      gaussian = c(
+        "y_ij ~ Normal(eta_ij, sigma_ij^2)",
+        glue::glue("eta_ij = gamma_i + {eff} * treat_ij")),
+      binomial = c(
+        "r_ij ~ Binomial(n_ij, p_ij)",
+        glue::glue("logit(p_ij) = gamma_i + {eff} * treat_ij")),
+      poisson = c(
+        "e_ij ~ Poisson(t_ij * lambda_ij)",
+        glue::glue("log(lambda_ij) = gamma_i + {eff} * treat_ij")))
+  }
+
+  c(lik, if (re) glue::glue("theta_i ~ {re_lab}({loc}, tau^2)"))
+}
+
+format_prior <- function(prior, lower_bound = FALSE) {
+
+  labels <- c(
+    normal = "Normal",
+    student_t = "Student-t",
+    cauchy = "Cauchy",
+    double_exponential = "Laplace",
+    logistic = "Logistic",
+    exponential = "Exponential",
+    lognormal = "Log-normal",
+    gamma = "Gamma",
+    inv_gamma = "Inverse-Gamma",
+    uniform = "Uniform",
+    beta = "Beta")
+
+  dist <- stringr::str_extract(prior, "^\\s*[a-z_]+") |> trimws()
+  args <- stringr::str_extract(prior, "\\(.*\\)") |>
+    stringr::str_replace_all("\\s*,\\s*", ", ")
+  arg_vals <- args |>
+    stringr::str_remove_all("[()]") |>
+    stringr::str_split(",\\s*") |>
+    purrr::pluck(1) |>
+    as.numeric()
+
+  label <- if (dist %in% names(labels)) labels[[dist]] else stringr::str_to_title(dist)
+
+  # Symmetric distributions bounded at 0 -> Half- (if centred at 0), else Truncated
+  if (lower_bound && dist %in% c("normal", "student_t", "cauchy", "double_exponential", "logistic")) {
+    loc <- if (dist == "student_t") arg_vals[2] else arg_vals[1]
+    label <- if (isTRUE(loc == 0)) paste0("Half-", label) else paste0("Truncated ", label)
+  }
+
+  paste0(label, args)
+}
+
+# ---- Print -------------------------------------------------------------------
+
+pooled_heading <- function(meta) {
+  if (!is.null(meta$mods_info)) return("Effect at Moderator Means/Reference")
+  switch(
+    meta$model_type,
+    pet_peese = "Pooled Effect at SE = 0",
+    bc_verde = ,
+    bc_jung = "Bias-Corrected Pooled Effect",
+    copas = ,
+    selection = "Selection-Adjusted Pooled Effect",
+    mixture = if (isTRUE(meta$bias$selection)) "Selection-Adjusted Mixture Mean" else "Mixture Mean",
+    outlier = if (isTRUE(meta$bias$selection)) "Outlier-Robust, Selection-Adjusted Pooled Effect" else "Outlier-Robust Pooled Effect",
+    "Pooled Effect")
+}
+
+#' @export
+print.bayesma <- function(x, digits = 2, ...) {
+
+  digits <- as.integer(digits)
+
+  meta_fit <- x$fit$metadata()
+  chains <- x$fit$num_chains()
+  iter_sampling <- meta_fit$iter_sampling
+  iter_warmup <- meta_fit$iter_warmup
+  total_draws <- chains * (iter_sampling %/% meta_fit$thin)
+
+  props <- x$meta$measure_props
+  re <- has_re(x$meta$model_type)
+  mods <- x$meta$mods_info
+  bias_vars <- x$summary$bias_vars
+  re_vars <- x$summary$re_vars
+
+  tab <- x$summary$estimates |>
+    dplyr::transmute(
+      variable,
+      Estimate = mean,
+      Est.Error = sd,
+      `l-95% CI` = q2.5,
+      `u-95% CI` = q97.5,
+      Rhat = rhat,
+      Bulk_ESS = ess_bulk,
+      Tail_ESS = ess_tail) |>
+    dplyr::mutate(
+      dplyr::across(Estimate:`u-95% CI`, \(v) round(v, digits)),
+      Rhat = round(Rhat, 2),
+      dplyr::across(c(Bulk_ESS, Tail_ESS), \(v) as.integer(round(v))))
+
+  print_rows <- function(labels) {
+    tab |>
+      dplyr::filter(variable %in% names(labels)) |>
+      dplyr::mutate(variable = unname(labels[variable])) |>
+      as.data.frame() |>
+      tibble::column_to_rownames("variable") |>
+      format() |>
+      as.matrix() |>
+      print(quote = FALSE, right = TRUE)
+  }
+
+  # ---- Header ----
+  cat("      Model:", model_label(x$meta$model_type, x$meta), "\n")
+  if (has_z(x$meta$model_type) && !identical(x$meta$re_dist, "normal")) {
+    cat("  RE dist.:", re_dist_props(x$meta$re_dist)$label, "\n")
+  }
+  cat("      Stage:", stringr::str_to_title(gsub("_", " ", x$meta$stage)), "\n")
+  cat(" Likelihood:", if (x$meta$stage == "one_stage") stringr::str_to_title(x$meta$likelihood) else "Gaussian", "\n")
+  cat("    Measure:", x$meta$measure, "\n")
+  ss <- x$meta$small_sample %||% "none"
+  if (ss != "none") cat("     Adjust:", c(hksj = "HKSJ", t_approx = "t-approximation")[[ss]], "\n")
+  cat("    Studies:", x$stan_data$S, "\n")
+  if (!is.null(x$meta$arm_var)) {
+    cat("  Contrasts: ", x$meta$n_contrasts, " (multi-arm",
+        if (has_re(x$meta$model_type)) "; random effects correlated 0.5 within a study", ")\n", sep = "")
+  }
+  if (!is.null(x$meta$design_adjustment)) {
+    deff_range <- round(range(x$meta$design_adjustment$design_effect), 2)
+    cat("     Design: Effective sample sizes (design effects ", deff_range[1], " to ", deff_range[2], ")\n", sep = "")
+  }
+  cat(
+    "      Draws: ", chains, " chains, each with iter_sampling = ", iter_sampling,
+    "; warmup = ", iter_warmup, ";\n",
+    "             total post-warmup draws = ", total_draws, "\n\n",
+    sep = "")
+
+  # ---- Formula ----
+  cat("Formula:\n")
+  model_formula(x$meta$stage, x$meta$likelihood, x$meta$model_type,
+                x$meta$re_dist %||% "normal", x$meta$small_sample %||% "none",
+                has_mods = !is.null(mods), meta = x$meta) |>
+    purrr::walk(\(l) cat("  ", l, "\n", sep = ""))
+  if (!is.null(mods)) cat("  x_i: ", deparse(mods$formula[[2]]), "\n", sep = "")
+  cat("\n")
+
+  # ---- Priors ----
+  cat("Priors:\n")
+  pl <- prior_par_labels(x$meta)
+  cat(sprintf("  %-5s ~", pl[["mu"]]), format_prior(x$meta$mu_prior), "\n")
+  if (!is.null(mods)) cat("  beta  ~", format_prior(x$meta$beta_prior), "(scaled moderators)\n")
+  if (re) cat(sprintf("  %-5s ~", pl[["tau"]]), format_prior(x$meta$tau_prior, lower_bound = TRUE), "\n")
+  if (!is.null(x$meta$nu_prior)) cat("  nu    ~", format_prior(x$meta$nu_prior), "(truncated at 2)\n")
+  if (!is.null(x$meta$alpha_prior)) cat("  alpha ~", format_prior(x$meta$alpha_prior), "\n")
+  if (!is.null(x$meta$w_prior)) cat("  w     ~", format_prior(x$meta$w_prior), "(mixture weight)\n")
+  if (!is.null(x$meta$lambda_prior)) cat("  lambda ~", format_prior(x$meta$lambda_prior), "(mixture separation)\n")
+  if (!is.null(x$meta$phi_prior)) cat("  phi   ~", format_prior(x$meta$phi_prior, lower_bound = TRUE), "\n")
+  if (!is.null(x$meta$gamma_prior)) cat("  gamma ~", format_prior(x$meta$gamma_prior), "\n")
+  bias_prior_lines(x$meta) |>
+    purrr::iwalk(\(v, nm) cat("  ", stringr::str_pad(nm, 5, side = "right"), " ~ ", v, "\n", sep = ""))
+  cat("\n")
+
+  # ---- Pooled effect ----
+  cat(pooled_heading(x$meta), " (", props$label, "):\n", sep = "")
+  print_rows(c(mu = "mu", if (re) c(theta_new = "prediction")))
+  if (props$log_scale) cat("  Estimates exponentiated; Est.Error is on the log scale.\n")
+  cat("\n")
+
+  # ---- Moderators ----
+  if (!is.null(mods)) {
+    cat("Moderators (per unit increase):\n")
+    print_rows(rlang::set_names(mods$names, paste0("b_", mods$names)))
+    if (props$log_scale) cat("  Estimates are ratios of ", x$meta$measure, "s.\n", sep = "")
+    cat("\n")
+  }
+
+  # ---- Heterogeneity ----
+  if (re) {
+    cat(if (is.null(mods)) "Heterogeneity:\n" else "Residual Heterogeneity:\n")
+    print_rows(c(tau = "tau"))
+    cat("\n")
+  }
+
+  # ---- Random-effects distribution ----
+  if (!is.null(re_vars)) {
+    cat("Random-Effects Distribution (", re_dist_props(x$meta$re_dist)$label, "):\n", sep = "")
+    print_rows(rlang::set_names(re_vars$label, re_vars$variable))
+    print_re_dist_notes(x)
+    cat("\n")
+  }
+
+  # ---- Bias model ----
+  if (!is.null(bias_vars) && nrow(bias_vars) > 0) {
+    bias_groups <- bias_var_groups(bias_vars)
+    unique(bias_groups) |>
+      purrr::walk(\(g) {
+        bv <- bias_vars[bias_groups == g, ]
+        if (g != bias_groups[1]) cat("\n")
+        cat(g, ":\n", sep = "")
+        print_rows(rlang::set_names(bv$label, bv$variable))
+      })
+    print_bias_notes(x)
+    cat("\n")
+  }
+
+  # ---- Probabilities ----
+  cat("Probabilities:\n", sep = "")
+  x$summary$probabilities |>
+    dplyr::transmute(
+      label = stringr::str_pad(label, max(nchar(label)), side = "right"),
+      value = format_prob(value)) |>
+    purrr::pwalk(\(label, value) cat("  ", label, "  ", value, "\n", sep = ""))
+  print_re_clusters(x)
+  cat("\n")
+
+  # ---- Convergence note ----
+  cat(
+    "Draws were sampled using CmdStan. For each parameter, Bulk_ESS\n",
+    "and Tail_ESS are effective sample size measures, and Rhat is the\n",
+    "potential scale reduction factor on split chains (at convergence, Rhat = 1).\n",
+    sep = "")
+
+  invisible(x)
+}
+
+# ---- gt table ----------------------------------------------------------------
+
+model_formula_html <- function(stage, likelihood, model_type, re_dist = "normal", small_sample = "none",
+                               has_mods = FALSE, meta = NULL) {
+
+  sub <- \(x, s) glue::glue("{x}<sub>{s}</sub>")
+  re_lab <- switch(re_dist, normal = "N", student_t = "t<sub>\u03bd</sub>", skew_normal = "SN<sub>\u03b1</sub>",
+                   two_cluster = "Mix<sub>w,\u03bb</sub>")
+  y_i <- sub("y", "i")
+  th_i <- sub("\u03b8", "i")
+  sg_i <- sub("\u03c3", "i")
+
+  # ---- Bias / selection models (two-stage) ----
+  if (model_type == "pet_peese") {
+    x_i <- if (identical(meta$pet_peese$selected, "PEESE")) paste0(sg_i, "<sup>2</sup>") else sg_i
+    return(paste(c(
+      glue::glue("{y_i} ~ N({th_i}, {sg_i}<sup>2</sup>)"),
+      glue::glue("{th_i} ~ {re_lab}(\u03bc + b{x_i}, \u03c4<sup>2</sup>)")), collapse = "<br>"))
+  }
+
+  if (is_selmix(model_type)) return(paste(selmix_formula(meta, html = TRUE), collapse = "<br>"))
+
+  if (model_type == "copas") {
+    return(paste(c(
+      glue::glue("{y_i} | {sub('z', 'i')} > 0 ~ N({th_i}, {sg_i}<sup>2</sup>)"),
+      glue::glue("{sub('z', 'i')} = \u03b3<sub>0</sub> + \u03b3<sub>1</sub>/{sg_i} + {sub('\u03b4', 'i')}, Cor({y_i}, {sub('z', 'i')}) = \u03c1"),
+      glue::glue("{th_i} ~ {re_lab}(\u03bc, \u03c4<sup>2</sup>)")), collapse = "<br>"))
+  }
+
+  if (is_bc(model_type)) {
+    s <- if (identical(meta$bias$direction, "negative")) "\u2212" else ""
+    I_i <- sub("I", "i")
+    bias_ind <- if (model_type == "bc_jung") {
+      glue::glue("{I_i} = 0 (low RoB), 1 (high RoB), ~ Bern(\u03c0) (unclear RoB)")
+    } else if (!is.null(meta$bias_mods_info)) {
+      glue::glue("{I_i} ~ Bern({sub('\u03c0', 'i')}), logit({sub('\u03c0', 'i')}) = a<sub>0</sub> + {sub('x', 'i')}\u2032a")
+    } else {
+      glue::glue("{I_i} ~ Bern(\u03c0)")
+    }
+    return(paste(c(
+      glue::glue("{y_i} ~ N({th_i}<sup>B</sup>, {sg_i}<sup>2</sup>), {th_i}<sup>B</sup> = {th_i} + {I_i}{sub('\u03b2', 'i')}"),
+      glue::glue("{th_i} ~ N(\u03bc, \u03c4<sup>2</sup>), {sub('\u03b2', 'i')} ~ N({s}\u03bc<sub>\u03b2</sub>, \u03c4<sup>2</sup>(1/{sub('q', 'i')} \u2212 1))"),
+      glue::glue("{bias_ind}, {sub('q', 'i')} ~ Beta(\u03bd, 1)")), collapse = "<br>"))
+  }
+
+  # ---- Standard models ----
+  re <- has_re(model_type)
+  loc <- if (has_mods) glue::glue("\u03bc + {sub('x', 'i')}\u2032\u03b2") else "\u03bc"
+  eff <- if (re) th_i else if (has_mods) glue::glue("({loc})") else "\u03bc"
+  lin <- glue::glue("{sub('\u03b3', 'i')} + {eff}\u00b7j")
+
+  lik <- if (stage == "two_stage") {
+    if (small_sample == "hksj") {
+      glue::glue("{y_i} ~ t<sub>S\u22121</sub>({eff}, \u03c6<sup>2</sup>{sg_i}<sup>2</sup>)")
+    } else {
+      glue::glue("{y_i} ~ N({eff}, {sg_i}<sup>2</sup>)")
+    }
+  } else {
+    switch(
+      likelihood,
+      gaussian = glue::glue("{sub('\u0233', 'ij')} ~ N({lin}, {sub('\u03c3', 'ij')}<sup>2</sup>)"),
+      binomial = c(
+        glue::glue("{sub('r', 'ij')} ~ Bin({sub('n', 'ij')}, {sub('\u03c0', 'ij')})"),
+        glue::glue("logit({sub('\u03c0', 'ij')}) = {lin}")),
+      poisson = c(
+        glue::glue("{sub('e', 'ij')} ~ Poisson({sub('t', 'ij')}{sub('\u03bb', 'ij')})"),
+        glue::glue("log({sub('\u03bb', 'ij')}) = {lin}")))
+  }
+
+  c(lik, if (re) glue::glue("{th_i} ~ {re_lab}({loc}, \u03c4<sup>2</sup>)")) |>
+    paste(collapse = "<br>")
+}
+
+
+# e.g. "One-Stage Random Effects Model | Binomial Likelihood | HKSJ Adjustment"
+model_subtitle <- function(x) {
+  c(paste0(
+    if (x$meta$stage == "one_stage") "One-Stage " else "Two-Stage ",
+    model_label(x$meta$model_type, x$meta),
+    " Model"),
+    if (has_z(x$meta$model_type) && !identical(x$meta$re_dist, "normal")) {
+      paste(re_dist_props(x$meta$re_dist)$label, "Random Effects")
+    },
+    paste(
+      if (x$meta$stage == "one_stage") stringr::str_to_title(x$meta$likelihood) else "Gaussian",
+      "Likelihood"),
+    switch(
+      x$meta$small_sample %||% "none",
+      none = NULL,
+      hksj = "HKSJ Adjustment",
+      t_approx = "t-Approximation")) |>
+    paste(collapse = " | ")
+}
+
+#' Summary table for a bayesma fit
+#'
+#' Builds a publication-ready `gt` table of the pooled effect, prediction,
+#' heterogeneity, moderator and bias-model parameters and posterior
+#' probabilities, with the model formula and priors in the header.
+#'
+#' @param x A `bayesma` object.
+#' @param digits Number of decimal places for estimates.
+#' @param study_label Noun used for the number of studies in the subtitle.
+#'   Defaults to `"Studies"`.
+#'
+#' @returns A [gt::gt()] table.
+#' @examplesIf rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))
+#' \donttest{
+#' fit <- bayesma(
+#'   binary_outcome,
+#'   measure = "OR",
+#'   study_var = Author,
+#'   year_var = Year,
+#'   event_ctrl = Event_Control,
+#'   n_ctrl = N_Control,
+#'   event_int = Event_Intervention,
+#'   n_int = N_Intervention
+#' )
+#' bayesma_table(fit)
+#' }
+#' @export
+bayesma_table <- function(x,
+                          digits = 2,
+                          study_label = NULL) {
+
+  stopifnot(inherits(x, "bayesma"))
+
+  props <- x$meta$measure_props
+  settings <- x$summary$settings
+  re <- has_re(x$meta$model_type)
+  bias_vars <- x$summary$bias_vars
+  re_vars <- x$summary$re_vars
+  study_label <- if (is.null(study_label)) "Studies" else study_label
+  fmt <- \(v) sprintf(paste0("%.", digits, "f"), v)
+  fmt_val <- \(v) format(v, digits = 3)
+
+  mods <- x$meta$mods_info
+  pooled_group <- paste0(pooled_heading(x$meta), " (", props$label, ")")
+  bias_group <- "Bias Model"
+  bias_group_of <- if (!is.null(bias_vars)) {
+    rlang::set_names(bias_var_groups(bias_vars, bias_group), bias_vars$variable)
+  } else {
+    rlang::set_names(character(), character())
+  }
+  bias_groups <- unique(unname(bias_group_of))
+  re_group <- if (!is.null(re_vars)) paste0("Random-Effects Distribution (", re_dist_props(x$meta$re_dist)$label, ")")
+  het_group <- if (is.null(mods)) "Heterogeneity" else "Residual Heterogeneity"
+  mods_group <- "Moderators (per unit increase)"
+  param_labels <- c(
+    mu = "\u03bc", theta_new = "Prediction", tau = "\u03c4",
+    if (!is.null(mods)) rlang::set_names(mods$names, paste0("b_", mods$names)),
+    if (!is.null(bias_vars)) rlang::set_names(bias_vars$label, bias_vars$variable),
+    if (!is.null(re_vars)) rlang::set_names(re_vars$label, re_vars$variable))
+
+  # ---- Estimates ----
+  est <- x$summary$estimates |>
+    dplyr::filter(variable %in% names(param_labels)) |>
+    dplyr::transmute(
+      stat = variable,
+      group = dplyr::case_when(
+        variable == "tau" ~ het_group,
+        variable %in% bias_vars$variable ~ unname(bias_group_of[variable]),
+        variable %in% re_vars$variable ~ re_group %||% NA_character_,
+        startsWith(variable, "b_") ~ mods_group,
+        .default = pooled_group),
+      parameter = unname(param_labels[variable]),
+      estimate = dplyr::if_else(
+        variable %in% c("bimodal", "re_sep"),
+        sprintf("%.2f", mean),
+        paste0(fmt(mean), " [", fmt(q2.5), ", ", fmt(q97.5), "]")),
+      rhat = sprintf("%.2f", rhat),
+      bulk_ess = as.character(round(ess_bulk)),
+      tail_ess = as.character(round(ess_tail)))
+
+  # ---- Probabilities ----
+  null_txt <- fmt_val(props$null_value)
+
+  prob_labels <- c(
+    benefit = paste0("Pr(Benefit > ", null_txt, ")"),
+    delta = "Pr(Benefit > \u03b4)",
+    rope_below = paste0("Pr(", x$meta$measure, " < ROPE)"),
+    rope_within = paste0("Pr(", x$meta$measure, " within ROPE)"),
+    rope_above = paste0("Pr(", x$meta$measure, " > ROPE)"),
+    two_clusters = "Pr(Two clusters)")
+
+  prob <- x$summary$probabilities |>
+    dplyr::transmute(
+      stat,
+      group = "Probabilities",
+      parameter = unname(prob_labels[stat]),
+      estimate = format_prob(value))
+
+  # ---- Header & notes ----
+  subtitle <- paste0(model_subtitle(x), " | ", x$stan_data$S, " ", study_label)
+
+  prior_note <- c(
+    paste0(prior_par_labels(x$meta, html = TRUE)[["mu"]], " ~ ", format_prior(x$meta$mu_prior)),
+    if (!is.null(mods)) paste0("\u03b2 ~ ", format_prior(x$meta$beta_prior), " (scaled)"),
+    if (re) paste0(prior_par_labels(x$meta, html = TRUE)[["tau"]], " ~ ", format_prior(x$meta$tau_prior, lower_bound = TRUE)),
+    if (!is.null(x$meta$nu_prior)) paste0("\u03bd ~ ", format_prior(x$meta$nu_prior), " T[2, ]"),
+    if (!is.null(x$meta$alpha_prior)) paste0("\u03b1 ~ ", format_prior(x$meta$alpha_prior)),
+    if (!is.null(x$meta$w_prior)) paste0("w ~ ", format_prior(x$meta$w_prior)),
+    if (!is.null(x$meta$lambda_prior)) paste0("\u03bb ~ ", format_prior(x$meta$lambda_prior)),
+    purrr::imap_chr(bias_prior_lines(x$meta) %||% character(), \(v, nm) paste0(nm, " ~ ", v)),
+    if (!is.null(x$meta$phi_prior)) paste0("\u03c6 ~ ", format_prior(x$meta$phi_prior, lower_bound = TRUE)),
+    if (!is.null(x$meta$gamma_prior)) paste0("\u03b3 ~ ", format_prior(x$meta$gamma_prior))) |>
+    paste(collapse = "<br>")
+
+  model_note <- model_formula_html(x$meta$stage, x$meta$likelihood, x$meta$model_type,
+                                   x$meta$re_dist %||% "normal", x$meta$small_sample %||% "none",
+                                   has_mods = !is.null(mods), meta = x$meta)
+  if (!is.null(mods)) {
+    model_note <- paste0(model_note, "<br>", "x<sub>i</sub>: ", deparse(mods$formula[[2]]))
+  }
+
+  notes_html <- paste0(
+    "<div style='display:flex; gap:2em; text-align:left; margin-top:0.6em; padding-top:0.6em; ",
+    "border-top:1px solid #D3D3D3; font-size:90%;'>",
+    "<div style='flex:1; text-align:left;'><b>Model:</b><br>", model_note, "</div>",
+    "<div style='flex:1; text-align:left;'><b>Priors:</b><br>", prior_note, "</div>",
+    "</div>")
+
+  groups <- c(pooled_group, if (!is.null(mods)) mods_group, if (re) het_group, re_group,
+              bias_groups, "Probabilities")
+
+  # ---- Table ----
+  tbl <- dplyr::bind_rows(est, prob) |>
+    gt::gt(groupname_col = "group", rowname_col = "parameter") |>
+    gt::row_group_order(groups = groups) |>
+    gt::cols_hide(columns = stat) |>
+    gt::cols_label(
+      estimate = "Estimate [95% CrI]",
+      rhat = "Rhat",
+      bulk_ess = "Bulk ESS",
+      tail_ess = "Tail ESS") |>
+    gt::cols_align(align = "center", columns = c(estimate, rhat, bulk_ess, tail_ess)) |>
+    gt::sub_missing(missing_text = "") |>
+    gt::tab_header(
+      title = gt::md(dplyr::case_when(
+        !is.null(mods) ~ "**Bayesian Meta-Regression**",
+        x$meta$model_type %in% bias_model_types ~ "**Bayesian Bias-Adjusted Meta-Analysis**",
+        .default = "**Bayesian Meta-Analysis**")),
+      subtitle = gt::html(paste0(subtitle, notes_html))) |>
+    gt::opt_align_table_header(align = "left") |>
+    gt::tab_options(
+      table.border.bottom.style = "solid",
+      table.border.bottom.width = gt::px(2),
+      table.border.bottom.color = "black",
+      table.border.top.style = "solid",
+      table.border.top.width = gt::px(2),
+      table.border.top.color = "black",
+      heading.border.bottom.style = "solid",
+      heading.border.bottom.width = gt::px(2),
+      heading.border.bottom.color = "black",
+      table_body.border.bottom.style = "solid",
+      table_body.border.bottom.width = gt::px(2),
+      table_body.border.bottom.color = "black",
+      table.width = gt::px(750),
+      data_row.padding = gt::px(8),
+      data_row.padding.horizontal = gt::px(16),
+      column_labels.padding.horizontal = gt::px(16)) |>
+    gt::cols_width(
+      parameter ~ gt::pct(28),
+      estimate ~ gt::pct(30),
+      c(rhat, bulk_ess, tail_ess) ~ gt::pct(14)) |>
+    gt::tab_style(
+      style = list(
+        gt::cell_fill(color = "#EEF2F7"),
+        gt::cell_text(weight = "bold")),
+      locations = gt::cells_row_groups()) |>
+    gt::tab_footnote(
+      footnote = paste0("Benefit = ", settings$benefit, " values of ", x$meta$measure, "."),
+      locations = gt::cells_row_groups(groups = "Probabilities"))
+
+  # ---- Footnotes ----
+  if (props$log_scale) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = "Estimates and CrI exponentiated.",
+        locations = gt::cells_column_labels(columns = estimate))
+  }
+
+  if (!is.null(mods)) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = paste0(
+          "Change in ", x$meta$measure, " per one-unit increase in the moderator",
+          if (props$log_scale) paste0(" (ratio of ", x$meta$measure, "s)"),
+          "; continuous moderators centred at their mean."),
+        locations = gt::cells_row_groups(groups = mods_group))
+  }
+
+  if (!is.null(re_vars)) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = paste0(
+          switch(
+            x$meta$re_dist,
+            student_t = "nu < 10: heavy tails; large nu: close to normal.",
+            skew_normal = "alpha > 0: right-skewed study effects; alpha < 0: left-skewed.",
+            two_cluster = paste0(
+              "Two clusters of study effects with a common within-cluster SD",
+              if (props$log_scale) "; cluster means exponentiated",
+              ". Pr(two clusters) = posterior probability that the distribution has two peaks (> 0.5 more likely than not; > 0.9 strong evidence).")),
+          " \u03bc and \u03c4 are the overall mean and SD of the study effects."),
+        locations = gt::cells_row_groups(groups = re_group))
+  }
+
+  if (!is.null(bias_vars) && nrow(bias_vars) > 0) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = paste0(
+          model_label(x$meta$model_type, x$meta), ". ",
+          if (props$log_scale && any(bias_vars$effect)) {
+            if (x$meta$model_type == "mixture") "Component means exponentiated; other parameters on the analysis scale. "
+            else "Biased-component mean exponentiated; other bias parameters on the analysis scale. "
+          },
+          if (is_bc(x$meta$model_type)) paste0("Bias direction: ", x$meta$bias$direction, "."),
+          if (is_selmix(x$meta$model_type)) selmix_table_note(x$meta)),
+        locations = gt::cells_row_groups(groups = bias_groups[1]))
+  }
+
+  if (!is.null(settings$prob_delta)) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = paste0("\u03b4 = ", fmt_val(settings$prob_delta)),
+        locations = gt::cells_stub(rows = stat == "delta"))
+  }
+
+  if (!is.null(settings$rope_level)) {
+    tbl <- tbl |>
+      gt::tab_footnote(
+        footnote = paste0("ROPE = [", fmt_val(settings$rope_level[1]), ", ",
+                          fmt_val(settings$rope_level[2]), "]"),
+        locations = gt::cells_stub(rows = startsWith(stat, "rope")))
+  }
+
+  if (!is.null(x$meta$design_adjustment)) {
+    tbl <- tbl |>
+      gt::tab_source_note("Effect sizes and standard errors use effective sample sizes (observed sizes divided by each study's design effect).")
+  }
+  tbl
+}
+
+#' Print the Stan code of a fitted model
+#'
+#' @param fit A fit from [bayesma()], [bayesma_mv()] or [bayesma_long()].
+#'
+#' @returns The Stan program as a single string, invisibly. Called for the side
+#'   effect of printing it.
+#' @examplesIf rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))
+#' \donttest{
+#' fit <- bayesma(
+#'   binary_outcome,
+#'   measure = "OR",
+#'   study_var = Author,
+#'   year_var = Year,
+#'   event_ctrl = Event_Control,
+#'   n_ctrl = N_Control,
+#'   event_int = Event_Intervention,
+#'   n_int = N_Intervention
+#' )
+#' stan_code(fit)
+#' }
+#' @export
+stan_code <- function(fit) {
+  cat(fit$stan_code)
+  invisible(fit$stan_code)
+}
+
+# Names of the parameters that mu_prior / tau_prior apply to
+prior_par_labels <- function(meta, html = FALSE) {
+  mu <- if (html) "\u03bc" else "mu"
+  tau <- if (html) "\u03c4" else "tau"
+  sub <- \(x, s) if (html) paste0(x, "<sub>", s, "</sub>") else paste0(x, "_", s)
+  mix <- identical(meta$model_type, "mixture") && (meta$bias$components %||% 1) > 1
+  if (!mix) return(c(mu = mu, tau = tau))
+  c(mu = sub(mu, if (is.null(meta$bias$gap_prior)) "m" else "1"), tau = sub(tau, "m"))
+}

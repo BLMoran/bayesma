@@ -1,0 +1,218 @@
+```{r}
+start_time <- Sys.time()
+fit_os_re <- bayesma(df_cont, 
+               likelihood = "gaussian", 
+               measure = "MD",  
+               study_var = Author,
+               year_var = Year,
+               model_type = "random_effect",
+               stage = "one_stage",
+               mean_ctrl = mean_ctrl,
+               mean_int = mean_int,
+               sd_ctrl = sd_ctrl,
+               sd_int = sd_int,
+               n_ctrl= n_ctrl,
+               n_int = n_int,
+               mu_prior = "normal(0, 1)",
+               tau_prior = "cauchy(0, 0.5)")
+
+end_time <- Sys.time()
+runtime <- end_time - start_time
+
+start_time2 <- Sys.time()
+fit_ce <- bayesma(df_cont, 
+               likelihood = "gaussian", 
+               measure = "MD",  
+               study_var = Author,
+               year_var = Year,
+               model_type = "common_effect",
+               stage = "one_stage",
+               mean_ctrl = mean_ctrl,
+               mean_int = mean_int,
+               sd_ctrl = sd_ctrl,
+               sd_int = sd_int,
+               n_ctrl= n_ctrl,
+               n_int = n_int,
+               mu_prior = "normal(0, 1)",
+               tau_prior = "cauchy(0, 0.5)")
+
+end_time2 <- Sys.time()
+runtime2 <- end_time2 - start_time2
+
+start_time3 <- Sys.time()
+fit_re <- bayesma(df_cont, 
+               likelihood = "gaussian", 
+               measure = "MD",  
+               study_var = Author,
+               year_var = Year,
+               model_type = "random_effect",
+               stage = "two_stage",
+               mean_ctrl = mean_ctrl,
+               mean_int = mean_int,
+               sd_ctrl = sd_ctrl,
+               sd_int = sd_int,
+               n_ctrl= n_ctrl,
+               n_int = n_int,
+               mu_prior = "normal(0, 1)",
+               tau_prior = "cauchy(0, 0.5)")
+
+end_time3 <- Sys.time()
+runtime3 <- end_time3 - start_time3
+stan_code(fit_re)
+
+pp_check(fit)
+
+fit_bin <- bayesma(df_bin, 
+                   measure = "OR", 
+                   study_var = Author,
+                   event_ctrl = event_ctrl, 
+                   n_ctrl = n_ctrl, 
+                   event_int = event_int, 
+                   n_int = n_int,
+                   stage = "two_stage",
+                   mods = ~ dose + risk_of_bias + year)
+
+
+
+bayesma_table(fit_bin)
+mreg_table(fit_bin)
+
+fit_bin_rob_sg <- mreg_effects(fit_bin, "risk_of_bias", labels = c("Low RoB", "High RoB"))
+fit_bin_dose_sg <- mreg_effects(fit_bin, "dose", at = c(1,3,5))
+
+mreg_table(fit_bin_rob_sg, units = NULL, title = "Treatment effect by risk of bias")
+mreg_table(fit_bin_dose_sg, units = NULL, title = "Treatment effect by dose")
+
+
+diagnostics(fit_os_re, pp_type = "dens_overlay", pars = c("mu", "tau"))
+fit_os_re$fit$diagnostic_summary()
+
+chk <- check_re_dist(fit_bin,
+                     re_dist = c("normal", "student_t", "skew_normal"))
+
+compare_models("One-stage, RE" = fit_re,
+  "One-stage, CE" = fit_ce,
+  "HKSJ" = fit_re_hsjk)
+
+```
+
+```{r}
+
+multi_arm <- bayesma(df_multiarm, measure = "OR", study_var = study, arm_var = arm,
+           control = "Placebo", events = events, n = n)
+
+mv <- bayesma_mv(df_mv, measure = "MD", study_var = study, arm_var = arm, control = "Placebo",
+           outcome_var = outcome, mean = mean, sd = sd, n = n, rho_w = 0.5)
+
+long <- bayesma_long(df_long, measure = "OR", stage = "one_stage", study_var = study, arm_var = arm,
+           control = "Placebo", time_var = week, events = events, n = n)
+
+print.bayesma_multi(mv)
+print.bayesma_multi(long)
+```
+
+## RE distributions
+```{r}
+# Run data_gen.R first.
+
+# ---- Mixture random effects ----
+fit_norm <- bayesma(df_mix, measure = "OR", study_var = Author, year_var = year,
+                    event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_mix <- bayesma(df_mix, measure = "OR", study_var = Author, year_var = year, re_dist = "two_cluster",
+                   event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_mix
+check_re_dist(fit_norm, re_dist = c("normal", "two_cluster"))
+
+# ---- PET-PEESE + Egger ----
+fit_pb_re <- bayesma(df_pubbias, measure = "OR", study_var = Author, year_var = year,
+                     event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_pp <- bayesma(df_pubbias, measure = "OR", model_type = "pet_peese", study_var = Author, year_var = year,
+                  event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_pp
+fit_pp$meta$pet_peese$estimates
+
+eg_pb <- egger(fit_pb_re)
+eg_pb
+plot(eg_pb)
+
+# ---- Egger false positives (no small-study effects) ----
+egger(df_null_or, measure = "OR", study_var = Author, method = "sample",
+      event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+egger(df_null_or, measure = "OR", study_var = Author, method = "latent",
+      event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+```
+
+## Bias Models
+```{r}
+# ---- Copas ----
+fit_cp_n <- bayesma(df_copas, measure = "OR", model_type = "copas", study_var = Author, year_var = year,
+                    event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int,
+                    adapt_delta = 0.95)
+fit_cp_t <- refit_bayesma(fit_cp_n, re_dist = "student_t")
+fit_cp_t
+d_cp <- pub_bias_d(fit_cp_t)
+d_cp
+plot(d_cp)
+compare_models(normal = fit_cp_n, student_t = fit_cp_t, criterion = "loo", loso = FALSE)
+
+# ---- Verde ----
+fit_vd <- bayesma(df_verde, measure = "OR", model_type = "bc_verde", study_var = Author, year_var = year,
+                  event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_vd_reg <- refit_bayesma(fit_vd, bias_control = list(mods = ~ discrepancies))
+fit_vd_reg
+fit_vd_reg$forest_df |> dplyr::select(Author, estimate, obs_estimate, pr_bias)
+bayesma_table(fit_vd_reg)
+
+# ---- Jung & Aloe ----
+fit_jg <- bayesma(df_jung, measure = "SMD", model_type = "bc_jung", study_var = Author, year_var = year,
+                  rob_var = risk_of_bias,
+                  mean_ctrl = mean_ctrl, sd_ctrl = sd_ctrl, n_ctrl = n_ctrl,
+                  mean_int = mean_int, sd_int = sd_int, n_int = n_int)
+fit_jg
+fit_jg_k <- purrr::map(c(16, 12, 9, 5) |> rlang::set_names(), \(k) refit_bayesma(fit_jg, bias_control = list(K = k)))
+purrr::map(fit_jg_k, \(f) f$summary$estimates |> dplyr::filter(variable %in% c("mu", "pi_bias")))
+diagnostics(fit_jg)
+```
+
+## Selection models
+```{r}
+# ---- Step-function selection (Vevea & Hedges) ----
+fit_sel_re <- bayesma(df_selection, measure = "OR", model_type = "random_effect", study_var = Author, year_var = year,
+                      event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_sel <- refit_bayesma(fit_sel_re, model_type = "selection", bias_control = list(steps = c(0.025, 0.5)))
+fit_sel
+bayesma_table(fit_sel)
+pp_check(fit_sel)
+d_sel <- pub_bias_d(fit_sel, ref = fit_sel_re)
+d_sel
+plot(d_sel)
+fit_sel_2s <- refit_bayesma(fit_sel, bias_control = list(steps = 0.05, sides = "two"))
+compare_models(one_sided = fit_sel, two_sided = fit_sel_2s, random_effect = fit_sel_re,
+               criterion = "loo", loso = FALSE)
+
+# ---- Mixture model (Maier) ----
+fit_mm1 <- bayesma(df_metamix, measure = "OR", model_type = "mixture", study_var = Author, year_var = year,
+                   event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int,
+                   bias_control = list(components = 1))
+fit_mm2 <- refit_bayesma(fit_mm1, bias_control = list(components = 2))
+fit_mm2_sel <- refit_bayesma(fit_mm1, bias_control = list(components = 2, selection = TRUE))
+fit_mm2_sel
+bayesma_table(fit_mm2_sel)
+fit_mm2_sel$forest_df |> dplyr::select(Author, estimate, obs_estimate, component, pr_component)
+pp_check(fit_mm2_sel)
+compare_models(one = fit_mm1, two = fit_mm2, two_selection = fit_mm2_sel, criterion = "loo", loso = FALSE)
+pub_bias_d(fit_mm2_sel)
+
+# ---- Outlier mixture ----
+fit_out_re <- bayesma(df_outlier, measure = "OR", model_type = "random_effect", study_var = Author, year_var = year,
+                      event_ctrl = event_ctrl, n_ctrl = n_ctrl, event_int = event_int, n_int = n_int)
+fit_out <- refit_bayesma(fit_out_re, model_type = "outlier")
+fit_out
+bayesma_table(fit_out)
+fit_out$forest_df |>
+  dplyr::left_join(dplyr::select(df_outlier, Author, outlier), by = "Author") |>
+  dplyr::select(Author, obs_estimate, estimate, pr_outlier, outlier) |>
+  dplyr::arrange(dplyr::desc(pr_outlier))
+fit_out_t <- refit_bayesma(fit_out_re, re_dist = "student_t")
+compare_models(random_effect = fit_out_re, student_t = fit_out_t, outlier = fit_out, criterion = "loo", loso = FALSE)
+```

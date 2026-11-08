@@ -1,5 +1,5 @@
 ---
-title: "Bias-adjusted model (Verde 2021)"
+title: "Bias-corrected model (Verde 2021)"
 vignette: >
   %\VignetteIndexEntry{bias-adjusted-verde}
   %\VignetteEngine{quarto::html}
@@ -8,153 +8,194 @@ vignette: >
 
 ## Introduction
 
-Verde (2021) proposed a Bayesian hierarchical model that explicitly represents the risk of bias at the study level. Unlike a simple RoB subgroup analysis (which discards high-risk studies) or a meta-regression on RoB score (which estimates a correlation, not a causal adjustment), Verde's model treats potential bias as a latent quantity and partially adjusts for it within the model.
+Verde (2021) proposed a bias-corrected (BC) meta-analysis model for combining studies that may be affected by internal-validity bias, such as poor randomisation, lack of blinding or selective outcome reporting. Rather than excluding studies at risk of bias, or regressing on a risk-of-bias score, the model treats each study's bias status as a latent quantity and separates the effect of unbiased studies from that of biased ones.
 
-The model shares the same hierarchical structure as Verde and Jung (2022; see [Bias-adjusted models (Jung & Aloe 2026)](bias-corrected-jung-verde.html)), but the source and characterisation of the bias parameter differ.
+**bayesma** fits this model with `model_type = "bc_verde"`. A variant in which the bias status follows each study's risk-of-bias rating (Jung & Aloe, 2026) is fitted with `model_type = "bc_jung"`; see [Bias-Adjusted Models (Jung & Aloe 2026)](bias-corrected-jung-verde.html).
 
 ## Model specification
 
-Let $y_i$ be the observed effect from study $i$ and $b_i$ the latent bias in that study. The model decomposes the observed effect into a true effect and a bias component:
+Each study $i$ has a latent bias indicator $I_i \in \{0, 1\}$, with $\Pr(I_i = 1) = \pi_\text{bias}$. Unbiased studies come from the usual random-effects distribution; biased studies come from a distribution that is shifted and more dispersed:
 
 $$
-y_i \mid \theta_i, b_i \sim \mathcal{N}(\theta_i + b_i,\, s_i^2)
-$$
-
-$$
-\theta_i \sim \mathcal{N}(\mu,\, \tau^2)
+y_i \mid I_i = 0 \sim \mathcal{N}\!\left(\mu,\; \tau^2 + s_i^2\right)
 $$
 
 $$
-b_i \mid \rho_i \sim \mathcal{N}(\rho_i \cdot \xi,\, \sigma_b^2)
+y_i \mid I_i = 1 \sim \mathcal{N}\!\left(\mu + \text{sign} \cdot \mu_\beta,\; \tau^2 / q_i + s_i^2\right), \qquad q_i \sim \text{Beta}(\nu, 1)
+$$
+
+Integrating out $I_i$ gives a two-component mixture for each study:
+
+$$
+y_i \sim (1 - \pi_\text{bias})\, \mathcal{N}(\mu,\; \tau^2 + s_i^2) + \pi_\text{bias}\, \mathcal{N}(\mu + \text{sign} \cdot \mu_\beta,\; \tau^2 / q_i + s_i^2)
 $$
 
 where:
 
-- $\mu$ is the bias-adjusted pooled true effect
-- $\tau$ is the between-study heterogeneity in true effects
-- $b_i$ is the study-specific bias
-- $\rho_i \in [0, 1]$ is an observed risk-of-bias indicator (or composite score)
-- $\xi$ is the mean bias per unit of $\rho_i$
-- $\sigma_b$ is the residual variability in bias across studies with the same $\rho_i$
+- $\mu$ is the **bias-corrected** pooled effect: the mean effect of unbiased studies
+- $\tau$ is the between-study heterogeneity of unbiased studies
+- $\mu_\beta \geq 0$ is the mean bias, and `sign` its direction
+- $q_i \in (0, 1)$ inflates the variance of biased studies by $1/q_i$; with $\nu < 1$ most $q_i$ are small, so biased studies are much more variable
+- $\pi_\text{bias}$ is the probability that a study is biased
 
-When $\rho_i = 0$ (low risk of bias), the expected bias is zero and $b_i$ is centred at zero with SD $\sigma_b$. When $\rho_i = 1$ (high risk), the expected bias is $\xi$.
+The bias direction is fixed before fitting with `bias_control$direction` (`"positive"` or `"negative"`). By default it is the direction that exaggerates benefit: negative when `benefit = "lower"`, positive when `benefit = "higher"`.
 
-## Prior distributions
+## Priors
 
-$$
-\mu \sim \mathcal{N}(0, 1), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
-$$
-
-$$
-\xi \sim \mathcal{N}(0, 0.5), \qquad \sigma_b \sim \text{Half-Normal}(0, 0.5)
-$$
-
-The prior on $\xi$ is weakly informative and centred at zero, allowing the data to determine whether high-risk studies are inflated or deflated relative to low-risk studies.
-
-## Relationship to Verde and Jung (2022)
-
-Verde (2021) and the Jung & Aloe (2026) variant share the same decomposition $y_i = \theta_i + b_i$. The key difference lies in how $b_i$ is parameterised:
-
-| Feature | Verde (2021) | Jung & Aloe (2026) |
+| Parameter | Setting | Default |
 |---|---|---|
-| Bias driver | Observed RoB score $\rho_i$ | Domain-specific binary indicators |
-| Bias mean | $\rho_i \cdot \xi$ | $\sum_d \xi_d \cdot R_{id}$ |
-| Bias variability | $\sigma_b$ | Domain-specific $\sigma_{b_d}$ |
+| $\mu$ | `mu_prior` | `normal(0, 1)` |
+| $\tau$ | `tau_prior` | `normal(0, 0.5)` (half-normal) |
+| $\mu_\beta$ | `bias_control$mu_beta_prior` | `normal(0, 1)` (half-normal) |
+| $\pi_\text{bias}$ | `bias_control$pi_prior` | `beta(1, 1)`, or elicited from `K` |
+| $\nu$ | `bias_control$nu` | fixed at 0.5; a prior string makes it a parameter |
 
-Verde (2021) is more parsimonious; Jung & Aloe (2026) provides domain-specific bias estimates.
+### Eliciting the prior for $\pi_\text{bias}$
+
+Verde (2021) suggests eliciting the prior for $\pi_\text{bias}$ from the number of studies judged at risk of bias. If $n_\text{bias}$ of $n$ studies are at risk, choose $\text{Beta}(a_0, a_1)$ so that its 90th percentile is $n_\text{bias}/n$ and its median is $(n_\text{bias} - K)/n$. Larger $K$ expresses more scepticism that the flagged studies really are biased. `elicit_bias_prior()` does the calculation:
+
+```r
+library(bayesma)
+
+elicit_bias_prior(n_bias = 5, n = 12, K = 2)
+```
+
+When `bias_control$K` is set and `rob_var` is given, **bayesma** does this automatically: high risk-of-bias studies count as biased and unclear ones as half.
+
+## Bias probability depending on study characteristics
+
+Instead of a common $\pi_\text{bias}$, the probability of bias can depend on study characteristics through a logistic regression:
+
+$$
+\text{logit}(\pi_i) = \alpha_0 + x_i^\top \alpha
+$$
+
+Give the covariates as a one-sided formula in `bias_control$mods`, with `bias_control$alpha_prior` (default `normal(0, 3)`) as the prior for the coefficients. Continuous covariates are centred and scaled.
 
 ## Fitting the model
 
 ```r
-fit_verde <- bayesma(
-  data,
-  model_type  = "bias_corrected",
-  bias_source = "verde_2021",
-  rho_col     = "rob_composite_score"
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
 
-summary(fit_verde)
+fit_bc <- refit_bayesma(fit, model_type = "bc_verde")
+fit_bc
 ```
 
-`rho_col` should name a column in `data` containing the composite risk-of-bias score for each study, scaled to $[0, 1]$.
+With an elicited prior for $\pi_\text{bias}$ from the risk-of-bias ratings:
+
+```r
+fit_bc_k <- refit_bayesma(
+  fit,
+  model_type = "bc_verde",
+  rob_var = Overall,
+  bias_control = list(K = 2)
+)
+```
+
+With the probability of bias depending on a risk-of-bias domain:
+
+```r
+fit_bc_mods <- refit_bayesma(
+  fit,
+  model_type = "bc_verde",
+  bias_control = list(mods = ~ D3)
+)
+```
 
 ## Interpreting results
 
-The posterior for $\mu$ is the bias-adjusted pooled effect. The posterior for $\xi$ quantifies the magnitude of bias per unit of the RoB score. A 95% credible interval for $\xi$ that excludes zero provides evidence that high-risk studies report systematically different effects than low-risk studies.
+The printed fit and `bayesma_table()` report:
 
-The posterior for $b_i$ gives the estimated bias for each study, which can be plotted alongside the forest plot to show which studies are most affected.
+| Parameter | Interpretation |
+|---|---|
+| `mu` | Bias-corrected pooled effect (unbiased studies) |
+| `prediction` | Effect of a new, unbiased study |
+| `tau` | Heterogeneity among unbiased studies |
+| Biased-component mean | $\mu + \text{sign} \cdot \mu_\beta$ |
+| Mean bias (mu_beta) | Average shift of biased studies, on the analysis scale |
+| Pr(study biased) | $\pi_\text{bias}$, the probability that a study is biased |
+| nu (quality weights) | Shown when `nu` is estimated |
+| Bias logit | The coefficients of the bias regression, when `bias_control$mods` is used |
+| Effective unbiased studies (N+) | The expected number of unbiased studies |
+| Pr(\|mu_beta\| > 2 tau) | Verde's diagnostic for two well-separated components |
 
-## Sensitivity to RoB scale
+Each study's posterior probability of being biased is in the `pr_bias` column of `fit_bc$forest_df`. Compare $\mu$ with the uncorrected random-effects estimate: a shift towards the null indicates that biased studies inflate the naive estimate.
 
-The composite RoB score $\rho_i$ is typically constructed from domain ratings. Different aggregation schemes (simple average, weighted, domain-level indicators) yield different values of $\rho_i$ and hence different adjustments. Reporting results under two or more aggregation schemes is recommended.
+## Sensitivity
+
+Results depend on the priors for $\pi_\text{bias}$ and $\mu_\beta$ and on the variance-inflation parameter $\nu$, because with few studies the data say little about which studies are biased. Report the estimate under at least two settings, e.g. different `K` or `pi_prior`, and with `nu` fixed and estimated.
 
 ## Assumptions
 
-- Bias acts additively on the effect scale.
-- The direction of bias is the same across studies (positive $\xi$ means high-risk studies overestimate; negative means they underestimate).
-- The relationship between $\rho_i$ and bias is linear. Non-linear relationships require an extended model.
+- Bias shifts effects in one known direction.
+- Biased studies are more heterogeneous than unbiased ones, by a study-specific factor $1/q_i$.
+- Whether a study is biased does not depend on its true effect.
 
-## Stan Code
+## Stan code
+
+The likelihood marginalises the bias indicator; `rob[i]` is 1 for every study in the Verde model, so every study gets the mixture:
 
 ```stan
-data {
-  int<lower=1> N;
-  int<lower=1> K;
-  vector[N] y;
-  vector<lower=0>[N] se;
-  vector<lower=0, upper=1>[N] rho;
-  array[N] int<lower=1> study;
+functions {
+  real bc_lp0(real y, real se, real mu, real tau) {
+    return normal_lpdf(y | mu, sqrt(square(tau) + square(se)));
+  }
+  real bc_lp1(real y, real se, real mu_biased, real tau, real q) {
+    return normal_lpdf(y | mu_biased, sqrt(square(tau) / q + square(se)));
+  }
+  real bc_loglik(real y, real se, int rob, real p, real mu, real mu_biased, real tau, real q) {
+    if (rob == 0) return bc_lp0(y, se, mu, tau);
+    if (rob == 2) return bc_lp1(y, se, mu_biased, tau, q);
+    return log_mix(p, bc_lp1(y, se, mu_biased, tau, q), bc_lp0(y, se, mu, tau));
+  }
 }
 
 parameters {
   real mu;
   real<lower=0> tau;
-  real xi;
-  real<lower=0> sigma_b;
-  vector[K] z_theta;
-  vector[N] z_b;
+  real<lower=0> mu_beta;
+  vector<lower=0, upper=1>[S] q;
+  real<lower=0, upper=1> pi_bias;
 }
 
 transformed parameters {
-  vector[K] u_theta = tau * z_theta;
-  vector[N] b       = rho .* xi + sigma_b * z_b;
+  real mu_biased = mu + bias_sign * mu_beta;
+  vector[S] pi_i = rep_vector(pi_bias, S);
 }
 
 model {
-  target += normal_lpdf(mu      | 0, 1);
-  target += cauchy_lpdf(tau     | 0, 0.5);
-  target += normal_lpdf(xi      | 0, 0.5);
-  target += normal_lpdf(sigma_b | 0, 0.5);
-  target += std_normal_lpdf(z_theta);
-  target += std_normal_lpdf(z_b);
-
-  target += normal_lpdf(y | mu + u_theta[study] + b, se);
-}
-
-generated quantities {
-  real b_Intercept = mu;
-  real b_xi        = xi;
+  mu ~ normal(0, 1);
+  tau ~ normal(0, 0.5);
+  mu_beta ~ normal(0, 1);
+  pi_bias ~ beta(1, 1);
+  q ~ beta(nu_q, 1);
+  for (i in 1:S) {
+    target += bc_loglik(y[i], se[i], rob[i], pi_i[i], mu, mu_biased, tau, q[i]);
+  }
 }
 ```
+
+The generated quantities block draws each study's bias indicator and bias-corrected effect $\theta_i$ from their full conditionals.
 
 ## Parameterisation
 
-- `rho .* xi` is element-wise multiplication: `b_i = rho_i * xi + sigma_b * z_b[i]`.
-- `b_Intercept = mu` is the bias-adjusted pooled effect (effect when all RoB scores equal zero).
-- `b_xi` quantifies the mean bias per unit of the RoB score.
-- Both `z_theta` (study-level true effects) and `z_b` (study-level biases) use the non-centred parameterisation for efficient sampling.
+The study effects are integrated out analytically, so there is no funnel geometry, and the discrete bias indicators are marginalised with `log_mix()`. $\mu_\beta$ is constrained to be non-negative and the direction is supplied as data, which removes the label switching that a free-sign bias would cause.
 
-## Known Sampling Difficulties
+## Known sampling difficulties
 
-The model has two overlapping random-effect structures (`z_theta` and `z_b`), which can create a funnel geometry when $\tau$ and $\sigma_b$ are both small. Increasing `adapt_delta` to 0.99 is recommended. Inspection of $\hat{R}$ for both variance components is essential.
+With few studies, or when biased and unbiased studies are not well separated, $\pi_\text{bias}$ and $\mu_\beta$ are strongly correlated and the posterior can be multimodal. **bayesma** warns when a bias model is fitted to fewer than 10 studies. If `diagnostics()` reports problems, use a more informative prior for $\pi_\text{bias}$ (e.g. via `K`) or $\mu_\beta$, and increase `adapt_delta`.
 
-## How bayesma calls this model
+## References
 
-```r
-bayesma(
-  data,
-  model_type  = "bias_corrected",
-  bias_source = "verde_2021",
-  rho_col     = "rob_composite_score"
-)
-```
+Verde PE (2021). A bias-corrected meta-analysis model for combining studies of different types and quality. *Biometrical Journal*, 63(8), 1618–1640.
+
+Jung Y, Aloe AM (2026). Domain-specific bias adjustment in Bayesian meta-analysis. *Research Synthesis Methods*.

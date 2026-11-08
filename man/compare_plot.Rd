@@ -2,24 +2,27 @@
 % Please edit documentation in R/compare_models.R
 \name{compare_plot}
 \alias{compare_plot}
-\title{Plot Model Comparison Results}
+\title{Plot a model comparison}
 \usage{
-compare_plot(x, type = c("loso_crps", "calibration", "elpd", "pareto_k"), ...)
+compare_plot(x, type = c("loso_crps", "calibration", "elpd", "pareto_k"))
 }
 \arguments{
-\item{x}{A \code{bayesma_comparison} object.}
+\item{x}{A \code{bayesma_comparison} object from \code{\link[=compare_models]{compare_models()}}.}
 
-\item{type}{Character. Plot type:
-\code{"loso_crps"} (default): per-study CRPS from LOSO-CV.
-\code{"calibration"}: LOSO calibration curves.
-\code{"elpd"}: within-stage ELPD comparison.
-\code{"pareto_k"}: LOO Pareto k diagnostics.}
-
-\item{...}{Additional arguments (unused).}
+\item{type}{Plot to draw:
+\itemize{
+\item \code{"loso_crps"}: held-out CRPS per study and model.
+\item \code{"calibration"}: empirical versus nominal LOSO interval coverage.
+\item \code{"elpd"}: PSIS-LOO ELPD with standard errors.
+\item \code{"pareto_k"}: Pareto \eqn{k} per observation.
+}}
 }
 \value{
-A \code{ggplot2} object.
+A ggplot object.
 }
 \description{
-Plot Model Comparison Results
+Plot a model comparison
+}
+\seealso{
+\code{\link[=compare_models]{compare_models()}}.
 }

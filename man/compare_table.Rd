@@ -2,30 +2,25 @@
 % Please edit documentation in R/compare_models.R
 \name{compare_table}
 \alias{compare_table}
-\title{Create a Table for Model Comparison Results}
+\title{Table of a model comparison}
 \usage{
 compare_table(x, digits = 2, include_loo = TRUE, include_diagnostics = TRUE)
 }
 \arguments{
-\item{x}{A \code{bayesma_comparison} object.}
+\item{x}{A \code{bayesma_comparison} object from \code{\link[=compare_models]{compare_models()}}.}
 
-\item{digits}{Integer. Decimal places. Default 2.}
+\item{digits}{Number of decimal places.}
 
-\item{include_loo}{Logical. Include within-stage LOO columns. Default \code{TRUE}.}
+\item{include_loo}{If \code{TRUE}, include PSIS-LOO columns.}
 
-\item{include_diagnostics}{Logical. Include Pareto k column. Default \code{TRUE}.}
+\item{include_diagnostics}{If \code{TRUE}, include Pareto \eqn{k} diagnostics.}
 }
 \value{
-A \code{gt} table object.
+A \code{\link[gt:gt]{gt::gt()}} table.
 }
 \description{
-Produces a publication-ready \code{gt} table with LOSO-CV metrics
-(when available) and within-stage LOO diagnostics.
+Table of a model comparison
 }
-\examples{
-\dontrun{
-compare_table(comparison)
-compare_table(comparison) |> gt::gtsave("comparison.html")
-}
-
+\seealso{
+\code{\link[=compare_models]{compare_models()}}.
 }

@@ -2,85 +2,161 @@
 % Please edit documentation in R/egger.R
 \name{egger}
 \alias{egger}
-\title{Egger's Regression Test for Small-Study Effects (Bayesian)}
+\title{Bayesian Egger's regression test}
 \usage{
 egger(
   data,
-  studyvar,
-  n_ctrl,
-  n_int,
+  measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD"),
+  study_var,
+  year_var = NULL,
+  method = NULL,
+  heterogeneity = c("multiplicative", "additive"),
+  level = 0.9,
+  alpha_prior = "normal(0, 10)",
+  beta_prior = "normal(0, 10)",
+  kappa_prior = "normal(0, 2)",
+  gamma_prior = "normal(0, 1)",
+  d_prior = "normal(0, 10)",
+  tau_prior = "normal(0, 1)",
+  baseline_prior = "normal(0, 10)",
   event_ctrl = NULL,
   event_int = NULL,
   mean_ctrl = NULL,
   mean_int = NULL,
   sd_ctrl = NULL,
   sd_int = NULL,
-  likelihood = c("binomial", "gaussian", "poisson"),
-  heterogeneity = c("multiplicative", "additive"),
-  alpha_prior = NULL,
-  beta_prior = NULL,
-  kappa_prior = NULL,
-  gamma_prior = NULL,
-  d_prior = NULL,
-  tau_prior = NULL,
-  credible_level = 0.9,
-  chains = 4,
-  iter_warmup = 2000,
-  iter_sampling = 4000,
-  adapt_delta = 0.95,
-  seed = 1234,
-  custom_model = NULL,
-  custom_data = NULL,
+  n_ctrl = NULL,
+  n_int = NULL,
+  time_ctrl = NULL,
+  time_int = NULL,
+  median_ctrl = NULL,
+  median_int = NULL,
+  q1_ctrl = NULL,
+  q1_int = NULL,
+  q3_ctrl = NULL,
+  q3_int = NULL,
+  min_ctrl = NULL,
+  min_int = NULL,
+  max_ctrl = NULL,
+  max_int = NULL,
+  design_effect = NULL,
+  arm_var = NULL,
+  control = NULL,
+  events = NULL,
+  n = NULL,
+  mean = NULL,
+  sd = NULL,
+  exposure = NULL,
   ...
 )
 }
 \arguments{
-\item{data}{A data frame with one row per study.}
+\item{data}{A data frame with one row per study, or a \code{bayesma} fit, whose
+data and column mapping are reused.}
 
-\item{studyvar}{Character. Column name of the study identifier.}
+\item{measure}{Effect measure: \code{"OR"}, \code{"RR"}, \code{"IRR"}, \code{"MD"}, \code{"SMD"} or
+\code{"MedD"} (difference in medians; two-stage only, see Details).}
 
-\item{n_ctrl, n_int}{Character. Column names of control and intervention
-sample sizes.}
+\item{study_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Column holding the
+study label (usually the first author).}
 
-\item{event_ctrl, event_int}{Character. Column names of event counts
-(binomial / Poisson likelihoods).}
+\item{year_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Optional column
+holding the publication year, used to build unique study labels.}
 
-\item{mean_ctrl, mean_int, sd_ctrl, sd_int}{Character. Column names of arm
-means and SDs (Gaussian likelihood).}
+\item{method}{\code{"latent"} or \code{"sample"}. \code{NULL} (default) uses \code{"latent"}
+for OR and \code{"sample"} otherwise, or when \code{design_effect} or \code{arm_var} is
+given.}
 
-\item{likelihood}{Character. One of \code{"binomial"}, \code{"gaussian"},
-\code{"poisson"}.}
+\item{heterogeneity}{Residual model: \code{"multiplicative"}
+(\eqn{e_i \sim N(0, \kappa^2 s_i^2)}, the classic Egger form) or
+\code{"additive"} (\eqn{e_i \sim N(0, s_i^2 + \gamma^2)}).}
 
-\item{heterogeneity}{Character. \code{"multiplicative"} (default) or
-\code{"additive"}.}
+\item{level}{Credible level used to decide whether the slope excludes zero.}
 
-\item{alpha_prior}{Prior on the intercept.}
+\item{alpha_prior, beta_prior}{Priors for the intercept and slope.}
 
-\item{beta_prior}{Prior on the slope (the Egger coefficient).}
+\item{kappa_prior}{Prior for the multiplicative dispersion.}
 
-\item{kappa_prior}{Prior on the multiplicative heterogeneity coefficient.}
+\item{gamma_prior}{Prior for the additive heterogeneity SD.}
 
-\item{gamma_prior}{Prior on the dispersion parameter.}
+\item{d_prior, tau_prior, baseline_prior}{\code{method = "latent"} only: priors for
+the mean log OR, its between-study SD and the control-arm log odds in the
+random-effects model of the 2x2 tables.}
 
-\item{d_prior}{Prior on the overdispersion parameter.}
+\item{event_ctrl, event_int, n_ctrl, n_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Events and sample sizes per arm, for \code{"OR"} and \code{"RR"}.}
 
-\item{tau_prior}{Prior on the between-study SD for additive heterogeneity.}
+\item{mean_ctrl, mean_int, sd_ctrl, sd_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Means and SDs per arm, for \code{"MD"} and \code{"SMD"} (with \code{n_ctrl} and \code{n_int}).
+Optional for \code{"MedD"}, for studies that report a mean and SD.}
 
-\item{credible_level}{Numeric in \verb{(0, 1)}. Credible-interval level.
-Default \code{0.90}.}
+\item{time_ctrl, time_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Person-time per arm, for \code{"IRR"} (with \code{event_ctrl} and \code{event_int}).}
 
-\item{chains, iter_warmup, iter_sampling, adapt_delta, seed}{MCMC settings.}
+\item{median_ctrl, median_int, q1_ctrl, q1_int, q3_ctrl, q3_int, min_ctrl, min_int, max_ctrl, max_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Median, first and third quartiles, minimum and maximum per arm, for
+\code{"MedD"} (with \code{n_ctrl} and \code{n_int}). See Details.}
 
-\item{custom_model}{Optional character scalar of Stan code overriding the
-generated program.}
+\item{design_effect}{<\code{\link[rlang:args_data_masking]{data-masked}}> Optional
+design effect of each study: a column, a single number, or a call to
+\code{\link[=design_effect]{design_effect()}}. Each study's events, sample sizes and person-time are
+divided by it before the effect sizes are computed; means, SDs, medians and
+other summaries are unchanged. Two-stage models only. The observed and
+effective sizes are stored in \code{fit$meta$design_adjustment}. Use 1 for
+individually randomised parallel trials.}
 
-\item{custom_data}{Optional named list merged into the Stan data list.}
+\item{arm_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Column holding the
+arm label, for data with one row per study and arm. Trials can then have
+several intervention arms that share a control arm. Use \code{control} and the
+arm-level columns below in place of \code{event_ctrl}, \code{n_int} and the other
+per-arm columns. See Details.}
 
-\item{...}{Passed to \code{cmdstanr::sample()}.}
+\item{control}{Value of \code{arm_var} that identifies the control arm.}
+
+\item{events, n, mean, sd, exposure}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Arm-level data used with \code{arm_var}: \code{events} and \code{n} for OR and RR, \code{events}
+and \code{exposure} for IRR, \code{mean}, \code{sd} and \code{n} for MD.}
+
+\item{...}{Passed to the \verb{$sample()} method of a \link[cmdstanr:CmdStanModel]{cmdstanr::CmdStanModel}.}
 }
 \value{
-An object of class \code{c("bayesma_egger", "bayesma")}.
+An object of class \code{bayesma_egger} with the fit, a summary of the
+intercept and slope, and a one-line conclusion. It has \code{print()} and
+\code{plot()} methods.
 }
 \description{
-Egger's Regression Test for Small-Study Effects (Bayesian)
+Tests for small-study effects with the Bayesian Egger regression of Shi, Chu
+& Lin (2020), \eqn{y_i = \alpha + \beta s_i + e_i}, where a slope
+\eqn{\beta} away from zero indicates small-study effects.
+}
+\details{
+With \code{method = "latent"} (OR only, the default for OR), \eqn{s_i} is the
+latent true standard error of the log OR, computed from the true event rates
+of a Bayesian random-effects model of the 2x2 tables. This removes the
+intrinsic correlation between log ORs and their sample standard errors that
+inflates the false-positive rate of the classic test. With
+\code{method = "sample"}, \eqn{s_i} is the reported standard error.
+
+With \code{arm_var}, the data have one row per study and arm, each intervention arm
+gives one contrast, and contrasts of a study keep their within-study
+covariance. This uses \code{method = "sample"}.
+}
+\examples{
+\dontshow{if (rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))) withAutoprint(\{ # examplesIf}
+\donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+eg <- egger(fit)
+eg
+plot(eg)
+}
+\dontshow{\}) # examplesIf}
 }

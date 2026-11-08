@@ -1,375 +1,318 @@
-#' Compute a marginal estimand from a bayesma fit
+#' Marginal estimands from a fitted model
 #'
-#' Post-processes the posterior draws of a fitted [bayesma()] model to return
-#' a marginal estimand on the natural scale: risk difference (RD/ARR), average
-#' treatment effect (ATE), average treatment effect on the treated (ATT), or
-#' a conditional average treatment effect (CATE).
+#' Post-processes the posterior draws of a [bayesma()] fit to give a marginal
+#' estimand on the absolute scale: the risk difference, absolute risk reduction,
+#' average treatment effect (ATE) or average treatment effect on the treated
+#' (ATT). No model is refitted.
 #'
-#' For relative-effect estimands (`"OR"`, `"RR"`, `"HR"`, `"IRR"`, `"MD"`,
-#' `"SMD"`) this function is unnecessary — [bayesma()] already returns
-#' the pooled effect on the appropriate scale.
-#'
-#' @section Methods by estimand and stage:
-#'
+#' @section Methods:
 #' \describe{
-#'   \item{RD / ARR / ATE — binomial, one-stage}{Computed via marginal
-#'     standardisation (g-computation) over posterior draws of the per-study
-#'     baseline logit (`gamma[s]`) and the pooled log-OR (`mu`), optionally
-#'     shifted by study-level random effects (`epsilon[s]`). The per-study RD
-#'     is `plogis(gamma[s] + mu + epsilon[s]) - plogis(gamma[s])`, averaged
-#'     across studies weighted by the harmonic mean of arm sample sizes.
-#'     This corresponds to a population-weighted ATE over the observed study
-#'     mix and requires no external baseline assumption.}
-#'   \item{RD / ARR / ATE — binomial, two-stage}{Back-transforms posterior
-#'     draws of the pooled log-OR using a baseline risk drawn per-iteration
-#'     from a Beta distribution fitted (method-of-moments) to the observed
-#'     control-arm event rates. Propagates baseline uncertainty into the
-#'     posterior RD. A fixed scalar `baseline_risk` bypasses this and uses
-#'     the supplied value directly (old behaviour).}
-#'   \item{ATE — gaussian}{Equivalent to MD. Returns the pooled posterior on
-#'     the absolute scale.}
-#'   \item{ATT}{One-stage: weighted by intervention-arm sample size
-#'     (`n_int / sum(n_int)`). Two-stage: same back-transform as ATE but with
-#'     intervention-size-weighted baseline. Without IPD this is an
-#'     arm-size-weighted ATE on the treated, not a true causal ATT —
-#'     interpret with caution.}
-#'   \item{CATE}{Routes to [meta_reg()] with `moderators = cate_covariate`.
-#'     Reports the meta-regression effect; the user is expected to evaluate
-#'     it at a specific covariate value downstream.}
+#'   \item{One-stage OR}{Marginal standardisation over the posterior of each
+#'     study's baseline \eqn{\gamma_s} and effect \eqn{\theta_s}:
+#'     \eqn{\mathrm{logit}^{-1}(\gamma_s + \theta_s) - \mathrm{logit}^{-1}(\gamma_s)},
+#'     averaged across studies. `"RD"`, `"ARR"` and `"ATE"` weight studies by
+#'     the harmonic mean of their arm sizes; `"ATT"` weights them by the
+#'     intervention arm size.}
+#'   \item{Two-stage OR and RR}{Each draw of the pooled effect is applied to
+#'     every study's observed control-arm risk, and the risk differences are
+#'     averaged across studies with the weights above. Studies with no events or
+#'     only events in the control arm use \eqn{(e + 0.5) / (n + 1)} as their
+#'     baseline. Baselines are treated as known. Weights use the observed arm
+#'     sizes, also when a design effect is given.}
+#'   \item{`baseline_risk`}{A number replaces these with a single fixed baseline
+#'     risk, in one-stage and two-stage models.}
+#'   \item{MD and SMD}{`"ATE"` and `"ATT"` are the pooled effect.}
 #' }
 #'
-#' @param fit A `bayesma_fit` object (or the cmdstanr fit inside one).
-#' @param spec The matching `bayesma_spec`.
+#' Without individual participant data, `"ATT"` is an arm-size-weighted average
+#' and not a causal ATT, so interpret it with caution.
 #'
-#' @return A list with elements:
-#' \describe{
-#'   \item{`estimand`}{The estimand label.}
-#'   \item{`draws`}{A numeric vector of posterior draws on the natural scale.}
-#'   \item{`summary`}{A tibble with median, 95\% CrI, and posterior probability
-#'     of being above zero.}
-#' }
+#' With `arm_var`, each intervention-versus-control contrast counts as one
+#' comparison, using the baseline of its study.
 #'
+#' Meta-regression fits are not supported. Use [mreg_effects()] for effects at
+#' chosen moderator values.
+#'
+#' @param x A fit from [bayesma()].
+#' @param estimand `"RD"` (intervention risk minus control risk), `"ARR"`
+#'   (control risk minus intervention risk), `"ATE"` or `"ATT"`.
+#' @param baseline_risk Optional control-arm risk, a single number in (0, 1).
+#'   See Methods.
+#' @param prob_delta Optional threshold on the scale of the estimand; adds
+#'   `pr_delta`, the probability that the estimand is better than the threshold.
+#'
+#' @returns An object of class `bayesma_marginal` with a `summary` tibble
+#'   (median, 95% CrI and `pr_benefit` for the pooled estimand, and for a new
+#'   study in random-effects models), `draws` and `meta`.
+#' @seealso [marginal_table()], [mreg_effects()], and
+#'   `vignette("marginal-effects")`.
 #' @export
-bayesma_marginal <- function(fit, spec) {
-  estimand <- spec$estimand
-  if (!is_marginal_estimand(estimand)) {
-    cli::cli_abort(
-      "{.arg estimand} {.val {estimand}} is not a marginal estimand. \\
-       Use [bayesma_output()] for relative-effect estimands."
-    )
+#' @examplesIf rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))
+#' \donttest{
+#' fit <- bayesma(
+#'   binary_outcome,
+#'   measure = "OR",
+#'   study_var = Author,
+#'   year_var = Year,
+#'   event_ctrl = Event_Control,
+#'   n_ctrl = N_Control,
+#'   event_int = Event_Intervention,
+#'   n_int = N_Intervention
+#' )
+#'
+#' bayesma_marginal(fit, "RD", baseline_risk = 0.3)
+#' }
+bayesma_marginal <- function(x, estimand, baseline_risk = NULL, prob_delta = NULL) {
+
+  if (!inherits(x, "bayesma")) {
+    cli::cli_abort("{.arg x} must be a fit from {.fn bayesma}.")
   }
 
-  cs_fit <- if (inherits(fit, "bayesma_fit")) fit$fit else fit
+  estimand <- rlang::arg_match(estimand, c("RD", "ARR", "ATE", "ATT"))
+  check_marginal_inputs(x, estimand, baseline_risk, prob_delta)
 
-  draws <- switch(
-    estimand,
-    RD   = ,
-    ARR  = ,
-    ATE  = ,
-    ATT  = compute_absolute_draws(cs_fit, spec, estimand),
-    CATE = compute_cate_draws(cs_fit, spec)
-  )
+  ids <- x$fit$draws("mu", format = "draws_df") |>
+    tibble::as_tibble() |>
+    dplyr::select(.chain, .iteration, .draw)
+
+  absolute <- if (x$meta$measure %in% c("OR", "RR")) {
+    risk_difference_draws(x, estimand, baseline_risk)
+  } else {
+    list(
+      estimate = stan_draws(x, "mu"),
+      prediction = if (has_re(x$meta$model_type)) stan_draws(x, "theta_new"),
+      method = "Pooled effect")
+  }
+
+  draw_sign <- if (estimand == "ARR") -1 else 1
+  draws <- ids |>
+    dplyr::mutate(
+      estimate = draw_sign * absolute$estimate,
+      prediction = if (!is.null(absolute$prediction)) draw_sign * absolute$prediction)
+
+  benefit <- x$summary$settings$benefit
+  higher_is_better <- (benefit == "higher") != (estimand == "ARR")
+  better <- \(v, ref) if (higher_is_better) v > ref else v < ref
+
+  summarise_draws <- \(v, type) {
+    tibble::tibble(
+      type = type,
+      median = stats::median(v),
+      lower = stats::quantile(v, 0.025, names = FALSE),
+      upper = stats::quantile(v, 0.975, names = FALSE),
+      pr_benefit = mean(better(v, 0)),
+      pr_delta = if (!is.null(prob_delta)) mean(better(v, prob_delta)))
+  }
+
+  structure(
+    list(
+      estimand = estimand,
+      summary = dplyr::bind_rows(
+        summarise_draws(draws$estimate, "Pooled"),
+        if (!is.null(absolute$prediction)) summarise_draws(draws$prediction, "New study")),
+      draws = draws,
+      meta = list(
+        label = marginal_label(estimand, x$meta$measure),
+        method = absolute$method,
+        measure = x$meta$measure,
+        stage = x$meta$stage,
+        model_type = x$meta$model_type,
+        benefit = benefit,
+        baseline_risk = baseline_risk,
+        prob_delta = prob_delta)),
+    class = "bayesma_marginal")
+}
+
+check_marginal_inputs <- function(x, estimand, baseline_risk, prob_delta, call = rlang::caller_env()) {
+
+  measure <- x$meta$measure
+
+  if (inherits(x, "bayesma_mreg")) {
+    cli::cli_abort(c(
+      "Marginal estimands are not available from meta-regression fits.",
+      "i" = "Use {.fn mreg_effects} for effects at chosen moderator values."),
+      call = call)
+  }
+  if (measure %in% c("IRR", "MedD")) {
+    cli::cli_abort("Marginal estimands are not available for {.arg measure} = {.val {measure}}.", call = call)
+  }
+  if (estimand %in% c("RD", "ARR") && !measure %in% c("OR", "RR")) {
+    cli::cli_abort(c(
+      "{.code estimand = \"{estimand}\"} needs a binary outcome ({.val OR} or {.val RR}).",
+      "i" = "This fit uses {.val {measure}}. Use {.val ATE} or {.val ATT}."),
+      call = call)
+  }
+  if (!is.null(baseline_risk)) {
+    if (!is.numeric(baseline_risk) || length(baseline_risk) != 1 || is.na(baseline_risk) ||
+        baseline_risk <= 0 || baseline_risk >= 1) {
+      cli::cli_abort("{.arg baseline_risk} must be a single number in (0, 1).", call = call)
+    }
+    if (!measure %in% c("OR", "RR")) {
+      cli::cli_abort("{.arg baseline_risk} is only used for {.val OR} and {.val RR} fits.", call = call)
+    }
+  }
+  if (!is.null(prob_delta) && (!is.numeric(prob_delta) || length(prob_delta) != 1 || is.na(prob_delta))) {
+    cli::cli_abort("{.arg prob_delta} must be a single number.", call = call)
+  }
+  invisible(x)
+}
+
+stan_draws <- function(x, variable) {
+  as.vector(posterior::extract_variable(x$fit$draws(variable), variable))
+}
+
+stan_draws_matrix <- function(x, variable) {
+  unclass(posterior::as_draws_matrix(x$fit$draws(variable)))
+}
+
+fit_column <- function(x, arg) {
+  if (!is.null(x$meta$arm_var)) return(x$data[[arg]])
+  rlang::eval_tidy(x$call[[arg]], x$data, env = rlang::fn_env(bayesma))
+}
+
+risk_difference_draws <- function(x, estimand, baseline_risk) {
+
+  if (x$meta$stage == "one_stage" && is.null(baseline_risk)) {
+    return(standardised_risk_difference(x, estimand))
+  }
+
+  baselines <- baseline_risk %||% observed_baselines(x)
+  weights <- if (is.null(baseline_risk)) marginal_weights(x, estimand) else 1
+
+  convert <- \(variable) {
+    average_risk_difference(stan_draws(x, variable), baselines, weights, x$meta$measure)
+  }
 
   list(
-    estimand = estimand,
-    draws    = draws,
-    summary  = summarise_marginal(draws)
-  )
-}
-
-#' @noRd
-is_marginal_estimand <- function(x) {
-  !is.null(x) && x %in% c("RD", "ARR", "ATE", "ATT", "CATE")
-}
-
-#' @noRd
-resolve_estimand <- function(estimand, likelihood) {
-  if (is.null(estimand)) {
-    return(switch(
-      likelihood,
-      binomial = "OR",
-      poisson  = "IRR",
-      gaussian = "MD"
-    ))
-  }
-  rlang::arg_match0(
-    estimand,
-    c("OR", "RR", "HR", "IRR", "MD", "SMD",
-      "RD", "ARR", "ATE", "ATT", "CATE")
-  )
-}
-
-#' @noRd
-validate_estimand_args <- function(estimand, likelihood, cate_covariate,
-                                   baseline_risk, data, stage) {
-  binary_compatible <- c("OR", "RR", "HR", "RD", "ARR", "ATE", "ATT", "CATE")
-  count_compatible  <- c("IRR", "ATE", "ATT", "CATE")
-  cont_compatible   <- c("MD", "SMD", "ATE", "ATT", "CATE")
-
-  ok <- switch(
-    likelihood,
-    binomial = estimand %in% binary_compatible,
-    poisson  = estimand %in% count_compatible,
-    gaussian = estimand %in% cont_compatible
-  )
-  if (!ok) {
-    cli::cli_abort(
-      "{.arg estimand} {.val {estimand}} is not compatible with \\
-       {.arg likelihood} {.val {likelihood}}.",
-      call = rlang::caller_env()
-    )
-  }
-
-  if (estimand == "CATE" && is.null(cate_covariate)) {
-    cli::cli_abort(
-      "{.arg cate_covariate} is required when {.code estimand = \"CATE\"}.",
-      call = rlang::caller_env()
-    )
-  }
-  if (!is.null(cate_covariate) && !cate_covariate %in% names(data)) {
-    cli::cli_abort(
-      "{.arg cate_covariate} {.val {cate_covariate}} not found in {.arg data}.",
-      call = rlang::caller_env()
-    )
-  }
-
-  if (!is.null(baseline_risk)) {
-    valid <- (is.numeric(baseline_risk) && length(baseline_risk) == 1 &&
-                baseline_risk > 0 && baseline_risk < 1) ||
-      identical(baseline_risk, "study_mean")
-    if (!valid) {
-      cli::cli_abort(
-        "{.arg baseline_risk} must be a single number in (0, 1) or \\
-         {.val study_mean}.",
-        call = rlang::caller_env()
-      )
-    }
-  }
-
-  invisible(TRUE)
-}
-
-#' @noRd
-compute_absolute_draws <- function(fit, spec, estimand) {
-  if (spec$likelihood == "gaussian") {
-    return(extract_pooled_draws(fit))
-  }
-
-  if (spec$likelihood != "binomial") {
-    cli::cli_abort(
-      "Estimand {.val {estimand}} not supported for likelihood \\
-       {.val {spec$likelihood}}."
-    )
-  }
-
-  if (spec$stage == "one_stage") {
-    onestage_rd_draws(fit, spec, estimand)
-  } else {
-    twostage_rd_draws(fit, spec, estimand)
-  }
-}
-
-
-#' Marginal standardisation (g-computation) over the one-stage binomial model.
-#'
-#' Per-study RD is computed as:
-#'   `plogis(gamma[s] + mu + epsilon[s]) - plogis(gamma[s])`
-#'
-#' where `gamma[s]` is the study baseline on the logit scale, `mu` is the pooled
-#' log-OR, and `epsilon[s]` is the study-level random effect (zero for
-#' common-effect models). This is mathematically equivalent to what
-#' marginaleffects::avg_comparisons() does on a binomial(logit) model.
-#'
-#' Studies are weighted by the harmonic mean of arm sample sizes for ATE/RD/ARR
-#' (precision-weighted, equivalent to inverse-variance weighting of the RD
-#' estimator), and by intervention-arm size for ATT.
-#'
-#' @noRd
-onestage_rd_draws <- function(fit, spec, estimand) {
-  gamma_draws <- try_extract_arm_draws(fit, "gamma")
-  mu_draws    <- extract_pooled_draws(fit)
-
-  if (is.null(gamma_draws)) {
-    cli::cli_warn(
-      "One-stage fit does not expose per-study {.var gamma}; \\
-       falling back to two-stage back-transform via {.arg baseline_risk}."
-    )
-    return(twostage_rd_draws(fit, spec, estimand))
-  }
-
-  S       <- ncol(gamma_draws)
-  n_draws <- nrow(gamma_draws)
-
-  eps_draws <- if (spec$model_type == "random_effect") {
-    try_extract_arm_draws(fit, "epsilon")
-  } else {
-    NULL
-  }
-
-  # Control arm probabilities: plogis(gamma[s])  [n_draws x S]
-  p_c <- stats::plogis(gamma_draws)
-
-  # Treatment arm linear predictor: gamma[s] + mu + epsilon[s]  [n_draws x S]
-  mu_mat <- if (!is.null(eps_draws)) {
-    eps_draws + matrix(mu_draws, nrow = n_draws, ncol = S)
-  } else {
-    matrix(mu_draws, nrow = n_draws, ncol = S)
-  }
-  p_i <- stats::plogis(gamma_draws + mu_mat)
-
-  rd_per_study <- p_i - p_c  # [n_draws x S]
-
-  # Weights: harmonic mean of arm sizes for ATE/RD/ARR (precision-weighted);
-  # intervention-arm size for ATT.
-  weights <- switch(
-    estimand,
-    ATE = ,
-    RD  = ,
-    ARR = {
-      n_h <- 2 / (1 / spec$n_c + 1 / spec$n_i)
-      n_h / sum(n_h)
-    },
-    ATT = spec$n_i / sum(spec$n_i),
-    rep(1 / S, S)
-  )
-
-  apply(rd_per_study, 1, stats::weighted.mean, w = weights)
-}
-
-
-#' Back-transform two-stage pooled log-OR draws to the RD scale.
-#'
-#' When baseline_risk is NULL or "study_mean", the baseline is drawn
-#' per-iteration from a Beta distribution fitted by method-of-moments to the
-#' observed control-arm event rates. This propagates baseline uncertainty into
-#' the posterior RD rather than conditioning on a fixed point estimate.
-#'
-#' When baseline_risk is a user-supplied scalar, that value is used directly
-#' (fixed baseline, equivalent to the old behaviour).
-#'
-#' @noRd
-twostage_rd_draws <- function(fit, spec, estimand) {
-  mu      <- extract_pooled_draws(fit)
-  n_draws <- length(mu)
-
-  baseline <- resolve_baseline_draws(spec, n_draws)
-
-  or <- exp(mu)
-  p1 <- baseline * or / (1 - baseline + baseline * or)
-  p1 - baseline
-}
-
-
-#' Resolve baseline risk as a vector of length n_draws.
-#'
-#' Fixed scalar  -> replicated to n_draws (no uncertainty propagated).
-#' NULL / "study_mean" -> method-of-moments Beta fitted to observed control
-#'   rates; one draw per posterior iteration so baseline uncertainty is
-#'   propagated through to the RD posterior.
-#'
-#' @noRd
-resolve_baseline_draws <- function(spec, n_draws) {
-  br <- spec$baseline_risk
-
-  # User-supplied fixed scalar: replicate as-is (old behaviour preserved)
-  if (is.numeric(br) && length(br) == 1L) {
-    return(rep(br, n_draws))
-  }
-
-  # Fit a Beta to the observed control-arm rates by method of moments,
-  # then draw one baseline per posterior iteration.
-  rates <- spec$outcome_ctrl / spec$n_c
-  m     <- mean(rates, na.rm = TRUE)
-  v     <- stats::var(rates, na.rm = TRUE)
-
-  # Clamp variance so alpha and beta are strictly positive
-  v_max <- m * (1 - m) * 0.99
-  v     <- min(v, v_max)
-
-  common <- m * (1 - m) / v - 1
-  alpha  <- m * common
-  beta_p <- (1 - m) * common
-
-  stats::rbeta(n_draws, shape1 = alpha, shape2 = beta_p)
-}
-
-#' @noRd
-extract_pooled_draws <- function(fit) {
-  d <- posterior::as_draws_df(fit$draws("mu"))
-  as.numeric(d$mu)
-}
-
-#' @noRd
-try_extract_arm_draws <- function(fit, var) {
-  out <- tryCatch(
-    posterior::as_draws_matrix(fit$draws(var)),
-    error = function(e) NULL
-  )
-  if (is.null(out) || ncol(out) == 0) return(NULL)
-  out
-}
-
-#' @noRd
-compute_cate_draws <- function(fit, spec) {
-  cli::cli_abort(c(
-    "{.code estimand = \"CATE\"} requires a meta-regression fit.",
-    i = "Use {.code meta_reg(moderators = cate_covariate)} and evaluate the \\
-         posterior at the covariate value of interest."
-  ))
-}
-
-#' @noRd
-summarise_marginal <- function(draws) {
-  tibble::tibble(
-    median = stats::median(draws),
-    lower  = stats::quantile(draws, 0.025, names = FALSE),
-    upper  = stats::quantile(draws, 0.975, names = FALSE),
-    p_gt_0 = mean(draws > 0)
-  )
-}
-
-#' Compute a prediction interval for a new study on the marginal estimand scale.
-#'
-#' For binomial one-stage models: applies `mu_new` (the Stan-generated predicted
-#' new study log-OR) at the per-draw average baseline logit across the existing
-#' studies, then back-transforms to the marginal (ARR/RD) scale.
-#'
-#' For other likelihoods or when `mu_new` is unavailable: returns the log-OR
-#' prediction interval as-is (same as the default `pred_interval`).
-#'
-#' @noRd
-compute_marginal_pred_interval <- function(fit, spec, marginal_draws) {
-  cs_fit <- if (inherits(fit, "bayesma_fit")) fit$fit else fit
-
-  mu_new_draws <- tryCatch(
-    as.numeric(posterior::as_draws_matrix(cs_fit$draws("mu_new"))),
-    error = function(e) NULL
-  )
-
-  if (is.null(mu_new_draws)) return(NULL)
-
-  if (spec$likelihood == "binomial") {
-    gamma_rep <- if (spec$stage == "one_stage") {
-      gamma_draws <- try_extract_arm_draws(cs_fit, "gamma")
-      if (!is.null(gamma_draws)) as.numeric(rowMeans(gamma_draws)) else NULL
+    estimate = convert("mu"),
+    prediction = if (has_re(x$meta$model_type)) convert("theta_new"),
+    method = if (is.null(baseline_risk)) {
+      paste0("Pooled effect averaged over observed control-arm risks, weighted by ", weight_label(estimand))
     } else {
-      p_ctrl <- spec$outcome_ctrl / spec$n_c
-      p_ctrl <- pmax(pmin(p_ctrl, 1 - 1e-6), 1e-6)
-      rep(mean(stats::qlogis(p_ctrl)), length(mu_new_draws))
-    }
-    if (!is.null(gamma_rep)) {
-      pred_arr <- stats::plogis(gamma_rep + mu_new_draws) - stats::plogis(gamma_rep)
-      return(tibble::tibble(
-        estimate = stats::median(pred_arr),
-        lower    = stats::quantile(pred_arr, 0.025, names = FALSE),
-        upper    = stats::quantile(pred_arr, 0.975, names = FALSE)
-      ))
-    }
+      paste0("Pooled effect applied to a fixed baseline risk of ", baseline_risk)
+    })
+}
+
+standardised_risk_difference <- function(x, estimand) {
+
+  weights <- marginal_weights(x, estimand)
+  theta <- stan_draws_matrix(x, "theta")
+  gamma <- stan_draws_matrix(x, "gamma")[, x$stan_data$contrast_study %||% seq_len(ncol(theta)), drop = FALSE]
+  baseline <- stats::plogis(gamma)
+
+  average <- \(effect) as.vector((stats::plogis(gamma + effect) - baseline) %*% weights)
+
+  list(
+    estimate = average(theta),
+    prediction = if (has_re(x$meta$model_type)) average(stan_draws(x, "theta_new")),
+    method = paste0("Marginal standardisation over study baselines and effects, weighted by ", weight_label(estimand)))
+}
+
+marginal_weights <- function(x, estimand) {
+  n_ctrl <- fit_column(x, "n_ctrl")
+  n_int <- fit_column(x, "n_int")
+  weights <- if (estimand == "ATT") n_int else 2 / (1 / n_ctrl + 1 / n_int)
+  weights / sum(weights)
+}
+
+weight_label <- function(estimand) {
+  if (estimand == "ATT") "intervention arm size" else "the harmonic mean of arm sizes"
+}
+
+observed_baselines <- function(x) {
+  events <- fit_column(x, "event_ctrl")
+  n <- fit_column(x, "n_ctrl")
+  dplyr::if_else(events == 0 | events == n, (events + 0.5) / (n + 1), events / n)
+}
+
+# One row per draw and one column per baseline, averaged to one value per draw
+average_risk_difference <- function(effect, baselines, weights, measure) {
+
+  ratio <- exp(effect)
+  risk <- if (measure == "OR") {
+    outer(ratio, baselines, \(r, b) b * r / (1 - b + b * r))
+  } else {
+    outer(ratio, baselines, \(r, b) b * r)
   }
 
-  tibble::tibble(
-    estimate = stats::median(mu_new_draws),
-    lower    = stats::quantile(mu_new_draws, 0.025, names = FALSE),
-    upper    = stats::quantile(mu_new_draws, 0.975, names = FALSE)
-  )
+  if (any(risk > 1)) {
+    share <- mean(risk > 1)
+    share_label <- if (share < 0.001) "Under 0.1%" else paste0(round(100 * share, 1), "%")
+    cli::cli_warn("{share_label} of risks implied by the draws are above 1 and were capped at 1.")
+    risk[risk > 1] <- 1
+  }
+
+  as.vector(sweep(risk, 2, baselines) %*% weights)
+}
+
+marginal_label <- function(estimand, measure) {
+  scale_label <- dplyr::recode_values(
+    measure,
+    c("OR", "RR") ~ "risk difference",
+    "MD" ~ "mean difference",
+    "SMD" ~ "standardised mean difference",
+    unmatched = "error")
+
+  dplyr::recode_values(
+    estimand,
+    "RD" ~ "Risk difference",
+    "ARR" ~ "Absolute risk reduction",
+    "ATE" ~ paste0("Average treatment effect (", scale_label, ")"),
+    "ATT" ~ paste0("Average treatment effect on the treated (", scale_label, ")"),
+    unmatched = "error")
+}
+
+#' @export
+print.bayesma_marginal <- function(x, digits = 3, ...) {
+
+  fmt <- \(v) sprintf(paste0("%.", digits, "f"), v)
+
+  cat(x$meta$label, "\n", sep = "")
+  cat("  Method: ", x$meta$method, "\n", sep = "")
+  cat("  Fit: ", x$meta$measure, ", ", gsub("_", " ", x$meta$stage), ", ", gsub("_", " ", x$meta$model_type), "\n\n", sep = "")
+
+  x$summary |>
+    dplyr::transmute(
+      type,
+      `Estimate [95% CrI]` = paste0(fmt(median), " [", fmt(lower), ", ", fmt(upper), "]"),
+      `Pr(Benefit)` = format_prob(pr_benefit),
+      dplyr::across(dplyr::any_of("pr_delta"), format_prob, .names = "Pr(Benefit > delta)")) |>
+    as.data.frame() |>
+    print(row.names = FALSE, right = FALSE)
+
+  invisible(x)
+}
+
+#' Table of a marginal estimand
+#'
+#' @param x A `bayesma_marginal` object from [bayesma_marginal()].
+#' @param digits Number of decimal places for the estimates.
+#' @param title Optional table title. Defaults to the estimand.
+#'
+#' @returns A [gt::gt()] table.
+#' @seealso [bayesma_marginal()].
+#' @export
+marginal_table <- function(x, digits = 3, title = NULL) {
+
+  if (!inherits(x, "bayesma_marginal")) {
+    cli::cli_abort("{.arg x} must be an object from {.fn bayesma_marginal}.")
+  }
+
+  has_delta <- "pr_delta" %in% names(x$summary)
+
+  tbl <- x$summary |>
+    dplyr::mutate(dplyr::across(dplyr::starts_with("pr_"), format_prob)) |>
+    gt::gt(rowname_col = "type") |>
+    gt::fmt_number(columns = c(median, lower, upper), decimals = digits) |>
+    gt::cols_align("right", columns = dplyr::starts_with("pr_")) |>
+    gt::cols_label(median = "Median", lower = "2.5%", upper = "97.5%", pr_benefit = "Pr(Benefit)") |>
+    gt::tab_header(title = title %||% x$meta$label) |>
+    gt::tab_source_note(paste0("Method: ", x$meta$method, ".")) |>
+    gt::tab_source_note(paste0("Benefit = ", x$meta$benefit, " values of ", x$meta$measure, "."))
+
+  if (has_delta) {
+    tbl <- tbl |>
+      gt::cols_label(pr_delta = paste0("Pr(Benefit > ", x$meta$prob_delta, ")"))
+  }
+  tbl
 }

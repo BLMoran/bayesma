@@ -2,11 +2,35 @@
 % Please edit documentation in R/bayesma.R
 \name{bayesma}
 \alias{bayesma}
-\title{Run a Bayesian Meta-Analysis in Stan}
+\title{Fit a Bayesian meta-analysis}
 \usage{
 bayesma(
   data,
-  studyvar,
+  measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD"),
+  model_type = c("random_effect", "common_effect", "pet_peese", "bc_verde", "bc_jung",
+    "copas", "selection", "mixture", "outlier"),
+  stage = c("two_stage", "one_stage"),
+  likelihood = NULL,
+  study_var,
+  year_var = NULL,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)",
+  gamma_prior = NULL,
+  re_dist = c("normal", "student_t", "skew_normal", "two_cluster"),
+  nu_prior = "gamma(2, 0.1)",
+  alpha_prior = "normal(0, 2)",
+  w_prior = "beta(2, 2)",
+  lambda_prior = "beta(1, 2)",
+  small_sample = c("none", "hksj", "t_approx"),
+  phi_prior = "student_t(3, 0, 1)",
+  mods = NULL,
+  beta_prior = "normal(0, 1)",
+  scale_mods = TRUE,
+  benefit = c("lower", "higher"),
+  prob_delta = NULL,
+  rope_level = NULL,
+  bias_control = list(),
+  rob_var = NULL,
   event_ctrl = NULL,
   event_int = NULL,
   mean_ctrl = NULL,
@@ -15,179 +39,249 @@ bayesma(
   sd_int = NULL,
   n_ctrl = NULL,
   n_int = NULL,
-  likelihood = c("binomial", "gaussian", "poisson"),
-  model_type = c("random_effect", "common_effect", "bias_corrected", "bc_bnp",
-    "selection_copas", "selection_weight", "pet_peese", "mixture_model"),
-  stage = c("one_stage", "two_stage"),
-  re_dist = c("normal", "t", "skew_normal", "mixture"),
-  small_sample = c("none", "t_approx", "hjsk"),
-  multi_arm = NULL,
-  rho_prior = NULL,
-  mu_prior = NULL,
-  tau_prior = NULL,
-  gamma_prior = NULL,
-  nu_prior = NULL,
-  alpha_prior = NULL,
-  mixture_priors = NULL,
-  b_prior = NULL,
-  p_bias_prior = NULL,
-  w_bias_prior = NULL,
-  mu_beta_prior = NULL,
-  tau_beta_prior = NULL,
-  bnp_concentration_max = NULL,
-  bnp_K_max = NULL,
-  use_known_bias = FALSE,
-  selection_priors = NULL,
-  p_cutoffs = c(0.025, 0.05),
-  n_components = 2L,
-  robust = FALSE,
-  robust_prior = NULL,
-  robust_df = 4,
-  robust_weight = NULL,
-  custom_model = NULL,
-  custom_data = NULL,
-  estimand = NULL,
-  cate_covariate = NULL,
-  baseline_risk = NULL,
-  re_min_k = NULL,
-  sample_prior = FALSE,
-  chains = 4,
-  iter_warmup = 1000,
-  iter_sampling = 1000,
-  adapt_delta = 0.95,
-  seed = 1234,
+  time_ctrl = NULL,
+  time_int = NULL,
+  median_ctrl = NULL,
+  median_int = NULL,
+  q1_ctrl = NULL,
+  q1_int = NULL,
+  q3_ctrl = NULL,
+  q3_int = NULL,
+  min_ctrl = NULL,
+  min_int = NULL,
+  max_ctrl = NULL,
+  max_int = NULL,
+  design_effect = NULL,
+  arm_var = NULL,
+  control = NULL,
+  events = NULL,
+  n = NULL,
+  mean = NULL,
+  sd = NULL,
+  exposure = NULL,
   ...
 )
 }
 \arguments{
-\item{data}{A data frame with one row per study (or per arm for multi-arm studies).}
+\item{data}{A data frame with one row per study.}
 
-\item{studyvar}{Character. Column name for study identifiers.}
+\item{measure}{Effect measure: \code{"OR"}, \code{"RR"}, \code{"IRR"}, \code{"MD"}, \code{"SMD"} or
+\code{"MedD"} (difference in medians; two-stage only, see Details).}
 
-\item{event_ctrl, event_int}{Character (binomial/poisson). Event counts.}
+\item{model_type}{Model to fit. See Details.}
 
-\item{mean_ctrl, mean_int}{Character (gaussian). Arm means.}
+\item{stage}{\code{"two_stage"} (default) models study effect sizes and their
+standard errors; \code{"one_stage"} models arm-level data with an exact
+likelihood (binomial for OR, Poisson for IRR, normal for MD).}
 
-\item{sd_ctrl, sd_int}{Character (gaussian). Arm SDs.}
+\item{likelihood}{One-stage likelihood. \code{NULL} (default) picks the one that
+matches \code{measure}; ignored for two-stage models.}
 
-\item{n_ctrl, n_int}{Character. Arm sample sizes.}
+\item{study_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Column holding the
+study label (usually the first author).}
 
-\item{likelihood}{Character. \code{"binomial"}, \code{"gaussian"}, or \code{"poisson"}.}
+\item{year_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Optional column
+holding the publication year, used to build unique study labels.}
 
-\item{model_type}{Character. \code{"random_effect"}, \code{"common_effect"},
-\code{"bias_corrected"}, \code{"bc_bnp"} (Bias-Corrected Bayesian Non-Parametric;
-Verde 2025), \code{"selection_copas"} (Robust Bayesian Copas; Bai 2020),
-\code{"selection_weight"}, \code{"pet_peese"}, or \code{"mixture_model"} (Bayesian
-meta-analytic mixture; Maier 2024).}
+\item{mu_prior}{Prior for the pooled effect.}
 
-\item{stage}{Character. \code{"one_stage"} or \code{"two_stage"}.}
+\item{tau_prior}{Prior for the between-study SD (truncated at zero).}
 
-\item{re_dist}{Character. \code{"normal"}, \code{"t"}, \code{"skew_normal"}, or \code{"mixture"}.
-For \code{model_type = "selection_copas"}, only \code{"normal"} and \code{"t"} are
-supported; pass \code{"t"} for the Bai (2020) Robust Bayesian Copas (RBC)
-formulation with heavy-tailed random effects (recommended; see
-\code{nu_prior}).}
+\item{gamma_prior}{One-stage only: prior for the study baselines. \code{NULL}
+picks a weakly informative default from the data.}
 
-\item{small_sample}{Character. \code{"none"}, \code{"t_approx"}, or \code{"hjsk"}.}
+\item{re_dist}{Distribution of the random effects: \code{"normal"},
+\code{"student_t"}, \code{"skew_normal"} or \code{"two_cluster"}. Used by
+\code{"random_effect"}, \code{"pet_peese"} and \code{"copas"} models.}
 
-\item{multi_arm}{Character or NULL. Column name indicating multi-arm study
-grouping. Only used with \code{stage = "one_stage"}.}
+\item{nu_prior}{Prior for the degrees of freedom when
+\code{re_dist = "student_t"}.}
 
-\item{rho_prior}{Prior on the within-study correlation for multi-arm studies.}
+\item{alpha_prior}{Prior for the skewness when \code{re_dist = "skew_normal"}.}
 
-\item{mu_prior}{Prior on the pooled effect mu.}
+\item{w_prior, lambda_prior}{Priors for the mixing weight and cluster
+separation when \code{re_dist = "two_cluster"}.}
 
-\item{tau_prior}{Prior on the RE standard deviation tau.}
+\item{small_sample}{Small-sample adjustment for two-stage random-effects
+models: \code{"none"}, \code{"hksj"} (Hartung-Knapp-Sidik-Jonkman-type scaling of the
+standard errors) or \code{"t_approx"} (Student-t prior on \code{mu} with \eqn{S - 1}
+degrees of freedom; needs a \code{normal()} \code{mu_prior}).}
 
-\item{gamma_prior}{Prior on study baselines gamma. One-stage only.}
+\item{phi_prior}{Prior for the HKSJ scale factor when
+\code{small_sample = "hksj"}.}
 
-\item{nu_prior}{Prior on RE degrees of freedom nu. \code{re_dist = "t"} only.}
+\item{mods}{Optional one-sided formula of study-level moderators, e.g.
+\code{~ dose + risk_of_bias}. Fits a meta-regression; \code{\link[=bayesma_mreg]{bayesma_mreg()}} is the preferred interface.}
 
-\item{alpha_prior}{Prior on RE skewness shape. \code{re_dist = "skew_normal"} only.}
+\item{beta_prior}{Prior for the moderator coefficients.}
 
-\item{mixture_priors}{Named list of priors for mixture components.}
+\item{scale_mods}{If \code{TRUE} (default), continuous moderators are centred and
+scaled to unit SD before fitting; binary columns are left as 0/1.}
 
-\item{b_prior}{Prior on bias shift B. \code{model_type = "bias_corrected"} only.}
+\item{benefit}{Whether \code{"lower"} (default) or \code{"higher"} values of the
+measure favour the intervention. Sets the direction of \code{Pr(Benefit)} and
+the default bias direction.}
 
-\item{p_bias_prior}{Prior on proportion of biased studies. Used by
-\code{bias_corrected} and \code{bc_bnp}.}
+\item{prob_delta}{Optional threshold on the natural scale of \code{measure}; adds
+\code{Pr(Benefit > delta)} to the summary.}
 
-\item{w_bias_prior}{Prior on per-study bias weight. \code{bias_corrected} only.}
+\item{rope_level}{Optional \code{c(lower, upper)} region of practical equivalence
+on the natural scale of \code{measure}.}
 
-\item{mu_beta_prior}{Prior on the bias-component location (DP base). Used
-by \code{bc_bnp} only. Default \code{uniform(-15, 15)}.}
+\item{bias_control}{Named list of settings for the bias models. See Details.}
 
-\item{tau_beta_prior}{Prior on the bias-component scale (DP base). Used
-by \code{bc_bnp} only. Default \code{half_cauchy(0, 1)}.}
+\item{rob_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Optional column of
+overall risk-of-bias ratings (low / unclear / high, or RoB 2 / ROBINS-I
+wording). Required for \code{model_type = "bc_jung"}.}
 
-\item{bnp_concentration_max}{Numeric. Upper bound for the DP concentration
-\code{alpha ~ Uniform(0.5, bnp_concentration_max)}. \code{bc_bnp} only. Default
-\code{NULL} resolves from data via Verde (2025) eqn (20).}
+\item{event_ctrl, event_int, n_ctrl, n_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Events and sample sizes per arm, for \code{"OR"} and \code{"RR"}.}
 
-\item{bnp_K_max}{Integer. Truncation level for the stick-breaking
-approximation. \code{bc_bnp} only. Default \code{NULL} resolves to
-\code{1 + ceiling(5 * bnp_concentration_max)}.}
+\item{mean_ctrl, mean_int, sd_ctrl, sd_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Means and SDs per arm, for \code{"MD"} and \code{"SMD"} (with \code{n_ctrl} and \code{n_int}).
+Optional for \code{"MedD"}, for studies that report a mean and SD.}
 
-\item{use_known_bias}{Logical. If \code{TRUE}, \code{data} must contain a \code{biased} column.}
+\item{time_ctrl, time_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Person-time per arm, for \code{"IRR"} (with \code{event_ctrl} and \code{event_int}).}
 
-\item{selection_priors}{Named list of priors for selection model parameters.}
+\item{median_ctrl, median_int, q1_ctrl, q1_int, q3_ctrl, q3_int, min_ctrl, min_int, max_ctrl, max_int}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Median, first and third quartiles, minimum and maximum per arm, for
+\code{"MedD"} (with \code{n_ctrl} and \code{n_int}). See Details.}
 
-\item{p_cutoffs}{Numeric vector. One-sided p-value cutpoints for the
-weight-function selection model.}
+\item{design_effect}{<\code{\link[rlang:args_data_masking]{data-masked}}> Optional
+design effect of each study: a column, a single number, or a call to
+\code{\link[=design_effect]{design_effect()}}. Each study's events, sample sizes and person-time are
+divided by it before the effect sizes are computed; means, SDs, medians and
+other summaries are unchanged. Two-stage models only. The observed and
+effective sizes are stored in \code{fit$meta$design_adjustment}. Use 1 for
+individually randomised parallel trials.}
 
-\item{n_components}{Integer. Number of mixture components.}
+\item{arm_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Column holding the
+arm label, for data with one row per study and arm. Trials can then have
+several intervention arms that share a control arm. Use \code{control} and the
+arm-level columns below in place of \code{event_ctrl}, \code{n_int} and the other
+per-arm columns. See Details.}
 
-\item{robust}{Logical. Adds a two-component outlier mixture.}
+\item{control}{Value of \code{arm_var} that identifies the control arm.}
 
-\item{robust_prior}{Prior on the outlier component location.}
+\item{events, n, mean, sd, exposure}{<\code{\link[rlang:args_data_masking]{data-masked}}>
+Arm-level data used with \code{arm_var}: \code{events} and \code{n} for OR and RR, \code{events}
+and \code{exposure} for IRR, \code{mean}, \code{sd} and \code{n} for MD.}
 
-\item{robust_df}{Degrees of freedom for the outlier component.}
-
-\item{robust_weight}{Prior on the mixing weight for the main component.}
-
-\item{custom_model}{Optional Stan program (character scalar). When non-NULL,
-code generation is bypassed and the user's program is used verbatim.}
-
-\item{custom_data}{Optional named list of Stan data entries that override or
-augment the automatically built data list.}
-
-\item{estimand}{Character. The user-facing target effect:
-\code{"OR"}, \code{"RR"}, \code{"HR"}, \code{"IRR"}, \code{"MD"}, \code{"SMD"} (relative-effect /
-mean-difference estimands; behave as today), or \code{"RD"} / \code{"ARR"},
-\code{"ATE"}, \code{"ATT"}, \code{"CATE"} (marginal estimands; computed from posterior
-draws via \code{\link[=bayesma_marginal]{bayesma_marginal()}} and attached to the output as \verb{$marginal}).
-Default \code{NULL} infers from \code{likelihood}.}
-
-\item{cate_covariate}{Character. Column name of a study-level covariate to
-condition on for \code{estimand = "CATE"}. Required when CATE is requested.}
-
-\item{baseline_risk}{Numeric, between 0 and 1, or \code{"study_mean"}. Reference
-baseline risk used to back-transform relative effects to absolute scale
-for two-stage binomial fits with \code{estimand} in \code{c("RD","ARR","ATE","ATT")}.
-Default \code{NULL} falls back to the observed control-arm event rate.}
-
-\item{re_min_k}{Optional numeric. If set and \code{model_type = "random_effect"},
-the model is downgraded to \code{"common_effect"} with a warning when the
-number of unique studies is below \code{re_min_k}. Default \code{NULL} (no
-enforcement). Useful for subgroup analyses where some strata have too few
-studies for stable random-effects estimation.}
-
-\item{sample_prior}{Logical. If \code{TRUE}, samples from the prior predictive
-distribution by fitting the model without conditioning on the data
-likelihood. The result can be passed to \code{\link[=pp_check]{pp_check()}} to verify that the
-prior places mass on plausible observable values. Use this for prior
-elicitation and sanity-checking — not for calibrating priors against the
-analysis dataset itself (which would be circular). Default \code{FALSE}.}
-
-\item{chains, iter_warmup, iter_sampling, adapt_delta, seed}{MCMC settings.}
-
-\item{...}{Passed to \code{cmdstanr::sample()}.}
+\item{...}{Passed to the \verb{$sample()} method of a \link[cmdstanr:CmdStanModel]{cmdstanr::CmdStanModel},
+e.g. \code{chains}, \code{iter_sampling}, \code{adapt_delta}, \code{seed}.}
 }
 \value{
-A list of class \code{"bayesma"}.
+An object of class \code{bayesma} (plus \code{bayesma_mreg} for
+meta-regressions and \code{bayesma_bias} for bias models): a list holding the
+\code{cmdstanr} fit (\code{fit}), posterior summaries (\code{summary}), study-level and
+pooled draws (\code{draws}), the forest-plot data (\code{forest_df}), computed effect
+sizes (\code{es}), the Stan data and code, and model metadata (\code{meta}).
 }
 \description{
-Fits a Bayesian meta-analysis model via Stan. Use \code{stan_code(model)} to
-inspect the generated Stan program after fitting. Supply \code{custom_model} to
-use your own Stan program instead.
+Fits a common-effect, random-effects or small-study-bias meta-analysis model
+in Stan via 'cmdstanr'. Study data are supplied in wide format (one row per
+study, columns for each arm) and effect sizes are computed internally. With
+\code{arm_var}, data have one row per study and arm, for multi-arm trials.
+}
+\details{
+\subsection{Multi-arm trials (\code{arm_var})}{
+
+With \code{arm_var}, the data have one row per study and arm. Each intervention arm
+gives one contrast with the control arm, and the contrasts of a study have
+random effects correlated 0.5. Two-stage models account for the shared control
+arm through the within-study covariance; one-stage models use an arm-level
+likelihood with a baseline for each study. It is available for OR, RR
+(two-stage only), IRR and MD. It can be combined with \code{mods} (values come from
+the intervention arm's row), \code{small_sample} and \code{design_effect} (one value per
+study), and with \code{model_type} = \code{"random_effect"}, \code{"common_effect"} or
+\code{"pet_peese"}.
+}
+
+\subsection{Models (\code{model_type})}{
+\itemize{
+\item \code{"random_effect"} (default) and \code{"common_effect"}.
+\item \code{"pet_peese"}: Bayesian PET-PEESE (Stanley & Doucouliagos, 2014).
+\item \code{"bc_verde"}: bias-corrected two-component mixture (Verde, 2021).
+\item \code{"bc_jung"}: bias-adjusted model driven by risk-of-bias ratings (Jung &
+Aloe, 2026); requires \code{rob_var}.
+\item \code{"copas"}: robust Bayesian Copas selection model (Bai et al., 2021).
+\item \code{"selection"}: step-function selection model (Vevea & Hedges, 1995).
+\item \code{"mixture"}: meta-analytic mixture model (Maier, 2025), optionally with
+selection.
+\item \code{"outlier"}: outlier mixture with a typical and an inflated-variance
+population.
+}
+
+All bias models are two-stage only and cannot be combined with \code{mods} or
+\code{small_sample}.
+}
+
+\subsection{\code{bias_control}}{
+
+A named list of settings for the bias models. Unknown names give an error
+listing the available settings. The main ones are:
+\itemize{
+\item \code{pet_peese}: \code{method} (\code{"conditional"}, \code{"pet"}, \code{"peese"}), \code{threshold},
+\code{pet_prior}, \code{peese_prior}.
+\item \code{bc_verde} / \code{bc_jung}: \code{direction} (\code{"positive"} / \code{"negative"}; defaults
+to the direction that exaggerates benefit), \code{mu_beta_prior}, \code{pi_prior},
+\code{K} (scepticism used to elicit \code{pi_prior}; see \code{\link[=elicit_bias_prior]{elicit_bias_prior()}}), \code{nu}
+(fixed number or Stan prior); \code{bc_verde} also takes \code{mods} (a one-sided
+formula for the probability of bias) and \code{alpha_prior}; \code{bc_jung} takes
+\code{p_unclear}.
+\item \code{copas}: \code{gamma0_range}, \code{gamma1_max}, \code{gamma0_prior}, \code{gamma1_prior},
+\code{rho_prior}.
+\item \code{selection} / \code{mixture} / \code{outlier}: \code{steps} (p-value cut-points), \code{sides}
+(\code{"one"} / \code{"two"}), \code{omega} (\code{"monotone"} / \code{"free"}), \code{direction};
+\code{mixture} also takes \code{components}, \code{selection}, \code{gap_prior}, \code{gap_min},
+\code{dirichlet_alpha}; \code{outlier} takes \code{pi_prior}, \code{delta_prior}, \code{selection}.
+}
+}
+
+\subsection{Difference in medians (\code{measure = "MedD"})}{
+
+Each study's difference in medians (intervention minus control) and its
+standard error are estimated by quantile estimation (McGrath et al., 2020)
+with \code{\link[metamedian:metamedian]{metamedian::metamedian()}}, then pooled by the two-stage model. Each arm
+of each study needs \code{n} and one of: minimum, median and maximum; first
+quartile, median and third quartile; all five; or mean and SD. Studies can
+report different summaries. The effect is on the raw scale of the outcome, so
+set \code{mu_prior} and \code{tau_prior} to suit its units. Requires the 'metamedian'
+package.
+}
+
+\subsection{Priors}{
+
+Priors are Stan sampling statements without the \code{~}, e.g. \code{"normal(0, 1)"}
+or \code{"student_t(3, 0, 0.5)"}. Ratio measures (OR, RR, IRR) are modelled on the
+log scale, so \code{mu_prior} and \code{tau_prior} apply to the log effect.
+}
+}
+\examples{
+\dontshow{if (rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))) withAutoprint(\{ # examplesIf}
+\donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+fit
+
+# Student-t random effects with a sceptical prior on tau
+fit_t <- refit_bayesma(fit, re_dist = "student_t", tau_prior = "normal(0, 0.3)")
+
+# Robust Bayesian Copas selection model
+fit_copas <- refit_bayesma(fit, model_type = "copas")
+}
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+\code{\link[=bayesma_table]{bayesma_table()}}, \code{\link[=diagnostics]{diagnostics()}}, \code{\link[=compare_models]{compare_models()}},
+\code{\link[=check_re_dist]{check_re_dist()}}, \code{\link[=refit_bayesma]{refit_bayesma()}}.
 }

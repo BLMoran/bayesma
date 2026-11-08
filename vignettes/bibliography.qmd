@@ -74,10 +74,6 @@ This page collects the primary methodological references for models implemented 
 
 - Maier, M., Bartoš, F., & Wagenmakers, E.-J. (2023). Robust Bayesian meta-analysis: Addressing publication bias with model-averaging. *Psychological Methods*, 28(1), 107–122. \doi{10.1037/met0000405}
 
-### BC-BNP
-
-- Verde, P. E., & Rosner, G. L. (2025). Bias-corrected Bayesian non-parametric meta-analysis. *Biometrics*. (Forthcoming)
-
 ---
 
 ## Heterogeneity priors
@@ -96,11 +92,29 @@ This page collects the primary methodological references for models implemented 
 
 ---
 
-## RoBMA
+## Difference in medians
 
-- Bartoš, F., Maier, M., Wagenmakers, E.-J., Doucouliagos, H., & Stanley, T. D. (2023). Robust Bayesian meta-analysis: Model-based outlier and publication bias adjustment. *Multivariate Behavioral Research*, 58(4), 679–705. \doi{10.1080/00273171.2022.2073967}
+- McGrath, S., Sohn, H., Steele, R., & Benedetti, A. (2020). Meta-analysis of the difference of medians. *Biometrical Journal*, 62(1), 69–98.
 
-- Meng, X.-L., & Wong, W. H. (1996). Simulating ratios of normalizing constants via a simple identity: A theoretical exploration. *Statistica Sinica*, 6(4), 831–860.
+- McGrath, S., Zhao, X., Ozturk, O., Katzenschlager, S., Steele, R., & Benedetti, A. (2024). metamedian: An R package for meta-analyzing studies reporting medians. *Research Synthesis Methods*, 15(2), 332–346.
+
+---
+
+## Design effects
+
+- Arnup, S. J., McKenzie, J. E., Hemming, K., Pilcher, D., & Forbes, A. B. (2017). Understanding the cluster randomised crossover design: A graphical illustration of the components of variation and a sample size tutorial. *Trials*, 18, 381.
+
+- Higgins, J. P. T., Eldridge, S., & Li, T. (2023). Chapter 23: Including variants on randomized trials. In *Cochrane Handbook for Systematic Reviews of Interventions*.
+
+- Rao, J. N. K., & Scott, A. J. (1992). A simple method for the analysis of clustered binary data. *Biometrics*, 48(2), 577–585.
+
+---
+
+## Marginal effects
+
+- Deeks, J. J. (2002). Issues in the selection of a summary statistic for meta-analysis of clinical trials with binary outcomes. *Statistics in Medicine*, 21(11), 1575–1600.
+
+- Sjölander, A. (2016). Regression standardization with the R package stdReg. *European Journal of Epidemiology*, 31(6), 563–574.
 
 ---
 

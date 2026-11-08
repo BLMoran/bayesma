@@ -39,21 +39,15 @@ navbar:
     href: "index.html"
   structure:
     left:
-      - getting-started
-      - workflow
       - models
       - bias-heterogeneity
-      - data-entry
+      - checking
       - reference
     right:
       - search
       - github
       - bluesky
   components:
-    getting-started:
-      text: Getting Started
-      href: articles/workflow-diagram.html
-
     models:
       text: Models
       menu:
@@ -75,8 +69,12 @@ navbar:
           href: articles/small-sample-adjustments.html
         - text: Multiarm Models
           href: articles/multiarm-models.html
-        - text: Model Comparison & Diagnostics
-          href: articles/model-comparison-diagnostics.html
+        - text: Difference in Medians
+          href: articles/difference-in-medians.html
+        - text: Design Effects
+          href: articles/design-effects.html
+        - text: Marginal Effects
+          href: articles/marginal-effects.html
         - text: "---"
         - text: Advanced Models
         - text: Multivariate Meta-Analysis
@@ -85,73 +83,44 @@ navbar:
           href: articles/longitudinal-meta-analysis.html
         - text: Meta-Regression
           href: articles/meta-regression.html
-        - text: Custom Models
-          href: articles/custom-models.html
 
     bias-heterogeneity:
       text: Bias & Heterogeneity
       menu:
         - text: Small-Sample & Publication Bias
-        - text: Assessment — Bayesian Egger's Test
+        - text: Bayesian Egger's Test
           href: articles/bayesian-egger-test.html
-        - text: Assessment — Funnel Plots
-          href: articles/funnel-plots.html
         - text: PET-PEESE
           href: articles/pet-peese.html
         - text: Selection Weight Models
           href: articles/selection-models-copas-weightfunction.html
-        - text: BC-BNP Model (Verde & Rosner 2025)
-          href: articles/bc-bnp-model.html
         - text: Mixture Model (Maier)
           href: articles/mixture-model-maier.html
         - text: "---"
         - text: Heterogeneity
         - text: RE Mixture Models
           href: articles/robust-mixture-models.html
-        - text: Robust Outlier Mixture
-          href: articles/robma.html
         - text: "---"
         - text: Other Bias
-        - text: INSPECT-SR Assessment
-          href: articles/inspect_sr.html
-        - text: Risk of Bias Assessment
-          href: articles/risk-of-bias.html
         - text: Bias-Adjusted Models (Jung & Aloe 2026)
           href: articles/bias-corrected-jung-verde.html
         - text: Bias-Adjusted Models (Verde 2021)
           href: articles/bias-adjusted-verde.html
 
-    workflow:
-      text: Meta-Analysis Workflow
+    checking:
+      text: Model Checking
       menu:
-        - text: Overview & Workflow Diagram
-          href: articles/workflow-diagram.html
-        - text: Workflow Guide
-          href: articles/workflow-guide.html
-        - text: "---"
-        - text: INSPECT-SR
-          href: articles/inspect_sr.html
-        - text: PRIMED
-          href: articles/primed.html
-        - text: "---"
         - text: Prior Predictive Checks
           href: articles/prior-predictive-checks.html
-        - text: Model Fitting & Convergence Diagnostics
+        - text: Convergence Diagnostics
           href: articles/convergence-diagnostics.html
         - text: Posterior Predictive Checks
           href: articles/posterior-predictive-checks.html
         - text: "---"
-        - text: Sensitivity Analysis
-          href: articles/sensitivity-analysis.html
+        - text: Model Comparison & Diagnostics
+          href: articles/model-comparison-diagnostics.html
         - text: Model Comparison (WAIC / LOO)
           href: articles/model-comparison-waic-loo.html
-        - text: "---"
-        - text: Reporting Checklist
-          href: articles/reporting-checklist.html
-
-    data-entry:
-      text: Data Entry
-      href: articles/data-entry.html
 
     reference:
       text: Reference
@@ -166,6 +135,7 @@ navbar:
     github:
       icon: fab fa-github
       href: https://github.com/BLMoran/bayesma
+      aria-label: GitHub
 
     bluesky:
       icon: fab fa-bluesky
@@ -194,7 +164,9 @@ articles:
       - re-distribution-assessment
       - small-sample-adjustments
       - multiarm-models
-      - model-comparison-diagnostics
+      - difference-in-medians
+      - design-effects
+      - marginal-effects
 
   - title: Models — Advanced
     navbar: ~
@@ -202,50 +174,26 @@ articles:
       - multivariate-meta-analysis
       - longitudinal-meta-analysis
       - meta-regression
-      - custom-models
 
-  - title: "Bias & Heterogeneity — Small-Sample & Publication Bias"
+  - title: "Bias & Heterogeneity"
     navbar: ~
     contents:
       - bayesian-egger-test
-      - funnel-plots
       - pet-peese
       - selection-models-copas-weightfunction
-      - bc-bnp-model
       - mixture-model-maier
-
-  - title: "Bias & Heterogeneity — Heterogeneity"
-    navbar: ~
-    contents:
       - robust-mixture-models
-      - robma
-
-  - title: "Bias & Heterogeneity — Other Bias"
-    navbar: ~
-    contents:
-      - risk-of-bias
       - bias-corrected-jung-verde
       - bias-adjusted-verde
 
-  - title: Data Entry
+  - title: Model Checking
     navbar: ~
     contents:
-      - data-entry
-
-  - title: The Meta-Analysis Workflow
-    navbar: ~
-    contents:
-      - workflow-diagram
-      - workflow-guide
-      - inspect_sr
-      - primed
       - prior-predictive-checks
       - convergence-diagnostics
       - posterior-predictive-checks
-      - sensitivity-analysis
+      - model-comparison-diagnostics
       - model-comparison-waic-loo
-      - reporting-checklist
-      - report-generation
 
   - title: Reference
     navbar: ~
@@ -253,35 +201,40 @@ articles:
       - bibliography
 
 reference:
-  - title: Core meta-analysis
-    desc: Functions for fitting common-effect and random-effects meta-analysis models.
+  - title: Fitting models
     contents:
       - bayesma
-      - bayesma_marginal
-      - bayesma_report
-
-  - title: Multivariate meta-analysis
-    contents:
+      - bayesma_mreg
       - bayesma_mv
-      - bayesma_mv_spec
-      - bayesma_mv_stan_code
-      - bayesma_mv_stan_data
-      - bayesma_mv_fit
-      - bayesma_mv_extract
-      - bayesma_mv_output
+      - bayesma_long
+      - refit_bayesma
+      - stan_code
+      - design_effect
 
-  - title: Egger's test
+  - title: Small-study and publication bias
     contents:
       - egger
-      - egger_plot
+      - pub_bias_d
+      - elicit_bias_prior
+
+  - title: Marginal effects
+    contents:
+      - bayesma_marginal
+      - marginal_table
 
   - title: Meta-regression
     contents:
-      - meta_reg
-      - coefficient_evidence
-      - metareg_mod_plot
-      - bubble_plot
-      - multi_bubble_plots
+      - mreg_effects
+      - mreg_table
+      - mreg_plot
+
+  - title: Model checking and diagnostics
+    contents:
+      - diagnostics
+      - pp_check.bayesma
+      - trace_plot
+      - acf_plot
+      - check_re_dist
 
   - title: Model comparison
     contents:
@@ -289,99 +242,14 @@ reference:
       - compare_table
       - compare_plot
 
-  - title: RoBMA
+  - title: Summaries
     contents:
-      - robma
-      - robma_table
-      - robma_sensitivity
-      - robma_default_priors
-      - attach_robma_sensitivity
-      - has_robma_sensitivity
-
-  - title: Prior constructors
-    desc: Functions for specifying prior distributions.
-    contents:
-      - normal
-      - half_normal
-      - half_cauchy
-      - half_student_t
-      - exponential
-      - uniform
-      - dirichlet
-      - beta
-      - scaled_inv_chi_sq
-      - lkj
-      - prior_bias
-      - prior_no_bias
-      - prior_copas
-      - prior_jung
-      - prior_peese
-      - prior_pet
-      - prior_weight_function
-
-  - title: INSPECT-SR
-    desc: Tools for assessing the trustworthiness of included trials.
-    contents:
-      - inspect_sr
-      - inspect_sr_table
-      - inspect_plot
-      - inspect_summary_plot
-      - filter_trustworthy
-      - bayes_carlisle_test
-      - bayes_grim_test
-      - bayes_verify_pvalue
-      - carlisle_test
-      - grim_test
-      - verify_pvalue
-      - check_n_consistency
-      - check_statistics_consistency
-      - inspect_sr_example
-
-  - title: PRIMED
-    desc: Preliminary investigation of meta-analytic data structure.
-    contents:
-      - primed
-
-  - title: Sensitivity analysis
-    contents:
-      - sensitivity_plot
-      - render_sensitivity_patchwork
-      - sens_add_null
-      - sens_add_plot_width
-      - sens_add_probs
-      - sens_add_titles
-      - sens_add_x_lim
-
-  - title: Diagnostics
-    contents:
-      - diagnostics
-      - pp_check
-
-  - title: Visualisations
-    contents:
-      - forest
-      - overall_plot
-      - funnel_plot
-      - rob_plot
-      - ecdf_model_plot
-      - ecdf_prior_plot
+      - bayesma_table
 
   - title: Datasets
     contents:
       - binary_outcome
       - cont_outcome
-
-  - title: Data entry
-    desc: Tools for entering, formatting, and downloading study data.
-    contents:
-      - study_table
-      - download_template
-      - launch_data_entry
-
-  - title: Utilities
-    contents:
-      - stan_code
-      - interpret
 
 news:
   one_page: true

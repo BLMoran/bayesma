@@ -1,652 +1,494 @@
-# egger modular pipeline
+# ---- Bayesian Egger's regression test ---------------------------------------
+# Shi, Chu & Lin (2020). Egger-type regression y_i = alpha + beta * s_i + e_i,
+# where a slope beta away from 0 indicates small-study effects.
 #
-# Six stages mirroring bayesma_pipeline.R:
-#   1. egger_spec()       -- validate + extract -> egger_spec
-#   2. egger_stan_code()  -- spec -> named Stan blocks + full program
-#   3. egger_stan_data()  -- spec -> cmdstanr data list
-#   4. egger_fit()        -- compile + sample
-#   5. egger_extract()    -- fit + spec -> tidy summaries
-#   6. egger_output()     -- assemble final bayesma_egger object
+# method = "latent" (OR only): s_i is the latent "true" SE of the log OR,
+#   sigma_i = sqrt(1 / (n0 p0 (1 - p0)) + 1 / (n1 p1 (1 - p1))), with the
+#   true event rates p0, p1 from a Bayesian random-effects model of the 2x2
+#   tables (Smith et al., 1995). This removes the intrinsic association
+#   between log ORs and their sample SEs that inflates Egger's false positive
+#   rate when ORs are away from 1.
+# method = "sample": s_i is the reported (sample) SE; any measure.
+#
+# heterogeneity = "multiplicative": e_i ~ N(0, kappa^2 s_i^2) (classic Egger)
+#                 "additive":       e_i ~ N(0, s_i^2 + gamma^2)
+# Shi et al. found the multiplicative version better powered.
 
-
-# -----------------------------------------------------------------------------
-# Stage 1: spec
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_spec <- function(
-    data,
-    studyvar,
-    n_ctrl,
-    n_int,
-    event_ctrl    = NULL,
-    event_int     = NULL,
-    mean_ctrl     = NULL,
-    mean_int      = NULL,
-    sd_ctrl       = NULL,
-    sd_int        = NULL,
-    likelihood    = c("binomial", "gaussian", "poisson"),
-    heterogeneity = c("multiplicative", "additive"),
-    alpha_prior   = NULL,
-    beta_prior    = NULL,
-    kappa_prior   = NULL,
-    gamma_prior   = NULL,
-    d_prior       = NULL,
-    tau_prior     = NULL,
-    credible_level = 0.90,
-    custom_model  = NULL,
-    custom_data   = NULL
-) {
-  likelihood    <- rlang::arg_match(likelihood)
-  heterogeneity <- rlang::arg_match(heterogeneity)
-
-  if (!is.null(custom_model) && !is.character(custom_model)) {
-    cli::cli_abort(
-      "{.arg custom_model} must be a character scalar containing Stan code.",
-      call = rlang::caller_env()
-    )
-  }
-  if (!is.null(custom_data) && !is.list(custom_data)) {
-    cli::cli_abort(
-      "{.arg custom_data} must be a named list.",
-      call = rlang::caller_env()
-    )
-  }
-
-  extract_col <- function(d, var_name) {
-    if (is.null(var_name)) return(NULL)
-    val <- d[[var_name]]
-    if (is.null(val)) {
-      cli::cli_abort("Variable {.val {var_name}} not found in data.",
-                     call = rlang::caller_env())
-    }
-    val
-  }
-
-  study_vec    <- extract_col(data, studyvar)
-  S            <- length(study_vec)
-  study_labels <- as.character(study_vec)
-  n_c          <- extract_col(data, n_ctrl)
-  n_i          <- extract_col(data, n_int)
-
-  # ---- Compute effect sizes per likelihood ----
-  r0 <- NULL; r1 <- NULL
-  if (likelihood == "binomial") {
-    if (is.null(event_ctrl) || is.null(event_int)) {
-      cli::cli_abort(
-        "{.val binomial} likelihood requires {.arg event_ctrl} and {.arg event_int}.",
-        call = rlang::caller_env()
-      )
-    }
-    r0 <- extract_col(data, event_ctrl)
-    r1 <- extract_col(data, event_int)
-
-    noev0 <- n_c - r0; noev1 <- n_i - r1
-    zero_cells <- (r0 == 0) | (r1 == 0) | (noev0 == 0) | (noev1 == 0)
-    r0s <- r0; r1s <- r1; noev0s <- noev0; noev1s <- noev1
-    if (any(zero_cells)) {
-      r0s[zero_cells]    <- r0[zero_cells] + 0.5
-      r1s[zero_cells]    <- r1[zero_cells] + 0.5
-      noev0s[zero_cells] <- noev0[zero_cells] + 0.5
-      noev1s[zero_cells] <- noev1[zero_cells] + 0.5
-    }
-    yi      <- log(r1s / noev1s) - log(r0s / noev0s)
-    sei     <- sqrt(1 / r0s + 1 / r1s + 1 / noev0s + 1 / noev1s)
-    measure <- "log_or"
-
-  } else if (likelihood == "gaussian") {
-    if (is.null(mean_ctrl) || is.null(mean_int) ||
-        is.null(sd_ctrl) || is.null(sd_int)) {
-      cli::cli_abort(
-        "{.val gaussian} likelihood requires {.arg mean_ctrl}, {.arg mean_int}, {.arg sd_ctrl}, {.arg sd_int}.",
-        call = rlang::caller_env()
-      )
-    }
-    m_c <- extract_col(data, mean_ctrl); m_i <- extract_col(data, mean_int)
-    s_c <- extract_col(data, sd_ctrl);   s_i <- extract_col(data, sd_int)
-    yi      <- m_i - m_c
-    sei     <- sqrt(s_c^2 / n_c + s_i^2 / n_i)
-    measure <- "mean_diff"
-    cli::cli_warn(c(
-      "For continuous outcomes, the Bayesian latent-SE method is not directly applicable.",
-      "i" = "Using standard Bayesian Egger regression with observed standard errors."
-    ))
-
-  } else if (likelihood == "poisson") {
-    if (is.null(event_ctrl) || is.null(event_int)) {
-      cli::cli_abort(
-        "{.val poisson} likelihood requires {.arg event_ctrl} and {.arg event_int}.",
-        call = rlang::caller_env()
-      )
-    }
-    r0      <- extract_col(data, event_ctrl)
-    r1      <- extract_col(data, event_int)
-    yi      <- log((r1 / n_i) / (r0 / n_c))
-    sei     <- sqrt(1 / r0 + 1 / r1)
-    measure <- "log_rr"
-  }
-
-  # ---- Resolve priors ----
-  if (is.null(alpha_prior)) alpha_prior <- normal(0, 100)
-  if (is.null(beta_prior))  beta_prior  <- normal(0, 100)
-  if (is.null(kappa_prior)) kappa_prior <- uniform(0, 2)
-  if (is.null(gamma_prior)) gamma_prior <- uniform(0, 2)
-  if (is.null(d_prior))     d_prior     <- normal(0, 100)
-  if (is.null(tau_prior))   tau_prior   <- uniform(0, 2)
-
-  priors <- list(alpha = alpha_prior, beta = beta_prior,
-                 kappa = kappa_prior, gamma = gamma_prior,
-                 d = d_prior, tau = tau_prior)
-
-  spec <- list(
-    likelihood    = likelihood,
-    heterogeneity = heterogeneity,
-    S                = S,
-    study_labels     = study_labels,
-    n_c              = n_c,
-    n_i              = n_i,
-    r0               = r0,
-    r1               = r1,
-    yi               = yi,
-    sei              = sei,
-    measure          = measure,
-    priors           = priors,
-    credible_level   = credible_level,
-    custom_model     = custom_model,
-    custom_data      = custom_data
-  )
-  class(spec) <- c("egger_spec", "list")
-  spec
-}
-
-
-#' @export
-print.egger_spec <- function(x, ...) {
-  cat("<egger_spec>\n",
-      "  likelihood     : ", x$likelihood, "\n",
-      "  heterogeneity  : ", x$heterogeneity, "\n",
-      "  studies (S)    : ", x$S, "\n",
-      "  credible_level : ", x$credible_level, "\n",
-      sep = "")
-  invisible(x)
-}
-
-
-# -----------------------------------------------------------------------------
-# Stage 2: stan code
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_stan_code <- function(spec, format = TRUE) {
-  if (!inherits(spec, "egger_spec")) {
-    cli::cli_abort("{.arg spec} must be an {.cls egger_spec} object.")
-  }
-
-  raw <- if (!is.null(spec$custom_model)) {
-    spec$custom_model
-  } else if (spec$likelihood == "binomial") {
-    generate_bayesian_egger_stan_binomial(spec$heterogeneity, spec$priors)
-  } else {
-    generate_bayesian_egger_stan_generic(spec$heterogeneity, spec$priors)
-  }
-
-  full   <- if (isTRUE(format)) format_stan_code(raw) else raw
-  blocks <- parse_stan_blocks(full)
-  out    <- c(blocks, list(full = full))
-  class(out) <- c("egger_stan_code", "bayesma_stan_code", "list")
-  out
-}
-
-
-# -----------------------------------------------------------------------------
-# Stage 3: stan data
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_stan_data <- function(spec) {
-  if (!inherits(spec, "egger_spec")) {
-    cli::cli_abort("{.arg spec} must be an {.cls egger_spec} object.")
-  }
-
-  sd_list <- if (spec$likelihood == "binomial") {
-    list(
-      N         = spec$S,
-      n0        = as.integer(spec$n_c),
-      n1        = as.integer(spec$n_i),
-      r0        = as.integer(spec$r0),
-      r1        = as.integer(spec$r1),
-      y         = spec$yi,
-      upp_kappa = spec$priors$kappa$upper %||% 2,
-      upp_gamma = spec$priors$gamma$upper %||% 2,
-      upp_tau   = spec$priors$tau$upper %||% 2
-    )
-  } else {
-    list(
-      N         = spec$S,
-      y         = spec$yi,
-      se        = spec$sei,
-      upp_kappa = spec$priors$kappa$upper %||% 2,
-      upp_gamma = spec$priors$gamma$upper %||% 2
-    )
-  }
-
-  if (!is.null(spec$custom_data)) {
-    for (nm in names(spec$custom_data)) sd_list[[nm]] <- spec$custom_data[[nm]]
-  }
-
-  sd_list
-}
-
-
-# -----------------------------------------------------------------------------
-# Stage 4: fit
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_fit <- function(spec,
-                      code          = egger_stan_code(spec),
-                      stan_data     = egger_stan_data(spec),
-                      chains        = 4,
-                      iter_warmup   = 2000,
-                      iter_sampling = 4000,
-                      adapt_delta   = 0.95,
-                      seed          = 1234,
-                      ...) {
-  if (!inherits(spec, "egger_spec")) {
-    cli::cli_abort("{.arg spec} must be an {.cls egger_spec} object.")
-  }
-
-  stan_program <- if (inherits(code, "egger_stan_code")) code$full
-  else as.character(code)
-
-  mod <- get_cmdstan_model_cached(stan_program)
-
-  fit <- mod$sample(
-    data = stan_data, chains = chains,
-    parallel_chains = min(chains, parallel::detectCores()),
-    iter_warmup = iter_warmup, iter_sampling = iter_sampling,
-    adapt_delta = adapt_delta, seed = seed,
-    refresh = 0, show_messages = FALSE, show_exceptions = FALSE, ...
-  )
-
-  out <- list(fit = fit, stan_code = code, stan_data = stan_data)
-  class(out) <- c("egger_fit", "list")
-  out
-}
-
-
-# -----------------------------------------------------------------------------
-# Stage 5: extract
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_extract <- function(fit, spec) {
-  if (!inherits(fit, "egger_fit")) {
-    cli::cli_abort("{.arg fit} must be an {.cls egger_fit} object.")
-  }
-  if (!inherits(spec, "egger_spec")) {
-    cli::cli_abort("{.arg spec} must be an {.cls egger_spec} object.")
-  }
-
-  cmdstan_fit <- fit$fit
-  alpha_lower <- (1 - spec$credible_level) / 2
-  alpha_upper <- 1 - alpha_lower
-
-  key_vars <- c("alpha", "beta")
-  key_vars <- c(key_vars,
-                if (spec$heterogeneity == "multiplicative") "kappa" else "gamma"
-  )
-  if (spec$likelihood == "binomial") key_vars <- c(key_vars, "d", "tau")
-
-  summary_tbl <- stan_summary(cmdstan_fit, variables = key_vars)
-  draws       <- posterior::as_draws_df(cmdstan_fit$draws(variables = key_vars))
-
-  # ---- Sigma (latent SE) summary for binomial ----
-  sigma_summary <- NULL
-  if (spec$likelihood == "binomial") {
-    sigma_vars <- paste0("sigma_est[", seq_len(spec$S), "]")
-    sigma_draws <- posterior::as_draws_df(cmdstan_fit$draws(variables = sigma_vars))
-    sigma_summary <- purrr::map(seq_len(spec$S), function(i) {
-      d <- as.numeric(sigma_draws[[paste0("sigma_est[", i, "]")]])
-      tibble::tibble(
-        study        = i,
-        sigma_median = stats::median(d),
-        sigma_lower  = stats::quantile(d, alpha_lower),
-        sigma_upper  = stats::quantile(d, alpha_upper)
-      )
-    }) |> purrr::list_rbind()
-  }
-
-  # ---- Beta summary ----
-  beta_draws <- as.numeric(draws$beta)
-  beta_summary <- tibble::tibble(
-    parameter     = "beta",
-    estimate      = stats::median(beta_draws),
-    sd            = stats::sd(beta_draws),
-    mad           = stats::mad(beta_draws),
-    lower         = stats::quantile(beta_draws, alpha_lower),
-    upper         = stats::quantile(beta_draws, alpha_upper),
-    prob_positive = mean(beta_draws > 0),
-    prob_negative = mean(beta_draws < 0)
-  )
-
-  # ---- Conclusion ----
-  conclusion <- build_egger_conclusion(beta_summary, spec$credible_level)
-
-  eff <- list(
-    summary       = summary_tbl,
-    draws         = draws,
-    beta_summary  = beta_summary,
-    sigma_summary = sigma_summary,
-    conclusion    = conclusion
-  )
-  class(eff) <- c("egger_effects", "list")
-  eff
-}
-
-
-#' @noRd
-build_egger_conclusion <- function(beta_summary, credible_level) {
-  prob_positive <- beta_summary$prob_positive
-  prob_negative <- beta_summary$prob_negative
-
-  if (prob_negative > prob_positive) {
-    direction       <- "negative"
-    dominant_prob   <- prob_negative
-    interpretation  <- "studies with larger SE tend to show more negative effects"
-    bias_impl       <- "This pattern could suggest missing studies with positive/null results."
-  } else {
-    direction       <- "positive"
-    dominant_prob   <- prob_positive
-    interpretation  <- "studies with larger SE tend to show more positive effects"
-    bias_impl       <- "This pattern could suggest missing studies with negative/null results (publication bias favoring positive findings)."
-  }
-
-  strength <- dplyr::case_when(
-    dominant_prob >= 0.95 ~ "Strong evidence",
-    dominant_prob >= 0.90 ~ "Substantial evidence",
-    dominant_prob >= 0.80 ~ "Moderate evidence",
-    dominant_prob >= 0.70 ~ "Weak evidence",
-    .default = "Little evidence"
-  )
-
-  conclusion <- paste0(
-    "Posterior probability of ", direction, " small-study effect: ",
-    sprintf("%.1f%%", dominant_prob * 100), "\n\n",
-    strength, " of ", direction, " small-study effects:\n",
-    "  - ", interpretation, "\n",
-    "  - ", bias_impl, "\n\n",
-    sprintf("%.0f%% CrI for beta: [%.3f, %.3f]",
-            credible_level * 100, beta_summary$lower, beta_summary$upper)
-  )
-
-  ci_excludes_zero <- (beta_summary$lower > 0) | (beta_summary$upper < 0)
-  if (!ci_excludes_zero && dominant_prob >= 0.75) {
-    conclusion <- paste0(
-      conclusion, "\n\n",
-      "Note: While the ", credible_level * 100, "% CrI includes zero, ",
-      "there is still a ", sprintf("%.0f%%", dominant_prob * 100),
-      " posterior probability\nof a ", direction, " effect. ",
-      "Consider this probabilistic evidence rather than a binary decision."
-    )
-  }
-
-  conclusion
-}
-
-
-# -----------------------------------------------------------------------------
-# Stage 6: output
-# -----------------------------------------------------------------------------
-
-#' @noRd
-egger_output <- function(spec, fit, effects) {
-  if (!inherits(spec,    "egger_spec"))    cli::cli_abort("{.arg spec} must be {.cls egger_spec}.")
-  if (!inherits(fit,     "egger_fit"))     cli::cli_abort("{.arg fit} must be {.cls egger_fit}.")
-  if (!inherits(effects, "egger_effects")) cli::cli_abort("{.arg effects} must be {.cls egger_effects}.")
-
-  code_full <- if (inherits(fit$stan_code, "egger_stan_code")) fit$stan_code$full
-  else as.character(fit$stan_code)
-
-  out <- list(
-    fit           = fit$fit,
-    summary       = effects$summary,
-    draws         = effects$draws,
-    beta_summary  = effects$beta_summary,
-    sigma_summary = effects$sigma_summary,
-    conclusion    = effects$conclusion,
-    stan_code     = code_full,
-    stan_data     = fit$stan_data,
-    meta          = list(
-      likelihood    = spec$likelihood,
-      heterogeneity = spec$heterogeneity,
-      measure          = spec$measure,
-      study_labels     = spec$study_labels,
-      priors           = spec$priors,
-      credible_level   = spec$credible_level,
-      yi               = spec$yi,
-      sei              = spec$sei,
-      n_studies        = spec$S
-    )
-  )
-  class(out) <- "bayesma_egger"
-  out
-}
-
-
-# -----------------------------------------------------------------------------
-# Print / summary
-# -----------------------------------------------------------------------------
-
-#' @export
-print.bayesma_egger <- function(x, digits = 3, ...) {
-  print(summary(x), digits = digits, ...)
-}
-
-#' Summarise a fitted \code{bayesma_egger} model
+#' Bayesian Egger's regression test
 #'
-#' @param object A \code{bayesma_egger} object.
-#' @param ... Currently unused.
-#' @return An object of class \code{egger_summary}.
-#' @keywords internal
+#' Tests for small-study effects with the Bayesian Egger regression of Shi, Chu
+#' & Lin (2020), \eqn{y_i = \alpha + \beta s_i + e_i}, where a slope
+#' \eqn{\beta} away from zero indicates small-study effects.
+#'
+#' With `method = "latent"` (OR only, the default for OR), \eqn{s_i} is the
+#' latent true standard error of the log OR, computed from the true event rates
+#' of a Bayesian random-effects model of the 2x2 tables. This removes the
+#' intrinsic correlation between log ORs and their sample standard errors that
+#' inflates the false-positive rate of the classic test. With
+#' `method = "sample"`, \eqn{s_i} is the reported standard error.
+#'
+#' With `arm_var`, the data have one row per study and arm, each intervention arm
+#' gives one contrast, and contrasts of a study keep their within-study
+#' covariance. This uses `method = "sample"`.
+#'
+#' @inheritParams bayesma
+#' @param data A data frame with one row per study, or a `bayesma` fit, whose
+#'   data and column mapping are reused.
+#' @param method `"latent"` or `"sample"`. `NULL` (default) uses `"latent"`
+#'   for OR and `"sample"` otherwise, or when `design_effect` or `arm_var` is
+#'   given.
+#' @param heterogeneity Residual model: `"multiplicative"`
+#'   (\eqn{e_i \sim N(0, \kappa^2 s_i^2)}, the classic Egger form) or
+#'   `"additive"` (\eqn{e_i \sim N(0, s_i^2 + \gamma^2)}).
+#' @param level Credible level used to decide whether the slope excludes zero.
+#' @param alpha_prior,beta_prior Priors for the intercept and slope.
+#' @param kappa_prior Prior for the multiplicative dispersion.
+#' @param gamma_prior Prior for the additive heterogeneity SD.
+#' @param d_prior,tau_prior,baseline_prior `method = "latent"` only: priors for
+#'   the mean log OR, its between-study SD and the control-arm log odds in the
+#'   random-effects model of the 2x2 tables.
+#' @param ... Passed to the `$sample()` method of a [cmdstanr::CmdStanModel].
+#'
+#' @returns An object of class `bayesma_egger` with the fit, a summary of the
+#'   intercept and slope, and a one-line conclusion. It has `print()` and
+#'   `plot()` methods.
+#' @examplesIf rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))
+#' \donttest{
+#' fit <- bayesma(
+#'   binary_outcome,
+#'   measure = "OR",
+#'   study_var = Author,
+#'   year_var = Year,
+#'   event_ctrl = Event_Control,
+#'   n_ctrl = N_Control,
+#'   event_int = Event_Intervention,
+#'   n_int = N_Intervention
+#' )
+#' eg <- egger(fit)
+#' eg
+#' plot(eg)
+#' }
 #' @export
-summary.bayesma_egger <- function(object, ...) {
-  meta <- object$meta
-  cred <- meta$credible_level
-  al   <- (1 - cred) / 2
-  au   <- 1 - al
+egger <- function(data,
+                  measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD"),
+                  study_var,
+                  year_var = NULL,
+                  method = NULL,
+                  heterogeneity = c("multiplicative", "additive"),
+                  level = 0.90,
+                  alpha_prior = "normal(0, 10)",
+                  beta_prior = "normal(0, 10)",
+                  kappa_prior = "normal(0, 2)",
+                  gamma_prior = "normal(0, 1)",
+                  d_prior = "normal(0, 10)",
+                  tau_prior = "normal(0, 1)",
+                  baseline_prior = "normal(0, 10)",
+                  event_ctrl = NULL,
+                  event_int = NULL,
+                  mean_ctrl = NULL,
+                  mean_int = NULL,
+                  sd_ctrl = NULL,
+                  sd_int = NULL,
+                  n_ctrl = NULL,
+                  n_int = NULL,
+                  time_ctrl = NULL,
+                  time_int = NULL,
+                  median_ctrl = NULL,
+                  median_int = NULL,
+                  q1_ctrl = NULL,
+                  q1_int = NULL,
+                  q3_ctrl = NULL,
+                  q3_int = NULL,
+                  min_ctrl = NULL,
+                  min_int = NULL,
+                  max_ctrl = NULL,
+                  max_int = NULL,
+                  design_effect = NULL,
+                  arm_var = NULL,
+                  control = NULL,
+                  events = NULL,
+                  n = NULL,
+                  mean = NULL,
+                  sd = NULL,
+                  exposure = NULL,
+                  ...) {
 
-  measure_label <- switch(
-    meta$measure %||% "log_or",
-    log_or    = "log-OR",
-    arr       = "ARR",
-    mean_diff = "MD",
-    log_rr    = "log-IRR",
-    meta$measure
-  )
+  # ---- bayesma fit: reuse its data and column mapping ----
+  if (inherits(data, "bayesma")) {
+    x <- data
+    stored <- as.list(x$call)[-1]
+    keep <- intersect(names(stored), c(setdiff(column_args, c("data", "rob_var")), "control"))
+    extra <- as.list(match.call())[-1]
+    extra <- extra[setdiff(names(extra), c("data", "measure", keep))]
+    call <- rlang::call2(egger, data = x$input_data, measure = x$meta$measure,
+                         !!!stored[keep], !!!extra)
+    return(eval(call, parent.frame()))
+  }
 
-  md            <- tryCatch(object$fit$metadata(), error = function(e) NULL)
-  chains        <- if (!is.null(md)) md$num_chains    else NA_integer_
-  iter_warmup   <- if (!is.null(md)) md$iter_warmup   else NA_integer_
-  iter_sampling <- if (!is.null(md)) md$iter_sampling else NA_integer_
+  measure <- rlang::arg_match(measure)
+  heterogeneity <- rlang::arg_match(heterogeneity)
+  deff_q <- rlang::enquo(design_effect)
+  has_deff <- !rlang::quo_is_null(deff_q)
+  arm_q <- rlang::enquo(arm_var)
+  has_arms <- !rlang::quo_is_null(arm_q)
+  method <- method %||% (if (measure == "OR" && !has_deff && !has_arms) "latent" else "sample")
+  method <- rlang::arg_match(method, c("latent", "sample"))
 
-  key_vars <- c("alpha", "beta",
-    if (meta$heterogeneity == "multiplicative") "kappa" else "gamma")
-  if (meta$likelihood == "binomial")
-    key_vars <- c(key_vars, "d", "tau")
+  if (method == "latent" && measure != "OR") {
+    cli::cli_abort("{.code method = \"latent\"} is only available for {.code measure = \"OR\"}.")
+  }
+  if (method == "latent" && has_arms) {
+    cli::cli_abort(c(
+      "{.code method = \"latent\"} cannot use {.arg arm_var}.",
+      "i" = "Use {.code method = \"sample\"}."))
+  }
+  if (method == "latent" && has_deff) {
+    cli::cli_abort(c(
+      "{.code method = \"latent\"} cannot use {.arg design_effect}.",
+      "i" = "Effective counts are not whole numbers. Use {.code method = \"sample\"}."))
+  }
+  if (!is.numeric(level) || length(level) != 1 || level <= 0 || level >= 1) {
+    cli::cli_abort("{.arg level} must be a single number in (0, 1).")
+  }
 
-  drw <- posterior::as_draws_df(object$fit$draws(variables = key_vars))
+  props <- get_measure_properties(measure)
 
-  coef_mat <- do.call(rbind, purrr::map(key_vars, function(v) {
-    d <- as.numeric(drw[[v]])
-    matrix(
-      c(stats::median(d), stats::mad(d),
-        stats::quantile(d, al, names = FALSE),
-        stats::quantile(d, au, names = FALSE),
-        posterior::ess_bulk(drw[[v]]),
-        posterior::ess_tail(drw[[v]]),
-        posterior::rhat(drw[[v]])),
-      nrow = 1,
-      dimnames = list(v, c(
-        "Estimate", "Est.Error",
-        sprintf("Q%.1f", al * 100), sprintf("Q%.1f", au * 100),
-        "Bulk_ESS", "Tail_ESS", "Rhat"
-      ))
-    )
-  }))
+  if (has_arms) {
+    if (!measure %in% multiarm_measures) {
+      cli::cli_abort("{.arg arm_var} is available for {.val {multiarm_measures}}, not {.val {measure}}.")
+    }
+    if (is.null(control)) {
+      cli::cli_abort("{.arg arm_var} needs {.arg control}, the value that identifies the control arm.")
+    }
+    setup <- multiarm_setup(
+      data, measure,
+      study = rlang::enquo(study_var), year = rlang::enquo(year_var), arm = arm_q, control = control,
+      events = rlang::enquo(events), n = rlang::enquo(n), mean = rlang::enquo(mean),
+      sd = rlang::enquo(sd), exposure = rlang::enquo(exposure), design_effect = deff_q)
+    es <- setup$es
+    arm_data <- multiarm_stan_data(setup$arms, setup$contrasts, es, setup$V, "two_stage", NULL)
+    S <- arm_data$S
+    if (S < 10) {
+      cli::cli_warn("Only {S} studies; tests for small-study effects have low power with fewer than 10 studies.")
+    }
+    stan_data <- arm_data
+    code <- build_egger_arm_code(heterogeneity, alpha_prior, beta_prior, kappa_prior, gamma_prior)
+    fit <- fit_stan(code, stan_data, ...)
+  } else {
+    cols <- list(
+      study_var = rlang::enquo(study_var),
+      event_ctrl = rlang::enquo(event_ctrl),
+      event_int = rlang::enquo(event_int),
+      mean_ctrl = rlang::enquo(mean_ctrl),
+      mean_int = rlang::enquo(mean_int),
+      sd_ctrl = rlang::enquo(sd_ctrl),
+      sd_int = rlang::enquo(sd_int),
+      n_ctrl = rlang::enquo(n_ctrl),
+      n_int = rlang::enquo(n_int),
+      time_ctrl = rlang::enquo(time_ctrl),
+      time_int = rlang::enquo(time_int),
+      median_ctrl = rlang::enquo(median_ctrl),
+      median_int = rlang::enquo(median_int),
+      q1_ctrl = rlang::enquo(q1_ctrl),
+      q1_int = rlang::enquo(q1_int),
+      q3_ctrl = rlang::enquo(q3_ctrl),
+      q3_int = rlang::enquo(q3_int),
+      min_ctrl = rlang::enquo(min_ctrl),
+      min_int = rlang::enquo(min_int),
+      max_ctrl = rlang::enquo(max_ctrl),
+      max_int = rlang::enquo(max_int))
 
-  fmt_prior <- function(pr) if (is.null(pr)) NULL else format(pr)
-  p <- meta$priors
-  priors <- list(
-    alpha = fmt_prior(p$alpha),
-    beta  = fmt_prior(p$beta),
-    het   = fmt_prior(p[[if (meta$heterogeneity == "multiplicative") "kappa" else "gamma"]]),
-    het_name = if (meta$heterogeneity == "multiplicative") "kappa" else "gamma"
-  )
+    missing_cols <- props$required |>
+      purrr::keep(\(a) rlang::quo_is_null(cols[[a]]))
+    if (length(missing_cols) > 0) {
+      cli::cli_abort("{.arg measure} = {.val {measure}} requires: {.arg {missing_cols}}.")
+    }
+
+    year_q <- rlang::enquo(year_var)
+    author_nm <- rlang::as_name(cols$study_var)
+    year_nm <- if (rlang::quo_is_null(year_q)) NULL else rlang::as_name(year_q)
+    data <- make_authors_unique(data, study_var = author_nm, year_var = year_nm)
+    cols$study_var <- rlang::quo(study_label)
+
+    if (has_deff) {
+      adjusted <- apply_design_effect(data, cols, deff_q)
+      data <- adjusted$data
+      cols <- adjusted$cols
+    }
+
+    es <- rlang::inject(compute_es(data, measure, !!!cols))
+    S <- nrow(es)
+    if (S < 10) {
+      cli::cli_warn("Only {S} studies; tests for small-study effects have low power with fewer than 10 studies.")
+    }
+
+    stan_data <- c(
+      list(S = S, y = es$yi),
+      if (method == "latent") {
+        ev <- \(q) as.array(as.integer(rlang::eval_tidy(cols[[q]], data)))
+        list(e0 = ev("event_ctrl"), n0 = ev("n_ctrl"), e1 = ev("event_int"), n1 = ev("n_int"))
+      } else {
+        list(se = es$sei)
+      })
+
+    code <- build_egger_code(method, heterogeneity, alpha_prior, beta_prior, kappa_prior,
+                             gamma_prior, d_prior, tau_prior, baseline_prior)
+    fit <- fit_stan(code, stan_data, ...)
+  }
+
+  # ---- Summaries ----
+  probs <- c((1 - level) / 2, (1 + level) / 2)
+  q_names <- paste0("q", 100 * probs)
+
+  pars <- c("beta", "alpha", if (heterogeneity == "multiplicative") "kappa" else "gamma",
+            if (method == "latent") c("d", "tau"))
+
+  estimates <- fit$summary(
+    pars,
+    mean = base::mean,
+    median = stats::median,
+    sd = stats::sd,
+    ~ stats::setNames(stats::quantile(.x, probs, names = FALSE), q_names),
+    "rhat", "ess_bulk", "ess_tail") |>
+    tibble::as_tibble()
+
+  beta_draws <- as.vector(posterior::extract_variable(fit$draws("beta"), "beta"))
+  ci <- stats::quantile(beta_draws, probs, names = FALSE)
+
+  side <- if (ci[1] > 0) "left" else if (ci[2] < 0) "right" else NA_character_
+  conclusion <- if (is.na(side)) {
+    glue::glue("No evidence of small-study effects: the {100 * level}% CrI for the slope includes 0.")
+  } else {
+    glue::glue("Evidence of small-study effects: the {100 * level}% CrI for the slope excludes 0 ",
+               "(smaller studies show {if (side == 'left') 'larger' else 'smaller'} effects; ",
+               "studies may be missing on the {side} of the funnel plot).")
+  }
+
+  funnel <- es |>
+    dplyr::transmute(study = study_label, y = yi, se = sei)
+  if (method == "latent") {
+    sig <- fit$summary("sigma", "mean") |> tibble::as_tibble()
+    funnel$sigma <- sig$mean
+  }
 
   structure(
     list(
-      likelihood    = meta$likelihood,
-      measure       = measure_label,
-      heterogeneity = meta$heterogeneity,
-      n_studies     = meta$n_studies,
-      chains        = chains,
-      iter_warmup   = iter_warmup,
-      iter_sampling = iter_sampling,
-      total_draws   = chains * iter_sampling,
-      credible_level = cred,
-      priors        = priors,
-      coef_mat      = coef_mat,
-      beta_summary  = object$beta_summary,
-      conclusion    = object$conclusion
-    ),
-    class = "egger_summary"
-  )
+      fit = fit,
+      estimates = estimates,
+      slope = tibble::tibble(
+        median = stats::median(beta_draws),
+        lower = ci[1],
+        upper = ci[2],
+        pr_positive = base::mean(beta_draws > 0),
+        pr_negative = base::mean(beta_draws < 0)),
+      small_study_effects = !is.na(side),
+      missing_side = side,
+      conclusion = as.character(conclusion),
+      funnel = funnel,
+      stan_data = stan_data,
+      stan_code = code,
+      meta = list(
+        measure = measure,
+        measure_props = props,
+        method = method,
+        heterogeneity = heterogeneity,
+        level = level,
+        S = S,
+        priors = list(
+          alpha = alpha_prior,
+          beta = beta_prior,
+          kappa = if (heterogeneity == "multiplicative") kappa_prior,
+          gamma = if (heterogeneity == "additive") gamma_prior,
+          d = if (method == "latent") d_prior,
+          tau = if (method == "latent") tau_prior,
+          baseline = if (method == "latent") baseline_prior))),
+    class = "bayesma_egger")
 }
 
+# ---- Stan code ---------------------------------------------------------------
+
+# Multi-arm: contrasts of a study keep their within-study covariance
+build_egger_arm_code <- function(heterogeneity, alpha_prior, beta_prior, kappa_prior, gamma_prior) {
+
+  mult <- heterogeneity == "multiplicative"
+
+  list(
+    data = c(
+      "int<lower=1> S;",
+      "int<lower=1> C;",
+      "array[C] int<lower=1, upper=S> contrast_study;",
+      "array[S] int<lower=1> start;",
+      "array[S] int<lower=1> len;",
+      "vector[C] y;",
+      "vector<lower=0>[C] se;",
+      "matrix[C, C] V;"),
+    `transformed data` = c(
+      "matrix[C, C] L_V = rep_matrix(0, C, C);",
+      "for (s in 1:S) {",
+      "  int a = start[s];",
+      "  int b = start[s] + len[s] - 1;",
+      "  L_V[a:b, a:b] = cholesky_decompose(V[a:b, a:b]);",
+      "}"),
+    parameters = c(
+      "real alpha;",
+      "real beta;",
+      if (mult) "real<lower=0> kappa;" else "real<lower=0> gamma;"),
+    model = c(
+      glue::glue("alpha ~ {alpha_prior};"),
+      glue::glue("beta ~ {beta_prior};"),
+      if (mult) glue::glue("kappa ~ {kappa_prior};") else glue::glue("gamma ~ {gamma_prior};"),
+      "for (s in 1:S) {",
+      "  int a = start[s];",
+      "  int b = start[s] + len[s] - 1;",
+      if (mult) {
+        "  y[a:b] ~ multi_normal_cholesky(alpha + beta * se[a:b], kappa * L_V[a:b, a:b]);"
+      } else {
+        "  y[a:b] ~ multi_normal(alpha + beta * se[a:b], add_diag(V[a:b, a:b], square(gamma)));"
+      },
+      "}")) |>
+    purrr::imap_chr(\(lines, nm) paste0(nm, " {\n", indent_lines(lines), "\n}")) |>
+    paste(collapse = "\n\n")
+}
+
+build_egger_code <- function(method, heterogeneity, alpha_prior, beta_prior, kappa_prior,
+                             gamma_prior, d_prior, tau_prior, baseline_prior) {
+
+  latent <- method == "latent"
+  mult <- heterogeneity == "multiplicative"
+  s <- if (latent) "sigma" else "se"
+
+  data <- c(
+    "int<lower=1> S;",
+    "vector[S] y;",
+    if (latent) c(
+      "array[S] int<lower=0> e0;",
+      "array[S] int<lower=1> n0;",
+      "array[S] int<lower=0> e1;",
+      "array[S] int<lower=1> n1;")
+    else "vector<lower=0>[S] se;")
+
+  parameters <- c(
+    "real alpha;",
+    "real beta;",
+    if (mult) "real<lower=0> kappa;" else "real<lower=0> gamma;",
+    if (latent) c(
+      "vector[S] base;                     // control-arm log odds",
+      "real d;                             // overall log OR",
+      "real<lower=0> tau;",
+      "vector[S] eta;"))
+
+  tp <- c(
+    if (latent) c(
+      "vector[S] delta = d + tau * eta;  // true log ORs",
+      "vector[S] p0 = inv_logit(base);",
+      "vector[S] p1 = inv_logit(base + delta);",
+      "// 1 / (n p (1 - p)) on the log scale, finite for extreme log odds",
+      "vector[S] sigma = sqrt(exp(-(log(to_vector(n0)) + log_inv_logit(base) + log1m_inv_logit(base)))",
+      "                     + exp(-(log(to_vector(n1)) + log_inv_logit(base + delta) + log1m_inv_logit(base + delta))));"),
+    if (mult) glue::glue("vector[S] s_reg = kappa * {s};")
+    else glue::glue("vector[S] s_reg = sqrt(square({s}) + square(gamma));"))
+
+  model <- c(
+    glue::glue("alpha ~ {alpha_prior};"),
+    glue::glue("beta ~ {beta_prior};"),
+    if (mult) glue::glue("kappa ~ {kappa_prior};") else glue::glue("gamma ~ {gamma_prior};"),
+    if (latent) c(
+      glue::glue("base ~ {baseline_prior};"),
+      glue::glue("d ~ {d_prior};"),
+      glue::glue("tau ~ {tau_prior};"),
+      "eta ~ std_normal();",
+      "e0 ~ binomial_logit(n0, base);",
+      "e1 ~ binomial_logit(n1, base + delta);"),
+    glue::glue("y ~ normal(alpha + beta * {s}, s_reg);"))
+
+  list(
+    data = data,
+    parameters = parameters,
+    transformed_parameters = tp,
+    model = model) |>
+    purrr::imap_chr(\(lines, nm) paste0(gsub("_", " ", nm), " {\n", indent_lines(lines), "\n}")) |>
+    paste(collapse = "\n\n")
+}
+
+# ---- Print / plot ------------------------------------------------------------
+
 #' @export
-print.egger_summary <- function(x, digits = 3, ...) {
-  # ---- Header ----
-  cat(" Likelihood:", x$likelihood, "\n")
-  cat("    Measure:", x$measure, "\n")
-  cat("Heterogeneity:", x$heterogeneity, "\n")
-  cat("    Studies:", x$n_studies, "\n")
-  cat("      Draws:", paste0(
-    x$chains, " chains, each with iter_sampling = ", x$iter_sampling,
-    "; warmup = ", x$iter_warmup, ";\n",
-    "             total post-warmup draws = ", x$total_draws
-  ), "\n\n")
+print.bayesma_egger <- function(x, digits = 3, ...) {
 
-  # ---- Priors ----
-  cat("Priors:\n")
-  cat("  alpha:", x$priors$alpha, "\n")
-  cat("   beta:", x$priors$beta,  "\n")
-  cat(sprintf("  %s: %s\n", x$priors$het_name, x$priors$het))
-  cat("\n")
+  m <- x$meta
+  fmt <- \(v) sprintf(paste0("%.", digits, "f"), v)
+  q_cols <- grep("^q", names(x$estimates), value = TRUE)
 
-  # ---- Coefficients ----
-  cat("Regression Coefficients:\n")
-  print_format(x$coef_mat, digits = digits)
-  cat("\n")
+  cat("Bayesian Egger's regression test for small-study effects\n")
+  cat("    Measure:", m$measure, "\n")
+  cat("    Studies:", m$S, "\n")
+  cat("  Predictor:", if (m$method == "latent") "latent true SE (Shi, Chu & Lin, 2020)" else "sample SE", "\n")
+  cat("     Errors:", if (m$heterogeneity == "multiplicative") "multiplicative, N(0, kappa^2 s_i^2)" else "additive, N(0, s_i^2 + gamma^2)", "\n\n")
 
-  # ---- Egger conclusion ----
-  cat(sprintf("Egger's Test (%g%% CrI):\n", x$credible_level * 100))
-  cat(x$conclusion, "\n\n")
+  labels <- c(
+    beta = "Slope (small-study effect)",
+    alpha = "Intercept (effect at s = 0)",
+    kappa = "kappa (multiplicative SD)",
+    gamma = "gamma (additive SD)",
+    d = "Pooled log OR (latent model)",
+    tau = "tau (latent model)")
 
-  cat(
-    "Draws were sampled using CmdStan. For each parameter, Bulk_ESS\n",
-    "and Tail_ESS are effective sample size measures, and Rhat is the\n",
-    "potential scale reduction factor on split chains (at convergence, Rhat = 1).\n",
-    sep = ""
-  )
+  x$estimates |>
+    dplyr::transmute(
+      Parameter = unname(labels[variable]),
+      Median = fmt(median),
+      `CrI` = paste0("[", fmt(.data[[q_cols[1]]]), ", ", fmt(.data[[q_cols[2]]]), "]"),
+      Rhat = sprintf("%.2f", rhat),
+      Bulk_ESS = as.integer(round(ess_bulk))) |>
+    dplyr::rename(!!paste0(100 * m$level, "% CrI") := CrI) |>
+    format(n = Inf) |>
+    cat(sep = "\n")
+
+  cat("\nPr(slope > 0) ", format_prob_relation(x$slope$pr_positive),
+      " | Pr(slope < 0) ", format_prob_relation(x$slope$pr_negative), "\n", sep = "")
+  cat(x$conclusion, "\n")
 
   invisible(x)
 }
 
-
-# -----------------------------------------------------------------------------
-# Orchestrator
-# -----------------------------------------------------------------------------
-
-#' Egger's Regression Test for Small-Study Effects (Bayesian)
-#'
-#' @param data A data frame with one row per study.
-#' @param studyvar Character. Column name of the study identifier.
-#' @param n_ctrl,n_int Character. Column names of control and intervention
-#'   sample sizes.
-#' @param event_ctrl,event_int Character. Column names of event counts
-#'   (binomial / Poisson likelihoods).
-#' @param mean_ctrl,mean_int,sd_ctrl,sd_int Character. Column names of arm
-#'   means and SDs (Gaussian likelihood).
-#' @param likelihood Character. One of `"binomial"`, `"gaussian"`,
-#'   `"poisson"`.
-#' @param heterogeneity Character. `"multiplicative"` (default) or
-#'   `"additive"`.
-#' @param alpha_prior Prior on the intercept.
-#' @param beta_prior Prior on the slope (the Egger coefficient).
-#' @param kappa_prior Prior on the multiplicative heterogeneity coefficient.
-#' @param gamma_prior Prior on the dispersion parameter.
-#' @param d_prior Prior on the overdispersion parameter.
-#' @param tau_prior Prior on the between-study SD for additive heterogeneity.
-#' @param credible_level Numeric in `(0, 1)`. Credible-interval level.
-#'   Default `0.90`.
-#' @param custom_model Optional character scalar of Stan code overriding the
-#'   generated program.
-#' @param custom_data Optional named list merged into the Stan data list.
-#' @param chains,iter_warmup,iter_sampling,adapt_delta,seed MCMC settings.
-#' @param ... Passed to `cmdstanr::sample()`.
-#' @return An object of class `c("bayesma_egger", "bayesma")`.
 #' @export
-egger <- function(
-    data,
-    studyvar,
-    n_ctrl,
-    n_int,
-    event_ctrl     = NULL,
-    event_int      = NULL,
-    mean_ctrl      = NULL,
-    mean_int       = NULL,
-    sd_ctrl        = NULL,
-    sd_int         = NULL,
-    likelihood     = c("binomial", "gaussian", "poisson"),
-    heterogeneity  = c("multiplicative", "additive"),
-    alpha_prior    = NULL,
-    beta_prior     = NULL,
-    kappa_prior    = NULL,
-    gamma_prior    = NULL,
-    d_prior        = NULL,
-    tau_prior       = NULL,
-    credible_level = 0.90,
-    chains         = 4,
-    iter_warmup    = 2000,
-    iter_sampling  = 4000,
-    adapt_delta    = 0.95,
-    seed           = 1234,
-    custom_model   = NULL,
-    custom_data    = NULL,
-    ...
-) {
-  spec      <- egger_spec(
-    data = data, studyvar = studyvar,
-    n_ctrl = n_ctrl, n_int = n_int,
-    event_ctrl = event_ctrl, event_int = event_int,
-    mean_ctrl = mean_ctrl, mean_int = mean_int,
-    sd_ctrl = sd_ctrl, sd_int = sd_int,
-    likelihood = likelihood, heterogeneity = heterogeneity,
-    alpha_prior = alpha_prior, beta_prior = beta_prior,
-    kappa_prior = kappa_prior, gamma_prior = gamma_prior,
-    d_prior = d_prior, tau_prior = tau_prior,
-    credible_level = credible_level,
-    custom_model = custom_model, custom_data = custom_data
-  )
-  code      <- egger_stan_code(spec)
-  stan_data <- egger_stan_data(spec)
-  fit       <- egger_fit(
-    spec = spec, code = code, stan_data = stan_data,
-    chains = chains, iter_warmup = iter_warmup,
-    iter_sampling = iter_sampling, adapt_delta = adapt_delta,
-    seed = seed, ...
-  )
-  effects <- egger_extract(fit, spec)
-  egger_output(spec, fit, effects)
+plot.bayesma_egger <- function(x, ndraws = 200, ...) {
+
+  m <- x$meta
+  dr <- posterior::as_draws_df(x$fit$draws(c("alpha", "beta"))) |>
+    tibble::as_tibble()
+  dr <- dr[sample(nrow(dr), min(ndraws, nrow(dr))), ]
+
+  pts <- x$funnel |>
+    dplyr::select(study, y, dplyr::any_of(c("se", "sigma"))) |>
+    tidyr::pivot_longer(dplyr::any_of(c("se", "sigma")), names_to = "type", values_to = "s") |>
+    dplyr::mutate(type = dplyr::if_else(type == "se", "Sample SE", "Posterior latent SE"))
+
+  s_grid <- seq(0, max(pts$s) * 1.05, length.out = 50)
+  band <- purrr::map(s_grid, \(s) {
+    v <- dr$alpha + dr$beta * s
+    tibble::tibble(
+      s = s,
+      fit = stats::median(v),
+      lower = stats::quantile(v, (1 - m$level) / 2, names = FALSE),
+      upper = stats::quantile(v, (1 + m$level) / 2, names = FALSE))
+  }) |>
+    purrr::list_rbind()
+
+  ggplot2::ggplot() +
+    ggplot2::geom_ribbon(data = band, ggplot2::aes(x = s, ymin = lower, ymax = upper),
+                         fill = "grey80", alpha = 0.6) +
+    ggplot2::geom_line(data = band, ggplot2::aes(x = s, y = fit), linewidth = 0.8) +
+    ggplot2::geom_point(data = pts, ggplot2::aes(x = s, y = y, shape = type), size = 2) +
+    ggplot2::scale_shape_manual(values = c(`Sample SE` = 17, `Posterior latent SE` = 6)) +
+    ggplot2::coord_flip() +
+    ggplot2::scale_x_reverse() +
+    ggplot2::labs(
+      title = "Bayesian Egger regression",
+      subtitle = x$conclusion,
+      x = "Standard error",
+      y = if (m$measure_props$log_scale) paste0("log ", m$measure) else m$measure,
+      shape = NULL) +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(legend.position = "bottom", plot.subtitle = ggplot2::element_text(size = 9))
 }

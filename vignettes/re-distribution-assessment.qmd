@@ -8,69 +8,95 @@ vignette: >
 
 ## Introduction
 
-Choosing between random-effects (RE) distributions — Gaussian, Student-$t$, skew-normal, or mixture — should not be done by inspection of the data alone. Visual assessment of a forest plot can suggest departures from normality, but it conflates sampling variability with true heterogeneity and is unreliable when $k$ is small.
+Choosing between random-effects (RE) distributions (Gaussian, Student-$t$, skew-normal or two-cluster) should not be done by eye. A forest plot can suggest departures from normality, but it mixes sampling error with true heterogeneity and is unreliable when $k$ is small.
 
-**bayesma** provides two complementary strategies: formal predictive model comparison via `compare_models()`, and graphical posterior predictive assessment via the ECDF plot.
+**bayesma** provides two complementary tools: `check_re_dist()`, which refits a model under each distribution and runs a set of targeted checks, and leave-one-study-out cross-validation with `compare_models()`.
 
-## Strategy 1: Leave-one-study-out model comparison
-
-The preferred criterion for comparing RE distributions is leave-one-study-out cross-validation (LOSO-CV). It asks: how well does each model predict the withheld study's effect, averaged over all studies?
+## Strategy 1: `check_re_dist()`
 
 ```r
-fit_normal  <- bayesma(data, re_dist = "normal")
-fit_t       <- bayesma(data, re_dist = "t")
-fit_skew    <- bayesma(data, re_dist = "skew_normal")
+library(bayesma)
 
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+
+re_check <- check_re_dist(fit)
+re_check
+```
+
+`check_re_dist()` refits `fit` under each distribution in `re_dist` (all four by default; the original fit is reused) and reports five things.
+
+**1. Posterior predictive discrepancies.** For each fit it compares statistics of the standardised study effects $z_i$ with the same statistics of replicated effects $z_i^\text{rep}$ drawn from the assumed distribution: skewness, kurtosis and the largest $|z_i|$. The discrepancy $T(z) - T(z^\text{rep})$ should be centred on zero. A 95% interval that excludes zero means the assumed shape cannot reproduce that feature of the estimated effects. Unlike `pp_check()`, which works on the observed data, this targets the random-effects distribution directly.
+
+**2. PSIS-LOO comparison.** ELPD differences between the distributions, with the studies that have Pareto $\hat{k} > 0.7$ under any of them.
+
+**3. Shape parameters.** The posterior for $\nu$ (Student-$t$), $\alpha$ and the implied skewness (skew-normal), and the cluster weights, means, separation and `Pr(two clusters)` (two-cluster).
+
+**4. Impact on inference.** The posterior median and 95% interval of $\mu$, $\tau$ and the prediction under each distribution. If they barely change, the choice of distribution does not matter for the conclusions.
+
+**5. Interpretation.** A plain-language summary of the four checks, with an overall verdict.
+
+Every part is also available as a tibble (`re_check$ppc`, `re_check$loo`, `re_check$pareto_k`, `re_check$shape`, `re_check$inference`), and the refitted models are in `re_check$fits`. To check only some distributions:
+
+```r
+check_re_dist(fit, re_dist = c("normal", "student_t"))
+```
+
+`check_re_dist()` works for `model_type = "random_effect"`, `"pet_peese"` and `"copas"`.
+
+## Strategy 2: Leave-one-study-out model comparison
+
+Leave-one-study-out cross-validation (LOSO-CV) asks how well each model predicts a study it has not seen. It refits each model once per study, so it is slower than `check_re_dist()`, but it does not rely on the PSIS approximation:
+
+```r
 comparison <- compare_models(
-  normal    = fit_normal,
-  t         = fit_t,
-  skew      = fit_skew
+  normal = re_check$fits$normal,
+  student_t = re_check$fits$student_t,
+  skew_normal = re_check$fits$skew_normal
 )
 
 compare_table(comparison)
-compare_plot(comparison)
+compare_plot(comparison, type = "calibration")
 ```
 
-`compare_table()` reports the LOSO continuous ranked probability score (CRPS) for each model, lower is better. `compare_plot()` shows credible interval coverage at each nominal level.
+`compare_table()` reports the mean LOSO continuous ranked probability score (CRPS) for each model (lower is better), with the coverage of the held-out predictive intervals. LOSO-CV suits RE distribution assessment because:
 
-LOSO-CV is preferable to WAIC or LOO-IC for RE distribution assessment because:
-
-- it is defined on the effect-size scale across both one-stage and two-stage models
 - it directly measures predictive accuracy for new studies, which is what the RE distribution governs
-- it is robust to the influential-observation problems that cause LOO-IC to fail in meta-analysis
+- it is defined on the effect-size scale, so it works for one-stage and two-stage models alike
+- it does not suffer from the influential-observation problems that make PSIS-LOO unreliable in small meta-analyses
 
-## Strategy 2: ECDF plot
+See [Model Comparison & Diagnostics](model-comparison-diagnostics.html).
 
-The empirical cumulative distribution function (ECDF) of the study-level effects, overlaid with the posterior predictive CDF from each model, shows whether the assumed RE distribution can generate data that look like the observed effect distribution.
+## Interpreting the results
 
-```r
-ecdf_model_plot(fit_normal, fit_t, fit_skew)
-```
+Differences in LOSO-CRPS of a few hundredths on the log-OR scale are typically negligible. Prefer the Gaussian unless there is a meaningful improvement in CRPS, a clear failure in the posterior predictive discrepancies, or a strong substantive reason to expect heavy tails, skew or clusters.
 
-The ECDF plot does not replace predictive model comparison — it may look reasonable for all models even when LOSO-CRPS clearly favours one. Use it as a diagnostic to understand *why* models differ, not to make the primary selection.
-
-## Interpreting model comparison results
-
-LOSO-CRPS differences of less than 0.1 on the log-OR scale (or equivalent on other scales) are typically negligible. Prefer the simpler Gaussian model unless there is a meaningful improvement in CRPS or a compelling substantive reason to use a heavier-tailed distribution.
-
-Coverage calibration is a useful secondary diagnostic. A well-calibrated model should produce 50% prediction intervals that contain 50% of withheld study effects, 80% intervals that contain 80%, and so on. A model that systematically misses at all levels may be misspecified in its distributional form.
+Coverage calibration is a useful secondary check. A well-calibrated model produces 50% prediction intervals that contain about half of the held-out study effects, 80% intervals that contain 80%, and so on. A model that misses at every level may have the wrong distributional form.
 
 ## When $k$ is small
 
-With $k < 10$, LOSO-CV has high variance and model comparison is unreliable. In this situation:
+With $k < 10$, every one of these checks has low power, and "no evidence of non-normality" is not evidence of normality. `check_re_dist()` says so in its interpretation. In this situation:
 
-- Default to Gaussian.
-- Use a prior sensitivity analysis over $\tau$ rather than a distributional sensitivity analysis.
-- Report that RE distribution uncertainty was not formally assessed.
+- Default to the Gaussian.
+- Report the impact-on-inference table as a sensitivity analysis: if $\mu$ and the prediction are similar across distributions, the conclusion is robust to the choice.
+- Report that the RE distribution could not be assessed formally.
 
-## Prior sensitivity to the distribution choice
+## Prior sensitivity
 
-The RE distribution interacts with the prior on $\tau$. A heavier-tailed distribution with the same $\tau$ prior will produce wider prediction intervals. Before attributing a CRPS improvement to the distributional form, verify that it persists across a range of $\tau$ priors.
+The RE distribution interacts with the prior on $\tau$. With the same $\tau$ prior, a heavier-tailed distribution produces wider prediction intervals. Before attributing a CRPS improvement to the distributional form, check that it persists across a range of $\tau$ priors, e.g. with `refit_bayesma(fit, tau_prior = "normal(0, 1)")`.
 
 ## Recommendation
 
 | $k$ | Strategy |
 |---|---|
-| $< 10$ | Gaussian; report as limitation |
-| $10–20$ | Gaussian default; sensitivity check with Student-$t$ |
-| $> 20$ | Formal LOSO-CV comparison; use ECDF as diagnostic |
+| $< 10$ | Gaussian; report `check_re_dist()`'s impact-on-inference table as a sensitivity analysis |
+| $10$–$20$ | Gaussian default; run `check_re_dist()` |
+| $> 20$ | `check_re_dist()`, then LOSO-CV on the plausible candidates |

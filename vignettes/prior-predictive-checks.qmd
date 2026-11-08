@@ -11,142 +11,182 @@ format:
 
 ## What is a prior predictive check?
 
-A prior predictive check simulates data from the model using only the prior
-distributions — before any observed data are incorporated. Because the
-likelihood is bypassed entirely, the draws reflect what the model considers
-plausible *a priori*, under nothing but the priors and the assumed data-generating
-process.
+A prior predictive check simulates from the model using only the prior
+distributions, before any observed data are incorporated. The draws show what
+the model considers plausible *a priori*, under nothing but the priors and the
+assumed data-generating process.
 
-The resulting distribution, $p(y_\text{rep})$, answers the question: *if I knew
-nothing beyond my prior beliefs and this model structure, what data would I
-expect to see?*
+The result answers the question: *if I knew nothing beyond my prior beliefs and
+this model structure, what effects would I expect to see?*
 
 ## What prior predictive checks are for
 
 Prior predictive checks have two legitimate uses.
 
-**Sanity-checking on the observable scale.** Priors are typically specified on
-a transformed scale (log-OR, log-RR, Cohen's $d$). It is easy to choose a
-prior that looks reasonable in those units but implies absurd data — e.g.
-a `normal(0, 10)` prior on log-OR implies that studies routinely report ORs
-in the thousands. The prior predictive translates the prior back into the
-scale of the actual data, making such problems immediately visible.
+**Sanity-checking on the natural scale.** Priors are specified on the analysis
+scale (log-OR, log-RR, SMD). It is easy to choose a prior that looks reasonable
+in those units but implies absurd effects: a `normal(0, 10)` prior on the
+log-OR implies that ORs above 1,000 are routine. Translating the prior back to
+the natural scale makes such problems visible.
 
-**Encoding external knowledge.** When domain expertise or independent reference
-data inform the prior — for example, empirical estimates of between-study
-heterogeneity from a previous systematic review — the prior predictive lets
-you verify the prior is consistent with that knowledge before analysis begins.
+**Encoding external knowledge.** When domain expertise or independent data
+inform the prior, for example empirical estimates of between-study
+heterogeneity from previous meta-analyses, the prior predictive lets you check
+the prior says what you intended before the analysis begins.
 
 ## What prior predictive checks are not for
 
-It is tempting to adjust priors iteratively until $y_\text{rep}$ resembles the
-observed data. **This is circular.** Doing so smuggles the analysis dataset
-into the prior, so both the prior and the likelihood carry information from the
-same data. The resulting posterior will be overconfident: it appears to be
-updated by the data, but the data have already shaped the prior.
+It is tempting to adjust priors until the simulated effects resemble the
+observed data. **This is circular.** It smuggles the analysis dataset into the
+prior, so both the prior and the likelihood carry information from the same
+data, and the posterior is overconfident.
 
-Priors must be specified from sources that are genuinely independent of the
-analysis dataset:
+Priors must come from sources that are independent of the analysis dataset:
 
 - Domain expertise and subject-matter knowledge
 - Empirical estimates from previous meta-analyses or independent cohorts
-- General plausibility constraints (effect sizes cannot be infinite; event
-  rates must lie in $[0, 1]$)
+- General plausibility constraints (effects cannot be infinite; event rates lie
+  in $[0, 1]$)
 
-The prior predictive check is then used to *verify* the chosen prior is
-coherent — not to *select* it by matching the observed data.
+The prior predictive check then *verifies* that the chosen prior is coherent; it
+does not *select* the prior by matching the observed data.
 
 ## Running a prior predictive check
 
-Pass `sample_prior = TRUE` to `bayesma()`. The model is compiled and sampled
-in the usual way, but the likelihood contribution is excluded from the model
-block so the MCMC explores the prior distribution. The `data` argument is still
-required: arm sizes and standard errors are used to keep the simulation on the
-same observable scale as the real data.
+For a random-effects meta-analysis, the priors on $\mu$ and $\tau$ imply a
+prior for the true effect of a new study,
+$\theta_\text{new} \sim \mathcal{N}(\mu, \tau^2)$. Simulating it takes a few
+lines of R. Use the same priors you will pass to `bayesma()`:
 
 ```r
-prior_fit <- bayesma(
-  data       = my_data,
-  studyvar   = "study",
-  event_ctrl = "events_c",
-  event_int  = "events_i",
-  n_ctrl     = "n_c",
-  n_int      = "n_i",
-  likelihood = "binomial",
-  model_type = "random_effect",
-  mu_prior   = normal(0, 1),
-  tau_prior  = half_cauchy(0, 0.5),
-  sample_prior = TRUE
+set.seed(2026)
+n_draws <- 10000
+
+prior_draws <- tibble::tibble(
+  mu = rnorm(n_draws, 0, 1),         # mu_prior  = "normal(0, 1)"
+  tau = abs(rnorm(n_draws, 0, 0.5)), # tau_prior = "normal(0, 0.5)", tau > 0
+  theta_new = rnorm(n_draws, mu, tau),
+  or_new = exp(theta_new)
 )
 
-pp_check(prior_fit)
+prior_draws |>
+  dplyr::summarise(
+    `Pr(OR < 0.2 or > 5)` = mean(or_new < 0.2 | or_new > 5),
+    `Pr(tau > 1)` = mean(tau > 1),
+    `95% range of OR` = paste(signif(quantile(or_new, c(0.025, 0.975)), 2), collapse = " to ")
+  )
 ```
 
-The plot overlays the observed data $y$ (dark line) with draws from
-$p(y_\text{rep})$ (light lines). The observed data are shown for reference —
-to orient you on the scale of the data — not as a calibration target.
+Plot the implied distribution on the natural scale:
+
+```r
+ggplot2::ggplot(prior_draws, ggplot2::aes(or_new)) +
+  ggplot2::geom_density() +
+  ggplot2::scale_x_log10() +
+  ggplot2::labs(x = "Odds ratio of a new study (log scale)", y = "Prior density")
+```
+
+For a heavier-tailed prior such as `tau_prior = "cauchy(0, 0.5)"`, simulate
+`abs(rcauchy(n_draws, 0, 0.5))` instead, and compare how much more mass it puts
+on very large heterogeneity.
 
 ## What to look for
 
-Evaluate the prior predictive against *domain knowledge*, not against the
-observed data.
+Judge the prior predictive against *domain knowledge*, not against the observed
+data.
 
-**Effect scale.** On the log-OR scale, values of $|\mu| > 2$ correspond to
-ORs above ~7 or below ~0.14. If the prior predictive assigns substantial mass
-to effects of this magnitude, ask whether that is defensible for the clinical
-context. Most pharmacological interventions fall in the range $|\text{log-OR}|
-< 1.5$; a prior placing 30% of its mass outside this range is very vague.
+**Effect scale.** On the log-OR scale, $|\mu| > 2$ corresponds to ORs above
+about 7 or below about 0.14. If the prior assigns substantial mass to effects
+of this size, ask whether that is defensible in the clinical context. Most
+pharmacological interventions have $|\text{log-OR}| < 1.5$; a prior placing
+30% of its mass outside this range is very vague.
 
-**Heterogeneity scale.** A $\tau > 1$ on the log-OR scale implies studies
-differ by more than 2 log-ORs — unusual in most literatures. Check whether
-the prior predictive for $\tau$ is consistent with the degree of
-between-study variation you would expect from independent knowledge of the
-intervention area.
+**Heterogeneity scale.** $\tau > 1$ on the log-OR scale means the true ORs of
+different studies routinely differ by a factor of 7 or more, which is unusual
+in most fields. Check that the prior for $\tau$ matches the heterogeneity you
+would expect from independent knowledge of the area.
 
-**Study-level effects.** The prior predictive for individual study effects
-$\theta_i$ should cover a plausible range. Very heavy tails (studies implying
-ORs > 100) suggest the prior is too diffuse.
+**Study-level effects.** The prior for a new study's effect should cover a
+plausible range. Very heavy tails (ORs above 100) suggest the prior is too
+diffuse.
 
 ## Specifying priors from external knowledge
 
-Empirically-derived priors for $\tau$ are available from Turner et al. (2015)
-for pharmacological and non-pharmacological interventions on binary outcomes,
-and from Rhodes et al. (2015) for psychological interventions on continuous
-outcomes. These are calibrated from large collections of meta-analyses and
-provide a principled starting point that is independent of any single
-analysis:
+Empirical priors for heterogeneity are available from Turner et al. (2012,
+2015) for binary outcomes and Rhodes et al. (2015) for continuous outcomes.
+They are derived from large collections of meta-analyses, so they are
+independent of any single analysis.
+
+These papers give log-normal priors for $\tau^2$. If
+$\tau^2 \sim \text{LogNormal}(m, s^2)$, then
+$\tau \sim \text{LogNormal}(m/2, (s/2)^2)$, which can be passed to **bayesma**
+directly. For example, $\tau^2 \sim \text{LogNormal}(-2.56, 1.74^2)$ becomes:
 
 ```r
-# Turner et al. (2015) median tau for pharmacological treatments (binary)
 bayesma(
-  data,
-  model_type = "random_effect",
-  mu_prior   = normal(0, 1),
-  tau_prior  = half_normal(0, 0.32)
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "lognormal(-1.28, 0.87)"
 )
 ```
 
-Using externally-calibrated priors removes the temptation to tune against the
-analysis data and grounds the prior in the broader evidence base for the
-intervention class.
+Take $m$ and $s$ from the table in the paper that matches your outcome and
+comparison type.
 
 ## Comparing prior and posterior
 
-Once the model has been fitted to the data, `ecdf_prior_plot()` overlays the
-prior predictive ECDF with the posterior ECDF. This is a diagnostic for
-**prior-data conflict**: if the posterior sits far in the tail of the prior
-predictive, the priors were inconsistent with what the data showed. Moderate
-conflict is expected and healthy — it means the data are updating the prior.
-Severe conflict may indicate a prior that is too tight, a model misspecification,
-or anomalous data.
+Once the model is fitted, overlay the prior and posterior draws. This is a
+check for **prior-data conflict**: if the posterior sits far in the tail of the
+prior, the prior was inconsistent with the data. Some movement is expected and
+healthy; it means the data are informative. Severe conflict suggests a prior
+that is too tight, model misspecification, or anomalous data.
 
 ```r
-# Fit with the prior predictive
-prior_fit    <- bayesma(data, ..., sample_prior = TRUE)
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)"
+)
 
-# Fit the full model
-posterior_fit <- bayesma(data, ...)
+posterior_draws <- fit$fit$draws(c("mu", "tau"), format = "draws_df") |>
+  tibble::as_tibble()
 
-# Compare
-ecdf_prior_plot(posterior_fit)
+dplyr::bind_rows(
+  prior = dplyr::select(prior_draws, mu, tau),
+  posterior = dplyr::select(posterior_draws, mu, tau),
+  .id = "distribution"
+) |>
+  tidyr::pivot_longer(c(mu, tau), names_to = "parameter") |>
+  ggplot2::ggplot(ggplot2::aes(value, colour = distribution)) +
+  ggplot2::geom_density() +
+  ggplot2::facet_wrap(ggplot2::vars(parameter), scales = "free")
 ```
+
+A useful summary is the share of prior mass that lies beyond the posterior
+median. Values near 0 or 1 indicate conflict:
+
+```r
+mean(prior_draws$mu < median(posterior_draws$mu))
+```
+
+## References
+
+Rhodes KM, Turner RM, Higgins JPT (2015). Predictive distributions were developed for the extent of heterogeneity in meta-analyses of continuous outcome data. *Journal of Clinical Epidemiology*, 68(1), 52–60.
+
+Turner RM, Davey J, Clarke MJ, Thompson SG, Higgins JPT (2012). Predicting the extent of heterogeneity in meta-analysis, using empirical data from the Cochrane Database of Systematic Reviews. *International Journal of Epidemiology*, 41(3), 818–827.
+
+Turner RM, Jackson D, Wei Y, Thompson SG, Higgins JPT (2015). Predictive distributions for between-study heterogeneity and simple methods for their application in Bayesian meta-analysis. *Statistics in Medicine*, 34(6), 984–998.

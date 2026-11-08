@@ -9,7 +9,7 @@ A tibble with 12 rows and 15 columns:
 \describe{
 \item{\code{Author}}{Character. Study author/identifier.}
 \item{\code{Year}}{Numeric. Publication year.}
-\item{\code{Subgroup}}{Character. Subgroup label.}
+\item{\code{Int_Type}}{Character. Type of control (e.g. \code{"Placebo"}, \code{"Control"}).}
 \item{\code{Mean_Control}}{Numeric. Control arm mean.}
 \item{\code{SD_Control}}{Numeric. Control arm standard deviation.}
 \item{\code{N_Control}}{Numeric. Control arm sample size.}

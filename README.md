@@ -11,17 +11,18 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 
 <!-- badges: end -->
 
-**bayesma** is an R package for conducting Bayesian meta-analyses using
-Stan. It provides a complete, opinionated workflow from data preparation
-through model fitting, publication bias correction, heterogeneity
-assessment, and reporting — with sensible defaults and full prior
-control at every stage.
+**bayesma** fits Bayesian meta-analysis models in Stan. It covers
+common-effect and random-effects models, one-stage and two-stage
+likelihoods, flexible random-effects distributions, meta-regression,
+multi-arm, multivariate and longitudinal models, and models that adjust
+for small-study (publication) bias. Model checking, diagnostics and
+model comparison are built in. Every model has sensible defaults, and
+you can set the prior on every parameter.
 
 ## Getting Started
 
-If you are new to Bayesian Meta Analysis, it is recommended to read the
-workflow vignette and other vignettes in addition to these other
-resources:
+If you are new to Bayesian meta-analysis, these resources are a good
+place to start, alongside the package vignettes:
 
 - [Bayesian Meta-Analysis: A Practical
   Introduction](https://bayesian-ma.net)
@@ -60,349 +61,197 @@ the Xcode command line tools on macOS (`xcode-select --install`).
 
 ## Overview
 
-bayesma covers the full Bayesian meta-analysis workflow:
-
-| Stage | What bayesma provides |
+| Area | Functions |
 |----|----|
-| **Data** | Structured input for binary, continuous, and count outcomes |
-| **Trustworthiness** | INSPECT-SR assessment with tabular and visual output |
-| **Exploration** | PRIMED: dependence structure, effect-size distribution, moderators |
-| **Risk of bias** | Traffic-light plots for RoB2, ROBINS-I, ROBINS-E, and QUADAS-2 |
-| **Specification** | Prior elicitation helpers, prior predictive checks |
-| **Fitting** | One-stage and two-stage models; binomial, Gaussian, and Poisson likelihoods |
-| **Comparison** | LOSO-CV, LOO-IC, CRPS, calibration |
-| **Heterogeneity** | Normal, Student-t, skew-normal, and finite-mixture random effects |
-| **Bias** | Selection models, PET-PEESE, RoBMA |
-| **Moderation** | Continuous and categorical meta-regression |
-| **Sensitivity** | Prior, model, and study-exclusion sensitivity |
-| **Reporting** | Forest plots, overall plots, ECDF plots, posterior summaries |
-
-A full walkthrough of each stage is available in the [workflow
-vignette](https://blmoran.github.io/bayesma/articles/workflow-guide.html).
-
-## Workflow
-
-<!-- workflow diagram below (rendered via the pkgdown site) -->
-
-\#[![Workflow
-diagram](man/figures/workflow-diagram.png)](https://blmoran.github.io/bayesma/articles/workflow-guide.html)
+| **Fitting** | `bayesma()`, `bayesma_mreg()`, `bayesma_mv()`, `bayesma_long()`, `refit_bayesma()` |
+| **Likelihoods** | Two-stage (normal) or one-stage (binomial, Poisson, Gaussian) for OR, RR, IRR, MD and SMD; two-stage for the difference in medians (`"MedD"`) |
+| **Heterogeneity** | Normal, Student-t, skew-normal and two-cluster random effects; HKSJ and t small-sample adjustments |
+| **Small-study bias** | PET-PEESE, bias-corrected (Verde; Jung & Aloe), Copas and step-function selection, mixture and outlier models; `egger()`, `pub_bias_d()` |
+| **Moderation** | `bayesma_mreg()`, `mreg_effects()`, `mreg_table()`, `mreg_plot()` |
+| **Checking** | `diagnostics()`, `pp_check()`, `trace_plot()`, `acf_plot()`, `check_re_dist()` |
+| **Comparison** | `compare_models()` (LOSO-CV, CRPS, calibration, PSIS-LOO), `compare_table()`, `compare_plot()` |
+| **Output** | `print()`, `bayesma_table()`, `stan_code()` |
 
 ## Basic Usage
 
-### Fit a random-effects meta-analysis (binary outcome)
+### Fit a random-effects meta-analysis
+
+Column arguments take bare column names. Priors are Stan sampling
+statements, and ratio measures are modelled on the log scale.
 
 ``` r
-bayesma(
-  data = binary_outcome,
-  studyvar  = "Author",
-  event_ctrl = "Event_Control",
-  event_int = "Event_Intervention",
-  n_ctrl = "N_Control",
-  n_int = "N_Intervention",
-  likelihood = "binomial",
-  estimand = "OR",
-  model_type = "random_effect",
-  stage = "one_stage",
-  mu_prior = normal(0, 1),
-  tau_prior = half_cauchy(0, 0.5)
+library(bayesma)
+
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)"
 )
+fit
 ```
 
-     Likelihood: binomial 
-         Stage: one_stage 
-         Model: random_effect (normal random effects)
-      Estimand: OR 
+          Model: Random Effects 
+          Stage: Two Stage 
+     Likelihood: Gaussian 
+        Measure: OR 
         Studies: 12 
-          Draws: 1 chains, each with iter_sampling = 1000; warmup = 1000;
-                 total post-warmup draws = 1000 
+          Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
+                 total post-warmup draws = 4000
+
+    Formula:
+      y_i ~ Normal(theta_i, sigma_i^2)
+      theta_i ~ Normal(mu, tau^2)
 
     Priors:
-      mu: N(0, 1) 
-      tau: HC(0, 0.5) 
-      gamma (baseline): N(0, 10) 
+      mu    ~ Normal(0, 1) 
+      tau   ~ Half-Normal(0, 0.5) 
 
-    Pooled Effect (log_or):
-       Estimate Est.Error  Q2.5 Q97.5 Bulk_ESS Tail_ESS Rhat
-    mu    -0.64      0.14 -0.92 -0.39     2944     2762 1.00
+    Pooled Effect (Odds Ratio):
+               Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+    mu             0.53      0.14      0.4     0.69    1     3315     2213
+    prediction     0.53      0.26      0.3     0.90    1     3923     3602
+      Estimates exponentiated; Est.Error is on the log scale.
 
     Heterogeneity:
-        Estimate Est.Error Q2.5 Q97.5 Bulk_ESS Tail_ESS Rhat
-    tau     0.15      0.13 0.01  0.51     1393     1687 1.00
+        Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+    tau     0.18      0.13     0.01     0.49    1     1902     2157
 
-    Draws were sampled using CmdStan. For each parameter, Bulk_ESS
-    and Tail_ESS are effective sample size measures, and Rhat is the
-    potential scale reduction factor on split chains (at convergence, Rhat = 1).
+    Probabilities:
+      Pr(Benefit) [vs 1]  >0.99
 
-### Bayesian Egger regression and funnel plot
+`bayesma_table(fit)` gives the same results as a `gt` table, ready to
+publish.
+
+### Check the model
 
 ``` r
-egger_fit <- egger(
-  data = binary_outcome,
-  studyvar = "Author",
-  event_ctrl = "Event_Control",
-  event_int = "Event_Intervention",
-  n_ctrl = "N_Control",
-  n_int = "N_Intervention",
-  likelihood = "binomial"
-)
-
-summary(egger_fit)
+diagnostics(fit)                  # trace, posterior predictive, ACF and sampler checks
+pp_check(fit, type = "intervals")
+check_re_dist(fit)                # is a normal random-effects distribution adequate?
 ```
 
-     Likelihood: binomial 
-        Measure: log-OR 
-    Heterogeneity: multiplicative 
+### Try other models and compare them
+
+`refit_bayesma()` re-runs a fit with some arguments changed.
+`compare_models()` ranks the models by leave-one-study-out
+cross-validation, so you can compare one-stage with two-stage models.
+
+``` r
+fit_os     <- refit_bayesma(fit, stage = "one_stage")
+fit_t      <- refit_bayesma(fit, re_dist = "student_t")
+fit_copas  <- refit_bayesma(fit, model_type = "copas")
+
+cmp <- compare_models(normal = fit, one_stage = fit_os, student_t = fit_t)
+compare_table(cmp)
+compare_plot(cmp, type = "calibration")
+```
+
+### Small-study effects
+
+``` r
+egger(fit)
+```
+
+    Bayesian Egger's regression test for small-study effects
+        Measure: OR 
         Studies: 12 
-          Draws: 1 chains, each with iter_sampling = 4000; warmup = 2000;
-                 total post-warmup draws = 4000 
+      Predictor: latent true SE (Shi, Chu & Lin, 2020) 
+         Errors: multiplicative, N(0, kappa^2 s_i^2) 
 
-    Priors:
-      alpha: N(0, 100) 
-       beta: N(0, 100) 
-      kappa: U(0, 2)
+      Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
+    1 Slope (small-study effect)   -1.169 [-2.780, 0.435]  1.00      3281
+    2 Intercept (effect at s = 0)  -0.172 [-0.846, 0.512]  1.00      3473
+    3 kappa (multiplicative SD)    0.909  [0.637, 1.447]   1.00      4058
+    4 Pooled log OR (latent model) -0.659 [-0.917, -0.429] 1.00      3441
+    5 tau (latent model)           0.172  [0.017, 0.499]   1.00      1284
 
-    Regression Coefficients:
-          Estimate Est.Error   Q5.0  Q95.0 Bulk_ESS Tail_ESS  Rhat
-    alpha   -0.144     0.411 -0.857  0.530     3149     4409 1.000
-    beta    -1.238     0.985 -2.863  0.461     3021     4691 1.000
-    kappa    0.921     0.221  0.647  1.452     5991     3617 1.000
-    d       -0.728     0.135 -0.983 -0.505     4388     7072 1.000
-    tau      0.182     0.147  0.029  0.519      418      213 1.001
+    Pr(slope > 0) = 0.114 | Pr(slope < 0) = 0.886
+    No evidence of small-study effects: the 90% CrI for the slope includes 0. 
 
-    Egger's Test (90% CrI):
-    Posterior probability of negative small-study effect: 89.1%
-
-    Moderate evidence of negative small-study effects:
-      - studies with larger SE tend to show more negative effects
-      - This pattern could suggest missing studies with positive/null results.
-
-    90% CrI for beta: [-2.863, 0.461]
-
-    Note: While the 90% CrI includes zero, there is still a 89% posterior probability
-    of a negative effect. Consider this probabilistic evidence rather than a binary decision. 
-
-    Draws were sampled using CmdStan. For each parameter, Bulk_ESS
-    and Tail_ESS are effective sample size measures, and Rhat is the
-    potential scale reduction factor on split chains (at convergence, Rhat = 1).
+Bias-adjusted models are chosen with `model_type`, and their settings go
+in `bias_control`:
 
 ``` r
-egger_plot(egger_fit, type = "both")
+fit_pp  <- refit_bayesma(fit, model_type = "pet_peese")
+fit_sel <- refit_bayesma(fit, model_type = "selection",
+                         bias_control = list(steps = c(0.025, 0.5)))
+fit_bc  <- refit_bayesma(fit, model_type = "bc_jung", rob_var = Overall)
+
+pub_bias_d(fit_sel)   # how much does selection move mu?
 ```
 
-![](README_files/figure-gfm/egger_plot-1.png)<!-- -->
-
-### Forest plot
+### Meta-regression
 
 ``` r
-forest(
-  model = one_stage_re,
-  data = binary_outcome,
-  estimand = "OR",
-  studyvar = Author,
-  xlim = c(0.1, 2.5),
-  add_pred = TRUE
+fit_reg <- bayesma_mreg(
+  binary_outcome,
+  mods = ~ Surgery,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
+
+mreg_effects(fit_reg, "Surgery", comparisons = "reference")
 ```
 
-![](man/figures/forest_plot.png)
-
-### Subgroup analysis
-
-``` r
-forest(
-  model = one_stage_re,
-  data = binary_outcome,
-  estimand = "OR",
-  studyvar = Author,
-  subgroup = TRUE,
-  subgroup_var = Surgery,
-  xlim = c(0.1, 3.5),
-  add_pred = TRUE,
-  re_min_k = 4
-)
-```
-
-<img src="man/figures/forest_plot_subgroup.png" width="739" />
-
-### Risk of bias columns
-
-``` r
-forest(
-  model = one_stage_re,
-  data = binary_outcome,
-  estimand = "OR",
-  studyvar = Author,
-  subgroup_var = Surgery,
-  xlim = c(0.1, 3.5),
-  add_pred = TRUE,
-  add_rob  = TRUE
-)
-```
-
-<img src="man/figures/forest_plot_rob.png" width="816" />
-
-### Standalone risk of bias plot
-
-``` r
-rob_plot(
-  data  = binary_outcome,
-  rob_tool = "rob2",
-  add_rob_legend = TRUE
-)
-```
-
-<img src="man/figures/rob_viz.png" width="524" />
-
-### Overall posterior plot
-
-``` r
-overall_plot(
-  data = binary_outcome,
-  model = one_stage_re,
-  estimand = "OR",
-  studyvar =  Author,
-  incl_tau = TRUE,
-  incl_mu_prior = TRUE,
-  incl_tau_prior = TRUE,
-  mu_xlim = c(0.1, 3.5),
-  tau_xlim = c(0, 1),
-  plot_arrangement = "vertical"
-)
-```
-
-![](man/figures/overall_plot.png)
-
-### Sensitivity analysis
-
-``` r
-sensitivity_plot(
-  model = one_stage_re,
-  data  = binary_outcome,
-  estimand = "OR",
-  studyvar = Author,
-  rob_var = Overall,
-  exclude_high_rob = TRUE,
-  incl_pet_peese  = TRUE,
-  incl_mixture = TRUE,
-  incl_bma  = TRUE,
-  model_bma = robma_fits_bin,
-  priors = list(
-    vague = normal(0, 10),
-    weakreg = normal(0, 1),
-    informative = normal(0, 0.5)),
-  xlim = c(0.25, 1.5),
-  add_null_range = TRUE
-)
-```
-
-![](man/figures/sens_plot.png)
-
-### ECDF plot
-
-``` r
-ecdf_plot(
-  model = one_stage_re,
-  data = binary_outcome,
-  estimand = "OR",
-  studyvar = Author,
-  rob_var = Overall,
-  exclude_high_rob = TRUE,
-  incl_pet_peese = TRUE,
-  incl_mixture = TRUE,
-  incl_bma = TRUE,
-  model_bma = robma_fits_bin,
-  priors = list(weakreg = normal(0, 1)),
-  xlim = c(0.25, 1.5),
-  add_null_range = TRUE,
-  prob_reference = "null"
-)
-```
-
-![](man/figures/ecdf_plot.png)
+    Effects by Surgery (Odds Ratio)
+      type       group                    `Estimate [95% CrI]` `Pr(Benefit)`
+    1 Effect     Colorectal               0.45 [0.27, 0.79]    >0.99        
+    2 Effect     Gynaecology              0.33 [0.15, 0.73]    >0.99        
+    3 Effect     Plastics                 0.49 [0.29, 0.80]    >0.99        
+    4 Effect     Vascular                 0.66 [0.44, 0.98]    0.98         
+    5 Difference Gynaecology / Colorectal 0.73 [0.31, 1.76]    0.75         
+    6 Difference Plastics / Colorectal    1.08 [0.52, 2.17]    0.41         
+    7 Difference Vascular / Colorectal    1.46 [0.75, 2.73]    0.13         
 
 ## Data Requirements
 
-bayesma expects a tidy data frame with one row per study.
+`bayesma()` expects a data frame with one row per study. Which columns
+you need depends on `measure`:
 
-**Binary outcomes** (`likelihood = "binomial"`)
-
-| Column               | Description                |
-|----------------------|----------------------------|
-| `Author`             | Study label                |
-| `Event_Control`      | Events in control arm      |
-| `Event_Intervention` | Events in intervention arm |
-| `N_Control`          | Total in control arm       |
-| `N_Intervention`     | Total in intervention arm  |
-| `Surgery`            | Subgroup variable          |
-| `D1`–`D5`, `Overall` | Risk of bias domains       |
-
-**Continuous outcomes** (`likelihood = "gaussian"`)
-
-| Column | Description |
+| `measure` | Arguments |
 |----|----|
-| `Author` | Study label |
-| `Mean_Control`, `SD_Control`, `N_Control` | Control arm summary statistics |
-| `Mean_Intervention`, `SD_Intervention`, `N_Intervention` | Intervention arm summary statistics |
-| `Int_Type` | Subgroup variable |
-| `D1`–`D5`, `Overall` | Risk of bias domains |
+| `"OR"`, `"RR"` | `event_ctrl`, `n_ctrl`, `event_int`, `n_int` |
+| `"MD"`, `"SMD"` | `mean_ctrl`, `sd_ctrl`, `n_ctrl`, `mean_int`, `sd_int`, `n_int` |
+| `"IRR"` | `event_ctrl`, `time_ctrl`, `event_int`, `time_int` |
+| `"MedD"` | `n_ctrl`, `n_int`, and per arm any of: `min`, `median`, `max`; `q1`, `median`, `q3`; `mean`, `sd` (needs [metamedian](https://github.com/stmcg/metamedian)) |
 
-Example datasets (`binary_outcome` and `cont_outcome`) are included in
-the package.
+`bayesma_mv()` and `bayesma_long()` take long-format arm-level data (one row per study and arm, plus an outcome or time column). For multi-arm trials, `bayesma()` takes the same format with `arm_var`, `control` and `events`, `n`, `mean`, `sd` or `exposure`.
+
+Example datasets `binary_outcome` and `cont_outcome` are included in the
+package.
 
 ## Dependencies
 
-**Core**
-
 - [cmdstanr](https://mc-stan.org/cmdstanr/) +
-  [CmdStan](https://mc-stan.org/users/interfaces/cmdstan) — Stan
+  [CmdStan](https://mc-stan.org/users/interfaces/cmdstan): Stan
   interface for MCMC sampling
-
-**Modelling**
-
-- [posterior](https://mc-stan.org/posterior/) — MCMC summaries and draws
-- [loo](https://mc-stan.org/loo/) — leave-one-out cross-validation
-- [bridgesampling](https://cran.r-project.org/package=bridgesampling) —
-  Bayes factor computation
-- [distributional](https://pkg.mitchelloharawild.com/distributional/) —
-  prior distribution objects
-
-**Visualisation**
-
-- [ggplot2](https://ggplot2.tidyverse.org) — base plotting
-- [ggdist](https://mjskay.github.io/ggdist/) — posterior density
-  plotting
-- [patchwork](https://patchwork.data-imaginist.com) — multi-panel
-  figures
-- [bayesplot](https://mc-stan.org/bayesplot/) — posterior predictive
-  checks
-- [ggrepel](https://ggrepel.slowkow.com) — label positioning
-- [paletteer](https://emilhvitfeldt.github.io/paletteer/),
-  [RColorBrewer](https://cran.r-project.org/package=RColorBrewer) —
-  colour palettes
-- [fontawesome](https://rstudio.github.io/fontawesome/) — risk of bias
-  icons
-
-**Data manipulation**
-
+- [posterior](https://mc-stan.org/posterior/),
+  [loo](https://mc-stan.org/loo/),
+  [bayesplot](https://mc-stan.org/bayesplot/): draws, cross-validation
+  and diagnostic plots
+- [ggplot2](https://ggplot2.tidyverse.org),
+  [patchwork](https://patchwork.data-imaginist.com),
+  [gt](https://gt.rstudio.com): plots and tables
 - [dplyr](https://dplyr.tidyverse.org),
   [tidyr](https://tidyr.tidyverse.org),
   [purrr](https://purrr.tidyverse.org),
   [tibble](https://tibble.tidyverse.org),
-  [forcats](https://forcats.tidyverse.org) — tidyverse data tools
-- [stringr](https://stringr.tidyverse.org),
-  [glue](https://glue.tidyverse.org) — string handling
-- [scales](https://scales.r-lib.org) — axis and colour scale
-  transformations
-
-**Output**
-
-- [gt](https://gt.rstudio.com) — formatted summary tables
-- [cli](https://cli.r-lib.org), [rlang](https://rlang.r-lib.org) —
-  messages and tidy evaluation
-
-**Parallel**
-
-- [mirai](https://mirai.r-lib.org) — parallel MCMC chain execution
+  [stringr](https://stringr.tidyverse.org),
+  [glue](https://glue.tidyverse.org), [rlang](https://rlang.r-lib.org),
+  [cli](https://cli.r-lib.org): data handling, tidy evaluation and
+  messages
 
 ## Citation
 
@@ -438,8 +287,6 @@ bayesma builds on the excellent work of the [Stan](https://mc-stan.org)
 team and the broader R ecosystem, in particular
 [cmdstanr](https://mc-stan.org/cmdstanr/),
 [posterior](https://mc-stan.org/posterior/),
-[loo](https://mc-stan.org/loo/),
-[ggdist](https://mjskay.github.io/ggdist/),
-[tidybayes](https://mjskay.github.io/tidybayes/), and the
+[loo](https://mc-stan.org/loo/), and the
 [tidyverse](https://www.tidyverse.org). Without the collective effort of
 the Stan and R communities, bayesma would not be possible.
