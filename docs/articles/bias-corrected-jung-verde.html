@@ -5,22 +5,22 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Bias-adjusted models (Jung &amp; Aloe) • bayesma</title>
+<title>Bias-adjusted model using risk of bias (Jung &amp; Aloe 2026) • bayesma</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="bias-corrected-jung-verde_files/libs/quarto-html/popper.min.js"></script><script src="bias-corrected-jung-verde_files/libs/quarto-html/tippy.umd.min.js"></script><link href="bias-corrected-jung-verde_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="bias-corrected-jung-verde_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Bias-adjusted models (Jung &amp; Aloe)">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Bias-adjusted model using risk of bias (Jung &amp; Aloe 2026)">
 <meta property="og:image" content="https://blmoran.github.io/bayesma/logo.png">
 </head>
 <body>
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -129,7 +115,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Bias-adjusted models (Jung &amp; Aloe)</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Bias-adjusted model using risk of bias (Jung &amp; Aloe 2026)</h1>
 
 
 
@@ -145,82 +131,153 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>Publication bias and selection models address systematic inflation driven by the publication process. A different but equally important problem is <strong>within-study bias</strong>: some studies may report inflated effects due to methodological limitations (low risk-of-bias items, selective reporting, inadequate blinding) rather than because they were selectively published.</p>
-<p>Jung &amp; Aloe (2026) extend the bias-adjusted framework of Verde (2021) to handle this problem. The model assigns each study a latent bias indicator and estimates how much the bias inflates the reported effect, while still recovering a valid estimate of the true underlying effect from the unbiased component.</p>
-<p><strong>bayesma</strong> implements this model via <code><a href="../reference/bayesma.html">bayesma()</a></code> with <code>model = "jung_aloe"</code>.</p>
+<p>Publication bias and selection models address inflation caused by the publication process. A different problem is <strong>within-study bias</strong>: some studies report distorted effects because of methodological weaknesses (inadequate randomisation, lack of blinding, missing outcome data, selective reporting), whether or not they were selectively published.</p>
+<p>Systematic reviews already assess this with risk-of-bias tools such as RoB 2 or ROBINS-I. Jung &amp; Aloe (2026) adapt the bias-corrected model of Verde (2021) so that each study’s bias status is informed by its risk-of-bias rating, instead of being entirely latent.</p>
+<p><strong>bayesma</strong> fits this model with <code>model_type = "bc_jung"</code>. It shares its structure with the <a href="bias-adjusted-verde.html">Verde (2021) model</a> (<code>model_type = "bc_verde"</code>); read that article first for the model in detail.</p>
 </section><section class="level2"><h2 id="model-specification">Model specification<a class="anchor" aria-label="anchor" href="#model-specification"></a>
 </h2>
-<section class="level3"><h3 id="observation-model">Observation model<a class="anchor" aria-label="anchor" href="#observation-model"></a>
-</h3>
-<p>Each study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> has a latent bias indicator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">I_i \in \{0, 1\}</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">I_i = 1</annotation></semantics></math> means the study is biased. The observed effect is:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>I</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>θ</mi><mi>i</mi><mi>B</mi></msubsup><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-y_i \mid I_i \sim \mathcal{N}\!\left(\theta_i^B,\; s_i^2\right)
+<p>As in the Verde model, each study is either unbiased, with effect drawn from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{N}(\mu, \tau^2)</annotation></semantics></math>, or biased, with effect drawn from a shifted and more dispersed distribution:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>∼</mo><mi>𝒩</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mspace width="0.278em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>∼</mo><mi>𝒩</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>+</mo><mtext mathvariant="normal">sign</mtext><mo>⋅</mo><msub><mi>μ</mi><mi>β</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mi>/</mi><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+y_i \mid I_i = 0 \sim \mathcal{N}\!\left(\mu,\; \tau^2 + s_i^2\right), \qquad
+y_i \mid I_i = 1 \sim \mathcal{N}\!\left(\mu + \text{sign} \cdot \mu_\beta,\; \tau^2 / q_i + s_i^2\right)
 </annotation></semantics></math></p>
-<p>where the apparent effect under bias is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>θ</mi><mi>i</mi><mi>B</mi></msubsup><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>+</mo><msub><mi>I</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
-\theta_i^B = \theta_i + I_i \cdot \beta_i
-</annotation></semantics></math></p>
-<ul>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math> is the true study effect (what the study would have reported under ideal conditions).</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\beta_i</annotation></semantics></math> is the bias magnitude for study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> (zero for unbiased studies, positive for upwardly biased ones).</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math> is the binary bias indicator.</li>
-</ul></section><section class="level3"><h3 id="random-effects-structure">Random-effects structure<a class="anchor" aria-label="anchor" href="#random-effects-structure"></a>
-</h3>
-<p>True effects are exchangeable across studies:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mspace width="0.278em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
-</annotation></semantics></math></p>
-<p>Bias magnitudes are also treated as random:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>β</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>β</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>β</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>τ</mi><mi>β</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>μ</mi><mi>β</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
-\beta_i \mid \mu_\beta, \tau_\beta \sim \mathcal{N}(\mu_\beta,\; \tau_\beta^2), \quad \mu_\beta \geq 0
-</annotation></semantics></math></p>
-<p>The constraint <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>β</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_\beta \geq 0</annotation></semantics></math> encodes the assumption that bias inflates rather than deflates effects.</p>
-<p>Bias prevalence:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>∣</mo><mi>ϕ</mi><mo>∼</mo><mtext mathvariant="normal">Bernoulli</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>ϕ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>ϕ</mi><mo>∼</mo><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-I_i \mid \phi \sim \text{Bernoulli}(\phi), \qquad \phi \sim \text{Beta}(1,\; 4)
-</annotation></semantics></math></p>
-<p>The Beta(1, 4) prior places most prior mass on low bias prevalence, reflecting the assumption that most studies in a well-conducted systematic review are not severely biased.</p>
-</section><section class="level3"><h3 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
-</h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
-</annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>β</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Normal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>τ</mi><mi>β</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mu_\beta \sim \text{Half-Normal}(0,\; 0.5), \qquad \tau_\beta \sim \text{Half-Cauchy}(0,\; 0.5)
-</annotation></semantics></math></p>
-</section></section><section class="level2"><h2 id="incorporating-risk-of-bias-information">Incorporating risk-of-bias information<a class="anchor" aria-label="anchor" href="#incorporating-risk-of-bias-information"></a>
+<p>with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>∼</mo><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>ν</mi><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q_i \sim \text{Beta}(\nu, 1)</annotation></semantics></math>. The difference is how the bias indicator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>I</mi><mi>i</mi></msub><annotation encoding="application/x-tex">I_i</annotation></semantics></math> is determined. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math> the study’s overall risk-of-bias rating:</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Rating</th>
+<th>Bias status</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Low</td>
+<td>Unbiased: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">I_i = 0</annotation></semantics></math>
+</td>
+</tr>
+<tr class="even">
+<td>High (serious, critical)</td>
+<td>Biased: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>I</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">I_i = 1</annotation></semantics></math>
+</td>
+</tr>
+<tr class="odd">
+<td>Unclear (some concerns, moderate)</td>
+<td>Biased with probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">bias</mtext></msub><annotation encoding="application/x-tex">\pi_\text{bias}</annotation></semantics></math>
+</td>
+</tr>
+</tbody>
+</table>
+<p>So only the unclear studies contribute a mixture to the likelihood; low-risk studies inform <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> directly, and high-risk studies inform the bias parameters directly. This makes the model much better identified than the fully latent Verde model, at the cost of trusting the risk-of-bias assessment.</p>
+</section><section class="level2"><h2 id="risk-of-bias-ratings">Risk-of-bias ratings<a class="anchor" aria-label="anchor" href="#risk-of-bias-ratings"></a>
 </h2>
-<p>The key extension in Jung &amp; Aloe (2026) is that the bias indicator probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ϕ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\phi_i</annotation></semantics></math> can be informed by risk-of-bias assessments (e.g., from the Cochrane RoB 2 tool or INSPECT-SR). High-risk-of-bias studies receive a higher prior probability of being biased:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">logit</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ϕ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>α</mi><mo>+</mo><mi>γ</mi><mo>⋅</mo><msub><mtext mathvariant="normal">RoB</mtext><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
-\text{logit}(\phi_i) = \alpha + \gamma \cdot \text{RoB}_i
-</annotation></semantics></math></p>
-<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">RoB</mtext><mi>i</mi></msub><annotation encoding="application/x-tex">\text{RoB}_i</annotation></semantics></math> is a numeric risk-of-bias score for study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
-<span><span class="va">fit_jung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model      <span class="op">=</span> <span class="st">"jung_aloe"</span>,</span>
-<span>  rob_scores <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">rob_score</span>   <span class="co"># numeric RoB score per study</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Without <code>rob_scores</code>, all studies share the same <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> (Verde’s original formulation).</p>
+<p>Pass the overall rating column with <code>rob_var</code>. <strong>bayesma</strong> recognises these values (case-insensitive):</p>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Code</th>
+<th>Accepted values</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Low</td>
+<td>
+<code>"low"</code>, <code>0</code>
+</td>
+</tr>
+<tr class="even">
+<td>Unclear</td>
+<td>
+<code>"unclear"</code>, <code>"some concerns"</code>, <code>"some"</code>, <code>"moderate"</code>, <code>1</code>
+</td>
+</tr>
+<tr class="odd">
+<td>High</td>
+<td>
+<code>"high"</code>, <code>"serious"</code>, <code>"critical"</code>, <code>2</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>Any other value is an error. Domain-level ratings can be combined into an overall rating beforehand, e.g. with the worst-domain rule of RoB 2.</p>
+</section><section class="level2"><h2 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
+</h2>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Setting</th>
+<th>Default</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math></td>
+<td><code>mu_prior</code></td>
+<td><code>normal(0, 1)</code></td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math></td>
+<td><code>tau_prior</code></td>
+<td>
+<code>normal(0, 0.5)</code> (half-normal)</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>β</mi></msub><annotation encoding="application/x-tex">\mu_\beta</annotation></semantics></math></td>
+<td><code>bias_control$mu_beta_prior</code></td>
+<td>
+<code>normal(0, 1)</code> (half-normal)</td>
+</tr>
+<tr class="even">
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">bias</mtext></msub><annotation encoding="application/x-tex">\pi_\text{bias}</annotation></semantics></math> (unclear studies)</td>
+<td><code>bias_control$pi_prior</code></td>
+<td>
+<code>beta(1, 1)</code>, or elicited from <code>K</code>
+</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math></td>
+<td><code>bias_control$nu</code></td>
+<td>fixed at 0.5</td>
+</tr>
+</tbody>
+</table>
+<p>Instead of estimating <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">bias</mtext></msub><annotation encoding="application/x-tex">\pi_\text{bias}</annotation></semantics></math>, it can be fixed with <code>bias_control$p_unclear</code>, e.g. <code>p_unclear = 0.5</code> to treat an unclear rating as a coin flip. As in the Verde model, <code>bias_control$K</code> elicits a prior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">bias</mtext></msub><annotation encoding="application/x-tex">\pi_\text{bias}</annotation></semantics></math> from the number of studies at risk of bias (see <code><a href="../reference/elicit_bias_prior.html">elicit_bias_prior()</a></code>).</p>
+<p>The bias direction is set with <code>bias_control$direction</code>; by default it is the direction that exaggerates benefit.</p>
 </section><section class="level2"><h2 id="fitting-the-model">Fitting the model<a class="anchor" aria-label="anchor" href="#fitting-the-model"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
-<span><span class="co"># Without RoB scores (Verde 2021 version)</span></span>
-<span><span class="va">fit_verde</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, model <span class="op">=</span> <span class="st">"jung_aloe"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># With risk-of-bias scores (Jung &amp; Aloe 2026)</span></span>
-<span><span class="va">fit_jung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model      <span class="op">=</span> <span class="st">"jung_aloe"</span>,</span>
-<span>  rob_scores <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">rob_score</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_jung</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">fit_jung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"bc_jung"</span>, rob_var <span class="op">=</span> <span class="va">Overall</span><span class="op">)</span></span>
+<span><span class="va">fit_jung</span></span></code></pre></div>
+<p>With unclear studies treated as biased with probability 0.5:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_jung_half</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  model_type <span class="op">=</span> <span class="st">"bc_jung"</span>,</span>
+<span>  rob_var <span class="op">=</span> <span class="va">Overall</span>,</span>
+<span>  bias_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>p_unclear <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="key-estimands">Key estimands<a class="anchor" aria-label="anchor" href="#key-estimands"></a>
 </h2>
 <table class="table caption-top">
@@ -235,123 +292,67 @@ I_i \mid \phi \sim \text{Bernoulli}(\phi), \qquad \phi \sim \text{Beta}(1,\; 4)
 <tbody>
 <tr class="odd">
 <td><code>mu</code></td>
-<td>True pooled effect (bias-corrected)</td>
+<td>Bias-adjusted pooled effect (unbiased studies)</td>
 </tr>
 <tr class="even">
+<td><code>prediction</code></td>
+<td>Effect of a new, unbiased study</td>
+</tr>
+<tr class="odd">
 <td><code>tau</code></td>
-<td>Between-study heterogeneity in true effects</td>
-</tr>
-<tr class="odd">
-<td><code>phi</code></td>
-<td>Posterior probability of bias prevalence</td>
+<td>Heterogeneity among unbiased studies</td>
 </tr>
 <tr class="even">
-<td><code>mu_beta</code></td>
-<td>Mean bias magnitude across biased studies</td>
+<td>Biased-component mean</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><mtext mathvariant="normal">sign</mtext><mo>⋅</mo><msub><mi>μ</mi><mi>β</mi></msub></mrow><annotation encoding="application/x-tex">\mu + \text{sign} \cdot \mu_\beta</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
-<td><code>tau_beta</code></td>
-<td>Between-study variation in bias magnitudes</td>
+<td>Mean bias (mu_beta)</td>
+<td>Average shift of biased studies</td>
 </tr>
 <tr class="even">
-<td><code>gamma</code></td>
-<td>Log-odds increase in bias probability per unit RoB (if RoB scores supplied)</td>
+<td>Pr(biased | unclear RoB)</td>
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mtext mathvariant="normal">bias</mtext></msub><annotation encoding="application/x-tex">\pi_\text{bias}</annotation></semantics></math> (when estimated)</td>
+</tr>
+<tr class="odd">
+<td>Effective unbiased studies (N+)</td>
+<td>Expected number of unbiased studies</td>
+</tr>
+<tr class="even">
+<td>Pr(|mu_beta| &gt; 2 tau)</td>
+<td>Diagnostic for well-separated components</td>
 </tr>
 </tbody>
 </table>
-<p>The posterior for <code>mu</code> is the primary quantity of interest: it estimates the pooled true effect after removing the contribution of study-level bias.</p>
+<p>Each study’s posterior probability of being biased (0 for low risk, 1 for high risk) is in the <code>pr_bias</code> column of <code>fit_jung$forest_df</code>.</p>
 </section><section class="level2"><h2 id="comparing-with-the-uncorrected-model">Comparing with the uncorrected model<a class="anchor" aria-label="anchor" href="#comparing-with-the-uncorrected-model"></a>
 </h2>
+<p>Report the bias-adjusted estimate alongside the unadjusted one:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
-<span><span class="va">fit_re</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
-<span><span class="va">fit_jung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, model <span class="op">=</span> <span class="st">"jung_aloe"</span>, rob_scores <span class="op">=</span> <span class="va">data</span><span class="op">$</span><span class="va">rob_score</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">fit_re</span>, <span class="va">fit_jung</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Random-effects"</span>, <span class="st">"Jung &amp; Aloe"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>A downward shift in <code>mu</code> from the standard RE model to the bias-adjusted model indicates that within-study bias is inflating the naive pooled estimate.</p>
-</section><section class="level2"><h2 id="integration-with-inspect-sr">Integration with INSPECT-SR<a class="anchor" aria-label="anchor" href="#integration-with-inspect-sr"></a>
-</h2>
-<p><strong>bayesma</strong> integrates with INSPECT-SR assessments. Risk-of-bias scores from <code><a href="../reference/inspect_sr.html">inspect_sr()</a></code> can be passed directly:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
-<span><span class="va">rob</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/inspect_sr.html">inspect_sr</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
-<span><span class="va">fit_jung</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, model <span class="op">=</span> <span class="st">"jung_aloe"</span>, rob_scores <span class="op">=</span> <span class="va">rob</span><span class="op">$</span><span class="va">rob_score</span><span class="op">)</span></span></code></pre></div>
-<p>See <a href="inspect_sr.html">INSPECT-SR Assessment</a> for details on computing <code>rob_score</code>.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/bayesma_table.html">bayesma_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/bayesma_table.html">bayesma_table</a></span><span class="op">(</span><span class="va">fit_jung</span><span class="op">)</span></span></code></pre></div>
+<p>A shift in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> towards the null from the standard model to the bias-adjusted model indicates that studies at risk of bias inflate the naive pooled estimate. Predictive model comparison is not a good guide here: the two models answer different questions, and a model that reproduces biased data well is not thereby a better estimate of the unbiased effect.</p>
 </section><section class="level2"><h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
 <ul>
-<li>The model requires informative priors on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> (or per-study RoB scores) to identify the bias component. Without any prior information about bias prevalence, the bias parameters are weakly identified.</li>
-<li>The assumption <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta_i \geq 0</annotation></semantics></math> (upward bias) should be checked against subject-matter knowledge. Downward bias (e.g., measurement attenuation) requires setting <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>β</mi></msub><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_\beta \leq 0</annotation></semantics></math>.</li>
-<li>The model assumes that the bias process is independent of the true effect. This may not hold if more biased studies are conducted precisely when true effects are small.</li>
-</ul></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+<li>The model is only as good as the risk-of-bias assessment. Misclassified studies, particularly high-risk studies that are in fact unbiased, distort the estimate.</li>
+<li>Bias is assumed to act in one known direction. Check <code>bias_control$direction</code> against subject-matter knowledge.</li>
+<li>With few low-risk studies, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> rests on very little data, and its posterior will be wide. That is an honest reflection of the evidence.</li>
+<li>Bias status is assumed to be independent of the true effect.</li>
+</ul></section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
 </h2>
-<p>Verde PE (2021). A bias-corrected meta-analysis model for combining studies of different types and quality. <em>Biometrical Journal</em>, 63(2), 406–422.</p>
-<p>Jung Y, Aloe AM (2026). Bayesian bias-adjusted meta-analysis with risk-of-bias information. <em>Research Synthesis Methods</em>.</p>
-</section><section class="level2"><h2 id="stan-code">Stan Code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
-</h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; N;</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; K;</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; D;</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] y;</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N] se;</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">matrix</span>[N, D] R;              <span class="co">// domain-specific RoB indicators</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">array</span>[N] <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; study;</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu;</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; tau;</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[D] xi;</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; sigma_b;</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] z_theta;</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] z_b;</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] u_theta  = tau * z_theta;</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] b_mean   = R * xi;</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] b        = b_mean + sigma_b * z_b;</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(mu      | <span class="dv">0</span>, <span class="dv">1</span>);</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> cauchy_lpdf(tau     | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(xi      | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(sigma_b | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> std_normal_lpdf(z_theta);</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> std_normal_lpdf(z_b);</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(y | mu + u_theta[study] + b, se);</span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> b_Intercept  = mu;</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[D] b_xi    = xi;</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The Stan program is the same as for the <a href="bias-adjusted-verde.html#stan-code">Verde model</a>; only the data differ. <code>rob[i]</code> holds the coded rating (0, 1 or 2), and <code>bc_loglik()</code> uses the unbiased density for <code>rob == 0</code>, the biased density for <code>rob == 2</code>, and the mixture for <code>rob == 1</code>. With <code>p_unclear</code> set, <code>pi_bias</code> is passed as data instead of being a parameter.</p>
 </section><section class="level2"><h2 id="parameterisation">Parameterisation<a class="anchor" aria-label="anchor" href="#parameterisation"></a>
 </h2>
-<ul>
-<li>
-<code>R * xi</code> is a matrix-vector product: <code>b_mean[i] = sum_d R[i,d] * xi[d]</code>.</li>
-<li>A positive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\xi_d</annotation></semantics></math> means high risk on domain <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> is associated with upward bias.</li>
-<li>
-<code>b_xi</code> in <code>generated quantities</code> provides the posterior for each domain coefficient.</li>
-<li>Both <code>z_theta</code> (study-level true effects) and <code>z_b</code> (study-level biases) use the non-centred parameterisation for efficient sampling.</li>
-</ul></section><section class="level2"><h2 id="known-sampling-difficulties">Known Sampling Difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
+<p>As for the Verde model: study effects are integrated out, bias indicators are marginalised, and the bias direction is supplied as data so that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>β</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu_\beta \geq 0</annotation></semantics></math> is identified.</p>
+</section><section class="level2"><h2 id="known-sampling-difficulties">Known sampling difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
-<p>Same as the Verde (2021) model. With many RoB domains (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>&gt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">D &gt; 5</annotation></semantics></math>) relative to studies (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>), the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\xi_d</annotation></semantics></math> are weakly identified. Consider a group-level prior (horseshoe or regularised horseshoe) on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ξ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\xi_d</annotation></semantics></math> for shrinkage towards zero.</p>
-</section><section class="level2"><h2 id="how-bayesma-calls-this-model">How bayesma calls this model<a class="anchor" aria-label="anchor" href="#how-bayesma-calls-this-model"></a>
+<p>The model is usually better behaved than the Verde model, because the low- and high-risk studies anchor the two components. Problems arise when there are no low-risk studies (nothing anchors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>) or no high- or unclear-risk studies (nothing informs the bias). <strong>bayesma</strong> warns when a bias model is fitted to fewer than 10 studies.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model_type      <span class="op">=</span> <span class="st">"bias_corrected"</span>,</span>
-<span>  bias_source     <span class="op">=</span> <span class="st">"jung_aloe_2026"</span>,</span>
-<span>  rob_domain_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rob_randomisation"</span>, <span class="st">"rob_deviations"</span>,</span>
-<span>                      <span class="st">"rob_missing"</span>, <span class="st">"rob_measurement"</span>, <span class="st">"rob_selection"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>rob_domain_cols</code> names the binary RoB domain columns. Each should be coded 0 (low risk) or 1 (high risk).</p>
+<p>Jung Y, Aloe AM (2026). Domain-specific bias adjustment in Bayesian meta-analysis. <em>Research Synthesis Methods</em>.</p>
+<p>Verde PE (2021). A bias-corrected meta-analysis model for combining studies of different types and quality. <em>Biometrical Journal</em>, 63(8), 1618–1640.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -445,7 +446,7 @@ I_i \mid \phi \sim \text{Bernoulli}(\phi), \qquad \phi \sim \text{Beta}(1,\; 4)
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

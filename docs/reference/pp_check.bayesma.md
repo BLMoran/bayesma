@@ -1,14 +1,28 @@
-# Posterior Predictive Check for bayesma Objects
+# Posterior predictive checks
 
-Produces a posterior predictive check plot comparing observed data to
-replicated datasets drawn from the posterior predictive distribution.
-Mimics the interface of
-[`brms::pp_check()`](https://mc-stan.org/bayesplot/reference/pp_check.html).
+Compares observed arm- or study-level data with replicated data drawn
+from the posterior predictive distribution, using 'bayesplot'.
 
 ## Usage
 
 ``` r
-pp_check.bayesma(object, type = "dens_overlay", ndraws = 100, ...)
+# S3 method for class 'bayesma'
+pp_check(
+  object,
+  type = c("dens_overlay", "ecdf_overlay", "intervals", "stat"),
+  ndraws = 50,
+  stat = "mean",
+  ...
+)
+
+# S3 method for class 'bayesma_multi'
+pp_check(
+  object,
+  type = c("dens_overlay", "ecdf_overlay", "intervals", "stat"),
+  ndraws = 50,
+  stat = "mean",
+  ...
+)
 ```
 
 ## Arguments
@@ -19,30 +33,48 @@ pp_check.bayesma(object, type = "dens_overlay", ndraws = 100, ...)
 
 - type:
 
-  Character. Plot type passed to `bayesplot::ppc_*`. One of
-  `"dens_overlay"` (default), `"hist"`, `"stat"`, `"scatter"`, `"bars"`
-  (discrete only), `"ecdf_overlay"`, `"ribbon"`.
+  Type of check: `"dens_overlay"`, `"ecdf_overlay"`, `"intervals"` (per
+  study) or `"stat"`.
 
 - ndraws:
 
-  Number of posterior draws to use. Default 100.
+  Number of replicated datasets to overlay.
+
+- stat:
+
+  Summary statistic for `type = "stat"`.
 
 - ...:
 
-  Additional arguments passed to the underlying `bayesplot::ppc_*`
-  function.
+  Passed to the underlying `bayesplot::ppc_*()` function.
 
 ## Value
 
-A `ggplot` object.
+A ggplot object.
+
+## See also
+
+[`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md).
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- bayesma(data, likelihood = "binomial", ...)
+# \donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 pp_check(fit)
-pp_check(fit, type = "stat", stat = "mean")
-pp_check(fit, type = "scatter")
-} # }
+
+pp_check(fit, type = "intervals")
+
+# }
 ```

@@ -5,22 +5,22 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Mixture model (Maier) • bayesma</title>
+<title>Meta-analytic mixture model (Maier) • bayesma</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="mixture-model-maier_files/libs/quarto-html/popper.min.js"></script><script src="mixture-model-maier_files/libs/quarto-html/tippy.umd.min.js"></script><link href="mixture-model-maier_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="mixture-model-maier_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Mixture model (Maier)">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Meta-analytic mixture model (Maier)">
 <meta property="og:image" content="https://blmoran.github.io/bayesma/logo.png">
 </head>
 <body>
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -129,7 +115,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Mixture model (Maier)</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Meta-analytic mixture model (Maier)</h1>
 
 
 
@@ -145,94 +131,35 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>The mixture model approach to publication bias adjustment (Maier et al., 2023, <em>metamix</em>) models the observed distribution of effects as a mixture of two components: studies reporting genuine effects and studies reflecting publication-bias-inflated estimates.</p>
-<p>Unlike selection weight models (which reweight existing studies) or PET-PEESE (which adjusts via regression), the mixture model directly represents the two-population structure hypothesised under publication bias: a component of unbiased studies and a component of overestimates that survived the selection filter.</p>
+<p>The meta-analytic mixture model of Maier (2025), as implemented in the <em>metamix</em> R package, describes the distribution of effects as a mixture of several normal components, each with its own mean and heterogeneity. It addresses two questions that a single random-effects distribution cannot:</p>
+<ul>
+<li>
+<strong>Are there distinct groups of studies?</strong> For example, a group with a large effect and a group with no effect, as can happen when an intervention works only in some settings, or when some studies are flawed.</li>
+<li>
+<strong>How do these groups interact with publication bias?</strong> The mixture can be combined with a step-function selection model, so that “a group of large effects” and “selective publication of large effects” are modelled together rather than confused.</li>
+</ul>
+<p><strong>bayesma</strong> fits this model with <code>model_type = "mixture"</code>.</p>
 </section><section class="level2"><h2 id="model-specification">Model specification<a class="anchor" aria-label="anchor" href="#model-specification"></a>
 </h2>
-<p>Each study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is assigned latent membership <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">z_i \in \{0, 1\}</annotation></semantics></math>:</p>
-<ul>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_i = 0</annotation></semantics></math>: study draws from the unbiased distribution</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">z_i = 1</annotation></semantics></math>: study draws from the biased distribution</li>
-</ul>
-<p>The likelihood is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><msub><mi>σ</mi><mi>θ</mi></msub><mo>,</mo><msub><mi>μ</mi><mi>b</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>b</mi></msub><mo>,</mo><msub><mi>π</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>π</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>θ</mi><mo>,</mo><msubsup><mi>σ</mi><mi>θ</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>π</mi><mi>b</mi></msub><mo>⋅</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>b</mi></msub><mo>,</mo><msubsup><mi>σ</mi><mi>b</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \mathcal{N}(y_i \mid \theta, \sigma_\theta^2 + s_i^2) + \pi_b \cdot \mathcal{N}(y_i \mid \mu_b, \sigma_b^2 + s_i^2)
+<p>With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> components, study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> belongs to component <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> with probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>m</mi></msub><annotation encoding="application/x-tex">w_m</annotation></semantics></math>, and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>∼</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>w</mi><mi>m</mi></msub><mspace width="0.167em"></mspace><mi>𝒩</mi><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>m</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+y_i \sim \sum_{m=1}^{M} w_m\, \mathcal{N}\!\left(\mu_m,\; \tau_m^2 + s_i^2\right)
 </annotation></semantics></math></p>
-<p>where:</p>
-<ul>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> is the true pooled effect (unbiased component mean)</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>θ</mi></msub><annotation encoding="application/x-tex">\sigma_\theta</annotation></semantics></math> is the true between-study heterogeneity (unbiased component SD)</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>b</mi></msub><mo>&gt;</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mu_b &gt; \theta</annotation></semantics></math> is the mean of the biased component (constrained to exceed the true effect)</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\sigma_b</annotation></semantics></math> is the SD of the biased component</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> is the probability that a published study belongs to the biased component</li>
-</ul>
-<p>The constraint <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>b</mi></msub><mo>&gt;</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mu_b &gt; \theta</annotation></semantics></math> encodes the assumption that publication bias inflates effects upward (positive direction). For negative effects, the constraint is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>b</mi></msub><mo>&lt;</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\mu_b &lt; \theta</annotation></semantics></math>.</p>
-</section><section class="level2"><h2 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
-</h2>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>σ</mi><mi>θ</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\theta \sim \mathcal{N}(0, 1), \qquad \sigma_\theta \sim \text{Half-Cauchy}(0, 0.5)
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\mu_m</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\tau_m</annotation></semantics></math> are the mean and heterogeneity of component <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>. The components are ordered by their means, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>μ</mi><mn>2</mn></msub><mo>&lt;</mo><mi>…</mi><mo>&lt;</mo><msub><mi>μ</mi><mi>M</mi></msub></mrow><annotation encoding="application/x-tex">\mu_1 &lt; \mu_2 &lt; \dots &lt; \mu_M</annotation></semantics></math>, which identifies them (no label switching).</p>
+<p>With selection switched on (<code>bias_control$selection = TRUE</code>), each component’s density is replaced by its selected version, as in the <a href="selection-models-copas-weightfunction.html">step-function selection model</a>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>μ</mi><mi>m</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><msub><mi>ω</mi><mrow><mi>j</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ω</mi><mi>j</mi></msub><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∈</mo><mrow><mtext mathvariant="normal">interval </mtext><mspace width="0.333em"></mspace></mrow><mi>j</mi><mo>∣</mo><msub><mi>μ</mi><mi>m</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>m</mi></msub><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+f_m(y_i) = \frac{\mathcal{N}(y_i \mid \mu_m,\; \tau_m^2 + s_i^2)\; \omega_{j(i)}}{\sum_j \omega_j \Pr(y \in \text{interval } j \mid \mu_m, \tau_m, s_i)}
 </annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>b</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>+</mo><msub><mi>δ</mi><mi>b</mi></msub><mo>,</mo><msubsup><mi>σ</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>δ</mi><mi>b</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Normal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mu_b \sim \mathcal{N}(\theta + \delta_b, \sigma_b^2), \quad \delta_b \sim \text{Half-Normal}(0, 0.5)
+<p>The weights <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>m</mi></msub><annotation encoding="application/x-tex">w_m</annotation></semantics></math> then describe the <em>published</em> studies, and <strong>bayesma</strong> also reports the weights before selection.</p>
+<section class="level3"><h3 id="overall-effect">Overall effect<a class="anchor" aria-label="anchor" href="#overall-effect"></a>
+</h3>
+<p>The mixture’s overall mean and SD,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><munder><mo>∑</mo><mi>m</mi></munder><msub><mi>w</mi><mi>m</mi></msub><msub><mi>μ</mi><mi>m</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mi>m</mi></munder><msub><mi>w</mi><mi>m</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>τ</mi><mi>m</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>μ</mi><mi>m</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\mu = \sum_m w_m \mu_m, \qquad \tau = \sqrt{\sum_m w_m (\tau_m^2 + \mu_m^2) - \mu^2}
 </annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>b</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>π</mi><mi>b</mi></msub><mo>∼</mo><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\sigma_b \sim \text{Half-Cauchy}(0, 0.5), \qquad \pi_b \sim \text{Beta}(1, 4)
-</annotation></semantics></math></p>
-<p>The <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Beta}(1, 4)</annotation></semantics></math> prior on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> assigns prior mass primarily to small proportions of biased studies, encoding the assumption that most published studies are genuine.</p>
-</section><section class="level2"><h2 id="key-estimands">Key estimands<a class="anchor" aria-label="anchor" href="#key-estimands"></a>
+<p>are reported as <code>mu</code> and <code>tau</code> (using the pre-selection weights when there is selection). They summarise the whole distribution of effects, but with well-separated components the component means are usually more informative than their average.</p>
+</section></section><section class="level2"><h2 id="priors-and-settings">Priors and settings<a class="anchor" aria-label="anchor" href="#priors-and-settings"></a>
 </h2>
-<ul>
-<li>
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></strong>: The bias-corrected pooled effect, estimated from the unbiased component only.</li>
-<li>
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math></strong>: The posterior probability that a typical published study is drawn from the biased component.</li>
-<li>
-<strong>Mixture-averaged effect</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>π</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>θ</mi><mo>+</mo><msub><mi>π</mi><mi>b</mi></msub><msub><mi>μ</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">(1 - \pi_b)\theta + \pi_b \mu_b</annotation></semantics></math> — the effect that would be estimated by a naive meta-analysis ignoring the mixture structure.</li>
-</ul></section><section class="level2"><h2 id="fitting-the-mixture-model">Fitting the mixture model<a class="anchor" aria-label="anchor" href="#fitting-the-mixture-model"></a>
-</h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model_type   <span class="op">=</span> <span class="st">"mixture_model"</span>,</span>
-<span>  p_bias_prior <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">beta</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_mix</span><span class="op">)</span></span></code></pre></div>
-</section><section class="level2"><h2 id="interpreting-results">Interpreting results<a class="anchor" aria-label="anchor" href="#interpreting-results"></a>
-</h2>
-<p>The posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> quantifies the evidence for a biased subpopulation. A 95% credible interval for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> that excludes zero provides evidence for the existence of biased studies. The posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math> provides the bias-corrected estimate.</p>
-<table class="table caption-top">
-<thead><tr class="header">
-<th>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> posterior median</th>
-<th>Interpretation</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>0.05</mn></mrow><annotation encoding="application/x-tex">&lt; 0.05</annotation></semantics></math></td>
-<td>Little evidence of a biased component</td>
-</tr>
-<tr class="even">
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.05</mn><annotation encoding="application/x-tex">0.05</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.20</mn><annotation encoding="application/x-tex">0.20</annotation></semantics></math>
-</td>
-<td>Moderate evidence; some inflation likely</td>
-</tr>
-<tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0.20</mn></mrow><annotation encoding="application/x-tex">&gt; 0.20</annotation></semantics></math></td>
-<td>Strong evidence; substantial proportion of biased studies</td>
-</tr>
-</tbody>
-</table></section><section class="level2"><h2 id="comparison-with-selection-models">Comparison with selection models<a class="anchor" aria-label="anchor" href="#comparison-with-selection-models"></a>
-</h2>
-<p>The mixture model and selection weight models (Vevea-Hedges, Copas) approach the same problem from different angles:</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 33%">
@@ -240,99 +167,170 @@ p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \m
 <col style="width: 33%">
 </colgroup>
 <thead><tr class="header">
-<th>Aspect</th>
-<th>Mixture model</th>
-<th>Selection model</th>
+<th>Parameter</th>
+<th>Setting</th>
+<th>Default</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Mechanism</td>
-<td>Latent two-population structure</td>
-<td>Reweighting by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value or precision</td>
+<td>Component means <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\mu_m</annotation></semantics></math>
+</td>
+<td><code>mu_prior</code></td>
+<td>
+<code>normal(0, 1)</code> for each</td>
 </tr>
 <tr class="even">
-<td>Estimand</td>
-<td>Effect in unbiased component</td>
-<td>Effect corrected for reweighting</td>
+<td>Component SDs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\tau_m</annotation></semantics></math>
+</td>
+<td><code>tau_prior</code></td>
+<td>
+<code>normal(0, 0.5)</code> (half-normal) for each</td>
 </tr>
 <tr class="odd">
-<td>Assumption</td>
-<td>Biased studies inflate effect magnitude</td>
-<td>Studies selected with prob <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">w(p_i)</annotation></semantics></math>
+<td>Weights <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
 </td>
+<td><code>bias_control$dirichlet_alpha</code></td>
+<td>Dirichlet(1, …, 1)</td>
 </tr>
 <tr class="even">
+<td>Number of components</td>
+<td><code>bias_control$components</code></td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Gaps between means</td>
 <td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> requirement</td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k \geq 10</annotation></semantics></math></td>
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">k \geq 5</annotation></semantics></math></td>
+<code>bias_control$gap_prior</code>, <code>gap_min</code>
+</td>
+<td>no extra prior; minimum gap 0</td>
+</tr>
+<tr class="even">
+<td>Selection</td>
+<td><code>bias_control$selection</code></td>
+<td><code>FALSE</code></td>
+</tr>
+<tr class="odd">
+<td>Selection settings</td>
+<td>
+<code>steps</code>, <code>sides</code>, <code>omega</code>, <code>direction</code>
+</td>
+<td>as for <code>model_type = "selection"</code>
+</td>
 </tr>
 </tbody>
 </table>
-<p>When selection is primarily <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value based, selection models are better theoretically motivated. When the selection mechanism is unknown or involves factors beyond significance, the mixture model is more agnostic.</p>
+<p>A positive <code>gap_min</code> forces the components apart, which helps when two components with nearly equal means make the posterior hard to sample. A <code>gap_prior</code> (e.g. <code>"normal(0, 0.5)"</code>) adds a prior on the gaps between successive means.</p>
+</section><section class="level2"><h2 id="fitting-the-mixture-model">Fitting the mixture model<a class="anchor" aria-label="anchor" href="#fitting-the-mixture-model"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_mix</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"mixture"</span><span class="op">)</span></span>
+<span><span class="va">fit_mix</span></span></code></pre></div>
+<p>With selection:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_mix_sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>,</span>
+<span>  model_type <span class="op">=</span> <span class="st">"mixture"</span>,</span>
+<span>  bias_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>selection <span class="op">=</span> <span class="cn">TRUE</span>, steps <span class="op">=</span> <span class="fl">0.025</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>With three components:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_mix3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"mixture"</span>, bias_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>components <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</section><section class="level2"><h2 id="interpreting-results">Interpreting results<a class="anchor" aria-label="anchor" href="#interpreting-results"></a>
+</h2>
+<p>The printed fit and <code><a href="../reference/bayesma_table.html">bayesma_table()</a></code> report <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> for the whole mixture, then for each component its weight (and pre-selection weight, with selection), mean and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>m</mi></msub><annotation encoding="application/x-tex">\tau_m</annotation></semantics></math>, and the selection weights when selection is on.</p>
+<p>Each study’s most probable component and the probability of that assignment are in the <code>component</code> and <code>pr_component</code> columns of <code>fit_mix$forest_df</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_mix</span><span class="op">$</span><span class="va">forest_df</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">component</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Author</span>, <span class="va">Year</span>, <span class="va">component</span>, <span class="va">pr_component</span><span class="op">)</span></span></code></pre></div>
+<p>Studies that fall clearly into one component are a starting point for finding the study characteristics that separate the groups, which can then be tested with <a href="meta-regression.html">meta-regression</a>.</p>
+</section><section class="level2"><h2 id="choosing-the-number-of-components">Choosing the number of components<a class="anchor" aria-label="anchor" href="#choosing-the-number-of-components"></a>
+</h2>
+<p>Fit the model with different numbers of components (one component is the standard random-effects model, or the selection model with selection on) and compare them with leave-one-study-out cross-validation:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span>one <span class="op">=</span> <span class="va">fit</span>, two <span class="op">=</span> <span class="va">fit_mix</span>, three <span class="op">=</span> <span class="va">fit_mix3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/compare_table.html">compare_table</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span></code></pre></div>
+<p>Prefer fewer components unless more components clearly predict better. With small meta-analyses, a second component is rarely identified.</p>
+</section><section class="level2"><h2 id="comparison-with-other-models">Comparison with other models<a class="anchor" aria-label="anchor" href="#comparison-with-other-models"></a>
+</h2>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Model</th>
+<th>What it assumes</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>re_dist = "two_cluster"</code></td>
+<td>Two clusters with a common within-cluster SD; overall mean and SD still <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+</td>
+</tr>
+<tr class="even">
+<td><code>model_type = "mixture"</code></td>
+<td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> components with their own means and SDs; optional selection</td>
+</tr>
+<tr class="odd">
+<td><code>model_type = "outlier"</code></td>
+<td>Two components with the same mean; outliers have a larger SD</td>
+</tr>
+<tr class="even">
+<td><code>model_type = "selection"</code></td>
+<td>One component with selection</td>
+</tr>
+</tbody>
+</table>
+<p>The two-cluster distribution is the more parsimonious way to describe bimodal heterogeneity; the mixture model is more flexible and is the one to use when selection must be modelled alongside the groups.</p>
 </section><section class="level2"><h2 id="prior-sensitivity">Prior sensitivity<a class="anchor" aria-label="anchor" href="#prior-sensitivity"></a>
 </h2>
-<p>The mixture model is sensitive to the prior on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math>. A sensitivity analysis comparing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Beta}(1, 1)</annotation></semantics></math> (uniform) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Beta</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>9</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Beta}(1, 9)</annotation></semantics></math> (strong prior towards no bias) is recommended.</p>
-</section><section class="level2"><h2 id="stan-code">Stan Code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
+<p>With few studies the component parameters are weakly identified and depend on their priors. Check how the component means and weights change with a different <code>tau_prior</code>, <code>dirichlet_alpha</code> or <code>gap_min</code>.</p>
+</section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; N;</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] y;</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N] se;</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> theta;</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; sigma_theta;</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; delta_b;</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; sigma_b;</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>, <span class="kw">upper</span>=<span class="dv">1</span>&gt; pi_b;</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu_b = theta + delta_b;</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(theta       | <span class="dv">0</span>, <span class="dv">1</span>);</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> cauchy_lpdf(sigma_theta | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(delta_b     | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> cauchy_lpdf(sigma_b     | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> beta_lpdf(pi_b          | <span class="dv">1</span>, <span class="dv">4</span>);</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span>:N) {</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target +=</span> log_mix(</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>      pi_b,</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      normal_lpdf(y[i] | mu_b,   sqrt(square(sigma_b)     + square(se[i]))),</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>      normal_lpdf(y[i] | theta,  sqrt(square(sigma_theta) + square(se[i])))</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    );</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> b_Intercept = theta;</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> b_mu_b      = mu_b;</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> b_pi_b      = pi_b;</span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The model block for two components without selection (<code>stan_code(fit_mix)</code>). The model shares its engine with the selection and outlier models; <code>comp_logp()</code> returns each component’s (selected, when selection is on) log density for a study:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu1;                              <span class="co">// smallest component mean</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=gap_min&gt;[M - <span class="dv">1</span>] mu_gap;   <span class="co">// gaps between ordered means</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[M] tau_k;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">simplex</span>[M] w_k;                        <span class="co">// mixing weights (published studies)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[M] mu_k;</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[J + <span class="dv">1</span>] omega = rep_vector(<span class="dv">1</span>, J + <span class="dv">1</span>);</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  mu_k[<span class="dv">1</span>] = mu1;</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (m <span class="cf">in</span> <span class="dv">2</span>:M) mu_k[m] = mu_k[m - <span class="dv">1</span>] + mu_gap[m - <span class="dv">1</span>];</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  mu_k ~ normal(<span class="dv">0</span>, <span class="dv">1</span>);</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  tau_k ~ normal(<span class="dv">0</span>, <span class="fl">0.5</span>);</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  w_k ~ dirichlet(rep_vector(<span class="dv">1</span>, M));</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span>:S) {</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target +=</span> log_sum_exp(comp_logp(y[i], se[i], I[i], mu_k, tau_k, w_k, zc, omega, two_sided, sel_sign));</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </section><section class="level2"><h2 id="parameterisation">Parameterisation<a class="anchor" aria-label="anchor" href="#parameterisation"></a>
 </h2>
-<ul>
-<li>
-<code>delta_b = mu_b - theta</code> is constrained positive, enforcing the assumption that biased studies overestimate the true effect. This eliminates one of the two label-switching modes.</li>
-<li>
-<code>log_mix()</code> marginalises over the latent component assignment <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>i</mi></msub><annotation encoding="application/x-tex">z_i</annotation></semantics></math>, allowing continuous sampling.</li>
-<li>The <code>Beta(1, 4)</code> prior on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> encodes a prior expectation that the majority of published studies are unbiased.</li>
-</ul></section><section class="level2"><h2 id="known-sampling-difficulties">Known Sampling Difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
+<p>The component means are built as the smallest mean plus positive gaps, so they are ordered by construction. Component membership is marginalised with <code>log_sum_exp()</code>, and the posterior probability of each study’s membership is computed in generated quantities.</p>
+</section><section class="level2"><h2 id="known-sampling-difficulties">Known sampling difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
-<p>The mixture constraint <code>mu_b &gt; theta</code> removes one label-switching mode but the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\sigma_b</annotation></semantics></math> can still be multimodal when the two components are not well-separated. Use <code>adapt_delta = 0.99</code>, inspect per-chain posteriors, and report the sensitivity to the prior on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\pi_b</annotation></semantics></math>.</p>
-</section><section class="level2"><h2 id="how-bayesma-calls-this-model">How bayesma calls this model<a class="anchor" aria-label="anchor" href="#how-bayesma-calls-this-model"></a>
-</h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model_type   <span class="op">=</span> <span class="st">"mixture_model"</span>,</span>
-<span>  p_bias_prior <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">beta</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<p>Mixtures are among the hardest posteriors to sample. Two components with nearly equal means, or a component with almost no weight, produce flat, ridge-shaped posteriors. <strong>bayesma</strong> starts the chains from data-based initial values, which avoids most early problems. If <code><a href="../reference/diagnostics.html">diagnostics()</a></code> reports divergences or high <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math>, increase <code>adapt_delta</code>, set a positive <code>gap_min</code>, or reduce the number of components.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -426,7 +424,7 @@ p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \m
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

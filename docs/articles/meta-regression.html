@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -164,7 +150,7 @@ y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 <p>where:</p>
 <ul>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> is the intercept (effect when all moderators are at their reference values)</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> is the intercept: the effect when continuous moderators are at their means and factors at their reference levels</li>
 <li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> is the moderating effect of variable <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
 </li>
@@ -172,49 +158,57 @@ y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is the residual between-study heterogeneity unexplained by the moderators</li>
 </ul>
 <p>Priors:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mi>j</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mu \sim \mathcal{N}(0, 1), \qquad \beta_j \sim \mathcal{N}(0, 0.5), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>β</mi><mi>j</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>∼</mo><mtext mathvariant="normal">Half-Normal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu \sim \mathcal{N}(0, 1), \qquad \beta_j \sim \mathcal{N}(0, 1), \qquad \tau \sim \text{Half-Normal}(0, 0.5)
 </annotation></semantics></math></p>
-<p>The default <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> prior is weakly informative. Domain-specific priors can be specified via <code>beta_priors</code>.</p>
+<p>The same <code>beta_prior</code> applies to every coefficient. Because continuous moderators are scaled to unit SD by default, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathcal{N}(0, 1)</annotation></semantics></math> is a weakly informative prior on the change in effect per SD of the moderator.</p>
 </section><section class="level2"><h2 id="fitting-meta-regression">Fitting meta-regression<a class="anchor" aria-label="anchor" href="#fitting-meta-regression"></a>
 </h2>
+<p><code><a href="../reference/bayesma_mreg.html">bayesma_mreg()</a></code> takes the moderators as a one-sided formula in <code>mods</code>. Everything else is passed to <code><a href="../reference/bayesma.html">bayesma()</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_mr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_reg.html">meta_reg</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  formula     <span class="op">=</span> <span class="op">~</span> <span class="va">intervention_duration</span> <span class="op">+</span> <span class="va">mean_age</span> <span class="op">+</span> <span class="va">risk_of_bias</span>,</span>
-<span>  model_type  <span class="op">=</span> <span class="st">"random_effect"</span>,</span>
-<span>  center      <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  scale       <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>The <code>formula</code> argument uses standard R formula syntax. <code>center = TRUE</code> centres continuous moderators at their mean; <code>scale = TRUE</code> scales them to unit standard deviation. Centering is strongly recommended to improve sampling efficiency and interpretability of the intercept.</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_mr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma_mreg.html">bayesma_mreg</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  mods <span class="op">=</span> <span class="op">~</span> <span class="va">Surgery</span> <span class="op">+</span> <span class="va">Year</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  beta_prior <span class="op">=</span> <span class="st">"normal(0, 1)"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_mr</span></span>
+<span><span class="fu"><a href="../reference/bayesma_table.html">bayesma_table</a></span><span class="op">(</span><span class="va">fit_mr</span><span class="op">)</span></span></code></pre></div>
+<p>The formula uses standard R syntax, so factors, interactions and transformations such as <code>log(dose)</code> work as in <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>. Before fitting, continuous moderators are centred at their mean and, with <code>scale_mods = TRUE</code> (the default), scaled to unit SD; binary 0/1 columns are left as they are. Centring makes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> the effect at the moderator means and improves sampling. In the printed output and <code><a href="../reference/bayesma_table.html">bayesma_table()</a></code>, coefficients are converted back to the change per one-unit increase in the moderator on its original scale (a ratio of ORs for ratio measures).</p>
+<p>Moderators must have no missing values: <code><a href="../reference/bayesma_mreg.html">bayesma_mreg()</a></code> stops with an error rather than silently dropping studies.</p>
 </section><section class="level2"><h2 id="interpreting-coefficients">Interpreting coefficients<a class="anchor" aria-label="anchor" href="#interpreting-coefficients"></a>
 </h2>
-<p><code><a href="../reference/coefficient_evidence.html">coefficient_evidence()</a></code> returns the posterior median, 95% credible interval, and a Bayes factor against the null hypothesis <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta_j = 0</annotation></semantics></math>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/coefficient_evidence.html">coefficient_evidence</a></span><span class="op">(</span><span class="va">fit_mr</span><span class="op">)</span></span></code></pre></div>
-<p>A <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> credible interval that excludes zero indicates evidence for moderation. The Bayes factor quantifies the evidence in favour of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>:</mo><msub><mi>β</mi><mi>j</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_1 : \beta_j \neq 0</annotation></semantics></math> relative to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><msub><mi>β</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0 : \beta_j = 0</annotation></semantics></math>.</p>
-</section><section class="level2"><h2 id="visualisation">Visualisation<a class="anchor" aria-label="anchor" href="#visualisation"></a>
+<p>Each <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> is the change in the effect (on the analysis scale) per unit of moderator <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>, holding the others fixed. A credible interval that excludes zero indicates evidence of moderation; the posterior itself shows how large the moderation plausibly is.</p>
+</section><section class="level2"><h2 id="effects-at-chosen-moderator-values">Effects at chosen moderator values<a class="anchor" aria-label="anchor" href="#effects-at-chosen-moderator-values"></a>
 </h2>
+<p><code><a href="../reference/mreg_effects.html">mreg_effects()</a></code> turns the coefficients into the pooled effect at chosen values of one moderator, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>+</mo><msup><mi>x</mi><mi>⊤</mi></msup><mi>β</mi></mrow><annotation encoding="application/x-tex">\mu + x^\top\beta</annotation></semantics></math>, holding the other moderators at their means (continuous) or reference levels (factors), and the contrasts between those values. For ratio measures the contrasts are ratios, e.g. the ratio of ORs between two surgical specialties.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eff</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mreg_effects.html">mreg_effects</a></span><span class="op">(</span><span class="va">fit_mr</span>, <span class="st">"Surgery"</span>, comparisons <span class="op">=</span> <span class="st">"reference"</span><span class="op">)</span></span>
+<span><span class="va">eff</span></span>
+<span><span class="fu"><a href="../reference/mreg_table.html">mreg_table</a></span><span class="op">(</span><span class="va">eff</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/mreg_plot.html">mreg_plot</a></span><span class="op">(</span><span class="va">eff</span><span class="op">)</span></span></code></pre></div>
+<p>For a continuous moderator, give the values with <code>at</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/metareg_mod_plot.html">metareg_mod_plot</a></span><span class="op">(</span><span class="va">fit_mr</span>, moderator <span class="op">=</span> <span class="st">"intervention_duration"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/bubble_plot.html">bubble_plot</a></span><span class="op">(</span><span class="va">fit_mr</span>, moderator <span class="op">=</span> <span class="st">"mean_age"</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/metareg_mod_plot.html">metareg_mod_plot()</a></code> plots the posterior regression line and credible band against each moderator. <code><a href="../reference/bubble_plot.html">bubble_plot()</a></code> produces a bubble plot where bubble size represents study precision.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/mreg_effects.html">mreg_effects</a></span><span class="op">(</span><span class="va">fit_mr</span>, <span class="st">"Year"</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1975</span>, <span class="fl">1985</span>, <span class="fl">1995</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code>comparisons = "pairwise"</code> (the default) contrasts every pair of values; <code>"reference"</code> contrasts each value with the first.</p>
 </section><section class="level2"><h2 id="categorical-moderators">Categorical moderators<a class="anchor" aria-label="anchor" href="#categorical-moderators"></a>
 </h2>
-<p>Categorical moderators are dummy-coded automatically. The reference category is the first level of the factor. Effect sizes for each category relative to the reference are the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> posteriors for the corresponding dummy variables.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_mr_cat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_reg.html">meta_reg</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  formula <span class="op">=</span> <span class="op">~</span> <span class="va">intervention_type</span>,</span>
-<span>  model_type <span class="op">=</span> <span class="st">"random_effect"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<p>Categorical moderators are dummy-coded automatically, with the first factor level as the reference. The <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> for each dummy is the difference from the reference category; <code><a href="../reference/mreg_effects.html">mreg_effects()</a></code> gives the effect within each category directly.</p>
 </section><section class="level2"><h2 id="residual-heterogeneity">Residual heterogeneity<a class="anchor" aria-label="anchor" href="#residual-heterogeneity"></a>
 </h2>
 <p>A meta-regression model with moderators should be compared to the intercept-only random-effects model:</p>
 <ul>
 <li>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> decreases substantially after adding moderators, the moderators explain a meaningful proportion of heterogeneity.</li>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>τ</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">adjusted</mtext><mn>2</mn></msubsup><mi>/</mi><msubsup><mover><mi>τ</mi><mo accent="true">̂</mo></mover><mtext mathvariant="normal">unadjusted</mtext><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">R^2_\tau = 1 - \hat{\tau}^2_\text{adjusted} / \hat{\tau}^2_\text{unadjusted}</annotation></semantics></math> quantifies the proportion of heterogeneity explained.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mi>τ</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn><mo>−</mo><msubsup><mi>τ</mi><mtext mathvariant="normal">adjusted</mtext><mn>2</mn></msubsup><mi>/</mi><msubsup><mi>τ</mi><mtext mathvariant="normal">unadjusted</mtext><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">R^2_\tau = 1 - \tau^2_\text{adjusted} / \tau^2_\text{unadjusted}</annotation></semantics></math> quantifies the proportion of heterogeneity explained. It can be computed draw by draw from the two fits, but with few studies it is very imprecise.</li>
 </ul>
 <p>If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is still large after adding all measured moderators, substantial unexplained heterogeneity remains.</p>
 </section><section class="level2"><h2 id="ecological-fallacy">Ecological fallacy<a class="anchor" aria-label="anchor" href="#ecological-fallacy"></a>
@@ -224,52 +218,38 @@ y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 </h2>
 <ul>
 <li>
-<strong>Overfitting.</strong> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k &lt; 10</annotation></semantics></math> per moderator, regression estimates are unreliable. As a rough rule, allow <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">k/10</annotation></semantics></math> moderators.</li>
+<strong>Overfitting.</strong> With fewer than 10 studies per coefficient, regression estimates are unreliable; <strong>bayesma</strong> warns when this happens.</li>
 <li>
 <strong>Multiple testing.</strong> Testing many moderators inflates false discovery rates. Report all tested moderators, not only significant ones.</li>
 <li>
 <strong>Confounding.</strong> Study-level moderators may be correlated. Interpret individual <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\beta_j</annotation></semantics></math> estimates cautiously when moderators share variance.</li>
 <li>
-<strong>Missing data.</strong> Studies with missing moderator values are dropped by default. Imputation or sensitivity analysis is needed when missingness is substantial.</li>
-</ul></section><section class="level2"><h2 id="stan-code">Stan Code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
+<strong>Missing data.</strong> <strong>bayesma</strong> does not drop studies with missing moderator values; it stops with an error. Decide explicitly how to handle them (complete-case analysis, imputation, or a sensitivity analysis).</li>
+</ul></section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; N;</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; K;</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; P;</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[N] y;</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[N] se;</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">matrix</span>[N, P] X;</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">array</span>[N] <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; study;</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu;</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[P] beta;</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; tau;</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] z;</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] u = tau * z;</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(mu   | <span class="dv">0</span>, <span class="dv">1</span>);</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(beta | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> cauchy_lpdf(tau  | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> std_normal_lpdf(z);</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(y | mu + X * beta + u[study], se);</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> b_Intercept = mu;</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[P] b      = beta;</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The model block generated for a two-stage random-effects meta-regression (<code>stan_code(fit_mr)</code>):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> mu;</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] beta;</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; tau;</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[S] z;</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[S] theta = mu + X * beta + tau * z;</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  mu ~ normal(<span class="dv">0</span>, <span class="dv">1</span>);</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  beta ~ normal(<span class="dv">0</span>, <span class="dv">1</span>);</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  tau ~ normal(<span class="dv">0</span>, <span class="fl">0.5</span>);</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  z ~ std_normal();</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  y ~ normal(theta, se);</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>X</code> is the centred (and scaled) moderator matrix with the intercept removed. Moderators can also be used with one-stage models, common-effect models and the alternative random-effects distributions, but not with the bias models.</p>
 </section><section class="level2"><h2 id="parameterisation">Parameterisation<a class="anchor" aria-label="anchor" href="#parameterisation"></a>
 </h2>
-<p><code>mu</code> is the intercept: the expected effect when all continuous moderators are at their centred values (typically mean) and categorical moderators are at their reference level. This interpretation depends on centring; always use <code>center = TRUE</code> for interpretable intercepts.</p>
+<p><code>mu</code> is the intercept: the expected effect when all continuous moderators are at their centred values (typically mean) and categorical moderators are at their reference level. <strong>bayesma</strong> always centres continuous moderators, so this interpretation holds by default.</p>
 <p><code>tau</code> is the residual between-study SD unexplained by the moderators. When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is substantially smaller than the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> from the intercept-only model, the moderators account for a meaningful proportion of heterogeneity.</p>
 </section><section class="level2"><h2 id="known-sampling-difficulties">Known Sampling Difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
@@ -281,23 +261,10 @@ y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> is large relative to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is overparameterised and divergences may occur.</li>
 </ul></section><section class="level2"><h2 id="how-bayesma-calls-this-model">How bayesma calls this model<a class="anchor" aria-label="anchor" href="#how-bayesma-calls-this-model"></a>
 </h2>
-<p><code><a href="../reference/meta_reg.html">meta_reg()</a></code> constructs the design matrix <code>X</code> from the user’s formula:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_mr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/meta_reg.html">meta_reg</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  formula <span class="op">=</span> <span class="op">~</span> <span class="va">duration</span> <span class="op">+</span> <span class="va">mean_age</span>,</span>
-<span>  center  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  scale   <span class="op">=</span> <span class="cn">TRUE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>X</code> has columns for each term in the formula after model matrix expansion (dummy coding for factors, polynomial expansion for <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code> terms). Centring and scaling are applied before passing to Stan.</p>
-<p>Per-coefficient priors can be overridden:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/meta_reg.html">meta_reg</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  formula      <span class="op">=</span> <span class="op">~</span> <span class="va">duration</span> <span class="op">+</span> <span class="va">mean_age</span>,</span>
-<span>  beta_prior   <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  beta_priors  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>duration <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.2</span><span class="op">)</span>, mean_age <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/bayesma_mreg.html">bayesma_mreg()</a></code> is a thin wrapper around <code>bayesma(mods = ...)</code> that requires a formula, so a meta-regression reads as one. It builds the design matrix with <code><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix()</a></code> (dummy coding for factors, expansion for <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code> and interaction terms), drops the intercept, centres and scales the columns, and passes the matrix to Stan as <code>X</code>. The centring and scaling constants are stored in <code>fit$meta$mods_info</code> and reused by <code><a href="../reference/mreg_effects.html">mreg_effects()</a></code>.</p>
+<p>The fit has class <code>bayesma_mreg</code>, and all the usual tools apply: <code><a href="../reference/diagnostics.html">diagnostics()</a></code>, <code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code>, <code><a href="../reference/compare_models.html">compare_models()</a></code> and <code><a href="../reference/refit_bayesma.html">refit_bayesma()</a></code>, e.g.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_null</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit_mr</span>, mods <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -391,7 +358,7 @@ y_i \mid \theta_i \sim \mathcal{N}(\theta_i,\, s_i^2)
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

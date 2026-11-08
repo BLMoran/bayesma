@@ -63,8 +63,8 @@ errors contribute more to the posterior.
 
 In two-stage meta-analysis the raw outcome data are first summarised to
 $`(y_i, s_i)`$ and then combined using the Gaussian likelihood above.
-This is the default in **bayesma** for continuous outcomes and log-scale
-binary outcomes.
+This is the default in **bayesma** (`stage = "two_stage"`) for every
+effect measure.
 
 ## The one-stage common-effect model
 
@@ -82,17 +82,17 @@ r_{ij} \sim \text{Binomial}(n_{ij},\, \pi_{ij}), \quad j \in \{\text{ctrl}, \tex
 ```
 
 where $`\gamma_i`$ are study-specific baseline log-odds (nuisance
-parameters) and $`\theta`$ is the common log-odds ratio. Because the
-$`\gamma_i`$ appear as fixed effects rather than random effects, this is
-the one-stage common-effect model — all heterogeneity in baseline risk
-is absorbed into the study dummies.
+parameters, each with an independent prior set by `gamma_prior`) and
+$`\theta`$ is the common log-odds ratio. The baselines are not pooled,
+so differences in baseline risk between studies are absorbed by the
+$`\gamma_i`$ and do not leak into $`\theta`$.
 
 ## Estimands
 
 The posterior for $`\theta`$ lives on the analysis scale (log-OR,
-log-RR, SMD, etc.). **bayesma** reports the posterior median and
-equal-tailed 95% credible interval on this scale and, where applicable,
-back-transforms to the natural scale (OR, RR, etc.).
+log-RR, SMD, etc.). **bayesma** reports the posterior mean and
+equal-tailed 95% credible interval and, for ratio measures,
+back-transforms to the natural scale (OR, RR, IRR).
 
 ## Prior sensitivity
 
@@ -114,68 +114,114 @@ For most applied meta-analyses, a random-effects model is the preferred
 starting point. The common-effect model is best viewed as a boundary
 case and a diagnostic tool.
 
-## Stan Code
+## Fitting the model
+
+``` r
+
+library(bayesma)
+
+fit_ce <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  model_type = "common_effect",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention,
+  mu_prior = "normal(0, 1)"
+)
+fit_ce
+```
+
+Priors are written as Stan sampling statements without the `~`. For a
+sensitivity check, refit with a different prior:
+
+``` r
+
+fit_ce_wide <- refit_bayesma(fit_ce, mu_prior = "normal(0, 2)")
+```
+
+The one-stage version only needs `stage = "one_stage"`; the baseline
+prior is set with `gamma_prior`:
+
+``` r
+
+fit_ce_1s <- refit_bayesma(fit_ce, stage = "one_stage", gamma_prior = "normal(0, 2)")
+```
+
+## Stan code
+
+`stan_code(fit_ce)` prints the program **bayesma** generated. For the
+two-stage common-effect model:
 
 ``` stan
 data {
-  int<lower=1> N;
-  vector[N] y;
-  vector<lower=0>[N] se;
+  int<lower=1> S;
+  vector[S] y;
+  vector<lower=0>[S] se;
 }
 
 parameters {
   real mu;
 }
 
+transformed parameters {
+  vector[S] theta = rep_vector(mu, S);
+}
+
 model {
-  target += normal_lpdf(mu | 0, 1);
-  target += normal_lpdf(y  | mu, se);
+  mu ~ normal(0, 1);
+  y ~ normal(theta, se);
 }
 
 generated quantities {
-  real b_Intercept = mu;
+  vector[S] y_rep = to_vector(normal_rng(theta, se));
+  vector[S] log_lik;
+  for (i in 1:S) {
+    log_lik[i] = normal_lpdf(y[i] | theta[i], se[i]);
+  }
 }
 ```
+
+`y_rep` feeds the posterior predictive checks in
+[`pp_check()`](https://mc-stan.org/bayesplot/reference/pp_check.html)
+and
+[`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md),
+and `log_lik` feeds PSIS-LOO in
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).
 
 ## Parameterisation
 
 - The prior $`\mu \sim \mathcal{N}(0, 1)`$ is weakly informative on the
-  log-OR or SMD scale. For studies on other scales (e.g., raw mean
-  differences in physical units), the prior should be widened via
-  `mu_prior = normal(0, sigma)` where $`\sigma`$ reflects the plausible
+  log-OR or SMD scale. For effects on other scales (e.g. raw mean
+  differences in physical units), widen it,
+  e.g. `mu_prior = "normal(0, 10)"`, so that it covers the plausible
   range of effects.
 - The common-effect model has a single parameter. With $`k \geq 5`$, the
   likelihood dominates the prior and the posterior is largely
   data-driven.
-- No random-effects structure; no $`\tau`$ parameter; no non-centred
-  parameterisation needed.
+- There is no $`\tau`$ and no random-effects structure, so no
+  non-centred parameterisation is needed.
 
 ## Identifiability
 
-The model is fully identified with a single observation ($`k = 1`$). As
-$`k`$ increases, the posterior for $`\mu`$ concentrates around the
+The model is identified with a single study ($`k = 1`$). As $`k`$
+increases, the posterior for $`\mu`$ concentrates around the
 precision-weighted average of the $`y_i`$.
 
-## Known Sampling Difficulties
+## Known sampling difficulties
 
-None. The posterior is unimodal and near-Gaussian. MCMC mixes rapidly
-with the default settings.
+None. The posterior is unimodal and near-Gaussian, and the sampler mixes
+rapidly with the default settings.
 
-## How bayesma calls this model
+## How bayesma computes the data
 
+For two-stage models,
 [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
-selects this model when `model_type = "common_effect"`. The data list
-passed to Stan contains:
-
-``` r
-
-list(
-  N  = nrow(data),
-  y  = data$yi,       # pre-computed effect estimates
-  se = data$sei       # pre-computed standard errors
-)
-```
-
-Internally `bayesma_stan_data()` computes $`y_i`$ and $`s_i`$ from the
-raw outcome columns (events, means, SDs, sample sizes) before passing
-them to Stan.
+computes $`y_i`$ and $`s_i`$ from the arm-level columns before passing
+them to Stan. For OR, RR and IRR, a continuity correction of 0.5 is
+added to every cell of a study with a zero cell. The effect sizes are
+stored in `fit_ce$es`, and the data passed to Stan in
+`fit_ce$stan_data`.

@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -145,121 +131,199 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>Egger’s regression (Egger et al., 1997) detects funnel plot asymmetry by regressing standardised effect estimates on precision. In a symmetric funnel — the expected pattern under no publication bias — the regression passes through the origin. A non-zero intercept indicates that small-precision (small-sample) studies yield systematically different effects than large-precision (large-sample) studies, a pattern consistent with publication bias or small-study effects.</p>
-<p><strong>bayesma</strong> implements a fully Bayesian version of Egger’s regression via <code><a href="../reference/egger.html">egger()</a></code>. The Bayesian formulation provides:</p>
+<p>Egger’s regression (Egger et al., 1997) detects funnel plot asymmetry by regressing effect estimates on their standard errors. In a symmetric funnel, the expected pattern without small-study effects, the effect does not change with the standard error. A slope away from zero indicates that smaller (less precise) studies report systematically different effects from larger ones, a pattern consistent with publication bias or other small-study effects.</p>
+<p><strong>bayesma</strong> implements the Bayesian Egger regression of Shi, Chu &amp; Lin (2020) with <code><a href="../reference/egger.html">egger()</a></code>. It provides:</p>
 <ul>
-<li>posterior distributions for the Egger intercept and slope, not just p-values</li>
-<li>flexible modelling of residual heterogeneity (multiplicative or additive)</li>
-<li>coherent quantification of evidence for asymmetry via Bayes factors</li>
+<li>posterior distributions for the intercept and slope, rather than a p-value</li>
+<li>multiplicative or additive residual heterogeneity</li>
+<li>for odds ratios, a regression on the <em>latent true</em> standard error, which removes the false positives that the classic test produces when ORs are far from 1</li>
 </ul></section><section class="level2"><h2 id="model-specification">Model specification<a class="anchor" aria-label="anchor" href="#model-specification"></a>
 </h2>
-<p>Following Shi et al. (2020), the Bayesian Egger model is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>y</mi><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>=</mo><mi>α</mi><mo>⋅</mo><msubsup><mi>s</mi><mi>i</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mo>+</mo><mi>β</mi><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
-\frac{y_i}{s_i} = \alpha \cdot s_i^{-1} + \beta + \varepsilon_i
+<p>The regression is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+y_i = \alpha + \beta s_i + \varepsilon_i
 </annotation></semantics></math></p>
-<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mi>/</mi><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i / s_i</annotation></semantics></math> is the standardised effect (z-score) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> is the standard error. Rearranging:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>⋅</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
-y_i = \alpha + \beta \cdot s_i + \varepsilon_i
-</annotation></semantics></math></p>
-<p>Here <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is the effect at infinite precision (no publication bias) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is the Egger regression coefficient: the rate at which the effect changes as a function of standard error.</p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> is the effect estimate (e.g. log-OR) and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> its standard error. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> is the expected effect of an infinitely precise study (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s_i = 0</annotation></semantics></math>), and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> is the small-study effect: the change in the effect per unit of standard error. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> away from zero indicates asymmetry.</p>
 <section class="level3"><h3 id="residual-heterogeneity">Residual heterogeneity<a class="anchor" aria-label="anchor" href="#residual-heterogeneity"></a>
 </h3>
-<p>Two models for the error term <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ε</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varepsilon_i</annotation></semantics></math>:</p>
-<p><strong>Multiplicative heterogeneity</strong> (Egger’s original formulation): <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>κ</mi><mn>2</mn></msup><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p>Two models for the error term, chosen with <code>heterogeneity</code>:</p>
+<p><strong>Multiplicative</strong> (<code>"multiplicative"</code>, the default; Egger’s original form): <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msup><mi>κ</mi><mn>2</mn></msup><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 \varepsilon_i \sim \mathcal{N}(0, \kappa^2 s_i^2)
-</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math> is a multiplicative overdispersion factor. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa = 1</annotation></semantics></math> corresponds to the standard fixed-effect Egger model.</p>
-<p><strong>Additive heterogeneity</strong>: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\varepsilon_i \sim \mathcal{N}(0, s_i^2 + \tau^2)
-</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is the between-study heterogeneity, identical to the standard random-effects parameterisation.</p>
-<p>Priors:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>β</mi><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>κ</mi><mo>∼</mo><mtext mathvariant="normal">Half-Normal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>τ</mi><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\alpha \sim \mathcal{N}(0, 1), \qquad \beta \sim \mathcal{N}(0, 1), \qquad \kappa \sim \text{Half-Normal}(0, 1), \qquad \tau \sim \text{Half-Cauchy}(0, 0.5)
+</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math> is a multiplicative overdispersion factor; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>κ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\kappa = 1</annotation></semantics></math> is the fixed-effect Egger model.</p>
+<p><strong>Additive</strong> (<code>"additive"</code>): <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ε</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msup><mi>γ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\varepsilon_i \sim \mathcal{N}(0, s_i^2 + \gamma^2)
+</annotation></semantics></math> where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math> is an additive between-study SD, as in the random-effects model.</p>
+<p>Shi et al. found the multiplicative version better powered.</p>
+</section><section class="level3"><h3 id="the-latent-standard-error-odds-ratios">The latent standard error (odds ratios)<a class="anchor" aria-label="anchor" href="#the-latent-standard-error-odds-ratios"></a>
+</h3>
+<p>For log odds ratios, the sample standard error depends on the observed event counts, which also determine the log-OR itself. This builds a correlation between <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> into the data even without any small-study effect, which inflates the false-positive rate of the classic test when ORs are away from 1.</p>
+<p>With <code>method = "latent"</code> (the default for <code>measure = "OR"</code>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> is replaced by the <em>true</em> standard error</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><msub><mi>n</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><msub><mi>n</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\sigma_i = \sqrt{\frac{1}{n_{0i} p_{0i}(1 - p_{0i})} + \frac{1}{n_{1i} p_{1i}(1 - p_{1i})}}
 </annotation></semantics></math></p>
+<p>where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">p_{0i}</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">p_{1i}</annotation></semantics></math> are the true event rates from a Bayesian random-effects model of the 2×2 tables, fitted jointly with the regression:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">logit</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mn>0</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">logit</mtext><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>p</mi><mrow><mn>1</mn><mi>i</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>δ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>δ</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\text{logit}(p_{0i}) = b_i, \qquad \text{logit}(p_{1i}) = b_i + \delta_i, \qquad \delta_i \sim \mathcal{N}(d, \tau^2)
+</annotation></semantics></math></p>
+<p>With <code>method = "sample"</code> (the only option for other measures), the reported standard error is used.</p>
+</section><section class="level3"><h3 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
+</h3>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Argument</th>
+<th>Default</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Intercept <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+</td>
+<td><code>alpha_prior</code></td>
+<td><code>normal(0, 10)</code></td>
+</tr>
+<tr class="even">
+<td>Slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
+</td>
+<td><code>beta_prior</code></td>
+<td><code>normal(0, 10)</code></td>
+</tr>
+<tr class="odd">
+<td>Multiplicative <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>κ</mi><annotation encoding="application/x-tex">\kappa</annotation></semantics></math>
+</td>
+<td><code>kappa_prior</code></td>
+<td>
+<code>normal(0, 2)</code> (half-normal)</td>
+</tr>
+<tr class="even">
+<td>Additive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>γ</mi><annotation encoding="application/x-tex">\gamma</annotation></semantics></math>
+</td>
+<td><code>gamma_prior</code></td>
+<td>
+<code>normal(0, 1)</code> (half-normal)</td>
+</tr>
+<tr class="odd">
+<td>Mean log-OR <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> (latent)</td>
+<td><code>d_prior</code></td>
+<td><code>normal(0, 10)</code></td>
+</tr>
+<tr class="even">
+<td>Heterogeneity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> (latent)</td>
+<td><code>tau_prior</code></td>
+<td>
+<code>normal(0, 1)</code> (half-normal)</td>
+</tr>
+<tr class="odd">
+<td>Control-arm log-odds <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>i</mi></msub><annotation encoding="application/x-tex">b_i</annotation></semantics></math> (latent)</td>
+<td><code>baseline_prior</code></td>
+<td><code>normal(0, 10)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The vague defaults follow Shi et al.</p>
 </section></section><section class="level2"><h2 id="fitting-eggers-test">Fitting Egger’s test<a class="anchor" aria-label="anchor" href="#fitting-eggers-test"></a>
 </h2>
+<p><code><a href="../reference/egger.html">egger()</a></code> takes the same data arguments as <code><a href="../reference/bayesma.html">bayesma()</a></code>. It can also be given a fitted <code>bayesma</code> model, whose data and columns it reuses:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">egger_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/egger.html">egger</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  heterogeneity <span class="op">=</span> <span class="st">"additive"</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">egger_fit</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/egger_plot.html">egger_plot</a></span><span class="op">(</span><span class="va">egger_fit</span><span class="op">)</span></span></code></pre></div>
-<p><code>heterogeneity = "multiplicative"</code> reproduces the original Egger model. <code>"additive"</code> is preferable when the goal is to estimate the publication-bias adjusted effect <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> while allowing for genuine heterogeneity.</p>
+<span><span class="va">eg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/egger.html">egger</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">eg</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">eg</span><span class="op">)</span></span></code></pre></div>
+<p>Or directly from the data, with other settings:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eg_add</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/egger.html">egger</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"sample"</span>,</span>
+<span>  heterogeneity <span class="op">=</span> <span class="st">"additive"</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="interpreting-the-output">Interpreting the output<a class="anchor" aria-label="anchor" href="#interpreting-the-output"></a>
 </h2>
-<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns:</p>
+<p>The printed result gives the posterior median and credible interval of each parameter, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\beta &gt; 0)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>&lt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\beta &lt; 0)</annotation></semantics></math>, and a one-line conclusion:</p>
 <table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead><tr class="header">
 <th>Parameter</th>
 <th>Interpretation</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>alpha</code></td>
-<td>Pooled effect adjusted for publication bias (intercept)</td>
+<td>Slope</td>
+<td>Small-study effect: change in effect per unit SE</td>
 </tr>
 <tr class="even">
-<td><code>beta</code></td>
-<td>Egger slope: change in effect per unit SE</td>
+<td>Intercept</td>
+<td>Expected effect at SE = 0</td>
 </tr>
 <tr class="odd">
-<td><code>tau</code></td>
-<td>Residual heterogeneity (additive model)</td>
+<td>kappa / gamma</td>
+<td>Residual heterogeneity (multiplicative / additive)</td>
 </tr>
 <tr class="even">
-<td><code>kappa</code></td>
-<td>Overdispersion (multiplicative model)</td>
-</tr>
-<tr class="odd">
-<td><code>BF_beta</code></td>
-<td>Bayes factor for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>:</mo><mi>β</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_1: \beta \neq 0</annotation></semantics></math> vs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0: \beta = 0</annotation></semantics></math>
-</td>
+<td>Pooled log OR, tau</td>
+<td>The latent random-effects model (<code>method = "latent"</code> only)</td>
 </tr>
 </tbody>
 </table>
-<p>A large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>β</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|\beta|</annotation></semantics></math> with posterior mass away from zero indicates funnel asymmetry. The Bayes factor quantifies evidence on a continuous scale:</p>
-<table class="table caption-top">
-<thead><tr class="header">
-<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mtext mathvariant="normal">BF</mtext><mn>10</mn></msub><annotation encoding="application/x-tex">\text{BF}_{10}</annotation></semantics></math></th>
-<th>Interpretation</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">&lt; 1</annotation></semantics></math></td>
-<td>Evidence against asymmetry</td>
-</tr>
-<tr class="even">
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>
-</td>
-<td>Anecdotal</td>
-</tr>
-<tr class="odd">
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>
-</td>
-<td>Moderate</td>
-</tr>
-<tr class="even">
-<td>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>30</mn><annotation encoding="application/x-tex">30</annotation></semantics></math>
-</td>
-<td>Strong</td>
-</tr>
-<tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">&gt; 30</annotation></semantics></math></td>
-<td>Very strong</td>
-</tr>
-</tbody>
-</table></section><section class="level2"><h2 id="egger-plot">Egger plot<a class="anchor" aria-label="anchor" href="#egger-plot"></a>
+<p>The conclusion is based on whether the <code>level</code> credible interval for the slope (90% by default, following Shi et al.) excludes zero. When it does, the sign of the slope says which side of the funnel plot studies are likely missing from. The same information is stored in the result: <code>eg$slope</code>, <code>eg$small_study_effects</code>, <code>eg$missing_side</code> and <code>eg$conclusion</code>.</p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>β</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\beta &gt; 0)</annotation></semantics></math> is a more informative summary than the binary conclusion: report it alongside the interval.</p>
+</section><section class="level2"><h2 id="egger-plot">Egger plot<a class="anchor" aria-label="anchor" href="#egger-plot"></a>
 </h2>
-<p><code><a href="../reference/egger_plot.html">egger_plot()</a></code> produces a scatter plot of standardised effects vs standard error with the fitted Egger regression line and its 95% credible band.</p>
+<p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the effect estimates against their standard errors with the fitted regression line and its credible band, in the orientation of a funnel plot. With <code>method = "latent"</code>, each study is shown at both its sample and its posterior latent standard error, so you can see how much the latent model moves them.</p>
 </section><section class="level2"><h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
-<p>Egger’s test has low power when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k &lt; 10</annotation></semantics></math>. A non-significant result does not rule out publication bias; it only indicates that the data are insufficient to detect asymmetry at the measured precision.</p>
-<p>Funnel asymmetry can also arise from causes other than publication bias: genuine small-study effects, heterogeneity correlated with study size, or artefacts in effect size computation. A positive Egger test should prompt further investigation (selection models, PET-PEESE) rather than a reflexive conclusion of publication bias.</p>
-<p>For a visual complement to the Egger test, see <a href="funnel-plots.html">Funnel Plots</a>.</p>
+<p>Egger’s test has low power when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k &lt; 10</annotation></semantics></math>; <code><a href="../reference/egger.html">egger()</a></code> warns in that case. A slope interval that includes zero does not rule out publication bias; it only shows the data cannot detect asymmetry.</p>
+<p>Funnel asymmetry can also arise from causes other than publication bias: genuine small-study effects, heterogeneity correlated with study size, or artefacts of the effect-size computation. A positive test should prompt further investigation with bias-adjusted models (<a href="pet-peese.html">PET-PEESE</a>, <a href="selection-models-copas-weightfunction.html">selection models</a>) rather than a reflexive conclusion of publication bias.</p>
+</section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
+</h2>
+<p><code>eg$stan_code</code> holds the generated program. For <code>method = "sample"</code> with multiplicative heterogeneity, the model is:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> alpha;</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span> beta;</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">real</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt; kappa;</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[S] s_reg = kappa * se;</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  alpha ~ normal(<span class="dv">0</span>, <span class="dv">10</span>);</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  beta ~ normal(<span class="dv">0</span>, <span class="dv">10</span>);</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  kappa ~ normal(<span class="dv">0</span>, <span class="dv">2</span>);</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  y ~ normal(alpha + beta * se, s_reg);</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>For <code>method = "latent"</code>, <code>se</code> is replaced by the latent <code>sigma</code>, computed in transformed parameters from the random-effects model of the 2×2 tables, whose binomial likelihood is added to the model block.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Egger M, Davey Smith G, Schneider M, Minder C (1997). Bias in meta-analysis detected by a simple, graphical test. <em>BMJ</em>, 315(7109), 629–634.</p>
+<p>Shi L, Chu H, Lin L (2020). A Bayesian approach to assessing small-study effects in meta-analysis of a binary outcome with controlled false positive rate. <em>Research Synthesis Methods</em>, 11(4), 535–552.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -353,7 +417,7 @@ y_i = \alpha + \beta \cdot s_i + \varepsilon_i
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

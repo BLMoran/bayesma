@@ -1,39 +1,59 @@
-# Run a Multivariate Bayesian Meta-Analysis in Stan
+# Multivariate and longitudinal meta-analysis
 
-Run a Multivariate Bayesian Meta-Analysis in Stan
+`bayesma_mv()` fits several outcomes per study, with an unstructured
+between-study correlation matrix (LKJ prior). `bayesma_long()` fits
+several time points per study, with an AR(1) between-study correlation
+\\\phi^{\|t_k - t\_{k'}\|}\\. Both take arm-level data in long format,
+and can include trials with more than one intervention arm.
 
 ## Usage
 
 ``` r
 bayesma_mv(
   data,
-  studyvar,
-  mean_ctrl_1,
-  mean_int_1,
-  sd_ctrl_1,
-  sd_int_1,
-  n_ctrl_1,
-  n_int_1,
-  mean_ctrl_2,
-  mean_int_2,
-  sd_ctrl_2,
-  sd_int_2,
-  n_ctrl_2,
-  n_int_2,
-  outcome_labels = c("outcome_1", "outcome_2"),
-  likelihood = c("gaussian"),
+  measure = c("OR", "RR", "IRR", "MD"),
+  model_type = c("random_effect", "common_effect"),
   stage = c("two_stage", "one_stage"),
-  rho_within = 0.5,
-  mu_prior = NULL,
-  tau_prior = NULL,
-  rho_between_prior = NULL,
-  custom_model = NULL,
-  custom_data = NULL,
-  chains = 4,
-  iter_warmup = 1000,
-  iter_sampling = 1000,
-  adapt_delta = 0.95,
-  seed = 1234,
+  study_var,
+  arm_var,
+  control,
+  outcome_var,
+  events = NULL,
+  n = NULL,
+  mean = NULL,
+  sd = NULL,
+  exposure = NULL,
+  rho_w = 0.5,
+  common_tau = FALSE,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)",
+  omega_prior = "lkj_corr_cholesky(2)",
+  gamma_prior = NULL,
+  benefit = c("lower", "higher"),
+  ...
+)
+
+bayesma_long(
+  data,
+  measure = c("OR", "RR", "IRR", "MD"),
+  model_type = c("random_effect", "common_effect"),
+  stage = c("two_stage", "one_stage"),
+  study_var,
+  arm_var,
+  control,
+  time_var,
+  events = NULL,
+  n = NULL,
+  mean = NULL,
+  sd = NULL,
+  exposure = NULL,
+  rho_w = 0.5,
+  common_tau = FALSE,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)",
+  ar_prior = "beta(2, 2)",
+  gamma_prior = NULL,
+  benefit = c("lower", "higher"),
   ...
 )
 ```
@@ -42,89 +62,167 @@ bayesma_mv(
 
 - data:
 
-  A data frame with one row per study containing arm-level data for both
-  outcomes.
+  A data frame with one row per study, arm and outcome or time point.
 
-- studyvar:
+- measure:
 
-  Column for study identifiers (unquoted).
+  Effect measure: `"OR"`, `"RR"`, `"IRR"` or `"MD"`.
 
-- mean_ctrl_1, mean_int_1:
+- model_type:
 
-  Columns for control and intervention means for outcome 1 (unquoted).
-
-- sd_ctrl_1, sd_int_1:
-
-  Columns for control and intervention SDs for outcome 1 (unquoted).
-
-- n_ctrl_1, n_int_1:
-
-  Columns for control and intervention sample sizes for outcome 1
-  (unquoted).
-
-- mean_ctrl_2, mean_int_2:
-
-  Columns for control and intervention means for outcome 2 (unquoted).
-
-- sd_ctrl_2, sd_int_2:
-
-  Columns for control and intervention SDs for outcome 2 (unquoted).
-
-- n_ctrl_2, n_int_2:
-
-  Columns for control and intervention sample sizes for outcome 2
-  (unquoted).
-
-- outcome_labels:
-
-  Character vector of length 2 with labels for the two outcomes.
-  Default: `c("outcome_1", "outcome_2")`.
-
-- likelihood:
-
-  Character. Currently only `"gaussian"`.
+  `"random_effect"` or `"common_effect"`.
 
 - stage:
 
-  Character. `"two_stage"` (effect sizes computed then modelled) or
-  `"one_stage"` (marginalised model).
+  `"two_stage"` (default) or `"one_stage"`. One-stage models are not
+  available for `"RR"`.
 
-- rho_within:
+- study_var, arm_var:
 
-  Numeric scalar in `[-1, 1]`. Within-study correlation between the two
-  outcomes, assumed known. Default: `0.5`.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Columns holding the study and arm labels.
+
+- control:
+
+  Value of `arm_var` that identifies the control arm.
+
+- outcome_var:
+
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Column holding the outcome, with at least two distinct values.
+
+- events, n, mean, sd, exposure:
+
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Arm-level data: `events` and `n` for OR/RR, `events` and `exposure`
+  for IRR, `mean`, `sd` and `n` for MD.
+
+- rho_w:
+
+  Assumed within-patient correlation between outcomes or time points.
+
+- common_tau:
+
+  If `TRUE`, one between-study SD shared by all outcomes or time points;
+  otherwise one per component.
 
 - mu_prior:
 
-  Prior on pooled effects. Either a single prior (applied to both
-  outcomes) or a named list with elements matching `outcome_labels`.
+  Prior for the pooled effect.
 
 - tau_prior:
 
-  Prior on between-study SDs. Either a single prior or a named list.
+  Prior for the between-study SD (truncated at zero).
 
-- rho_between_prior:
+- omega_prior:
 
-  Prior on the between-study correlation. Default: `uniform(-1, 1)`.
+  Prior for the Cholesky factor of the between-study correlation matrix.
 
-- custom_model:
+- gamma_prior:
 
-  Optional character scalar containing complete Stan code to override
-  the generated program.
+  One-stage only: prior for the study baselines. `NULL` picks a weakly
+  informative default from the data.
 
-- custom_data:
+- benefit:
 
-  Optional named list merged into the Stan data list.
-
-- chains, iter_warmup, iter_sampling, adapt_delta, seed:
-
-  MCMC settings.
+  Whether `"lower"` (default) or `"higher"` values of the measure favour
+  the intervention. Sets the direction of `Pr(Benefit)` and the default
+  bias direction.
 
 - ...:
 
-  Passed to
-  [`cmdstanr::sample()`](https://mc-stan.org/cmdstanr/reference/model-method-sample.html).
+  Passed to the `$sample()` method of a
+  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html).
+
+- time_var:
+
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Numeric column holding the time point, with at least two distinct
+  values.
+
+- ar_prior:
+
+  Prior for the AR(1) correlation per time step.
 
 ## Value
 
-An object of class `c("bayesma_mv", "bayesma")`.
+An object of class `bayesma_mv` or `bayesma_long`.
+
+## Details
+
+Two-stage models compute arm-level contrasts with their full
+within-study covariance (shared control arm, and within-patient
+correlation `rho_w` across outcomes or time points). One-stage models
+use an arm-level binomial, Poisson or normal likelihood with a baseline
+per study and component.
+
+## See also
+
+[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md),
+which fits a single outcome and takes `arm_var` for multi-arm trials.
+
+## Examples
+
+``` r
+# \donttest{
+outcomes <- tidyr::expand_grid(
+  study = paste("Study", 1:6),
+  arm = c("Placebo", "Drug"),
+  outcome = c("Pain", "Function")
+) |>
+  dplyr::mutate(
+    mean = dplyr::if_else(arm == "Drug", 4.5, 5) + rep(c(-0.2, 0.1, 0.2, -0.1), 6),
+    sd = 2,
+    n = 60
+  )
+
+bayesma_mv(
+  outcomes,
+  measure = "MD",
+  study_var = study,
+  arm_var = arm,
+  control = "Placebo",
+  outcome_var = outcome,
+  mean = mean,
+  sd = sd,
+  n = n
+)
+#>       Model: Multivariate  random effects 
+#>       Stage: Two Stage 
+#>     Measure: MD 
+#>     Studies: 6  | Contrasts: 12 
+#>  Components: Pain, Function 
+#> Within-study correlation (rho_w): 0.5  
+#> 
+#> Pooled effects (Mean Difference):
+#> # A tibble: 2 × 6
+#>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
+#>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
+#> 1 Pain      -0.09    -0.42       0.24        1.00      3311
+#> 2 Function  -0.68    -0.99       -0.35       1.00      2930
+#> 
+#> Prediction (new study):
+#> # A tibble: 2 × 6
+#>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
+#>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
+#> 1 Pain      -0.08    -0.59       0.45        1.00      3619
+#> 2 Function  -0.68    -1.18       -0.17       1.00      3530
+#> 
+#> Heterogeneity (tau):
+#> # A tibble: 2 × 6
+#>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
+#>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
+#> 1 Pain      0.11     0.01        0.47        1.00      3198
+#> 2 Function  0.11     0.01        0.45        1.00      2986
+#> 
+#> Between-study correlation:
+#> # A tibble: 1 × 6
+#>   component       Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
+#>   <chr>           <chr>    <chr>       <chr>       <chr>    <int>
+#> 1 Pain ~ Function 0.08     -0.79       0.84        1.00      5293
+#> 
+#> Pr(Benefit):
+#>   Pain: 0.70
+#>   Function: >0.99
+# }
+```

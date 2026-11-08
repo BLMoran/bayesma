@@ -2,212 +2,226 @@
 
 ## Introduction
 
-The standard Gaussian random-effects model assumes that true study
-effects follow a single normal distribution. This assumption breaks down
-when the effect distribution is bimodal — for example, when two
-qualitatively distinct subpopulations of studies exist (e.g., patient
-subgroups, different operationalisations of the intervention) — or when
-a small number of studies produce effects so discrepant that they
-distort the pooled estimate.
+The standard Gaussian random-effects model assumes that the true study
+effects follow a single normal distribution. This breaks down in two
+common ways:
 
-**bayesma** provides two random-effects mixture models to handle these
-situations:
+- **Clusters.** Two qualitatively distinct groups of studies exist
+  (e.g. patient subgroups, different versions of the intervention), so
+  the effect distribution is bimodal.
+- **Outliers.** A few studies have effects so far from the rest that
+  they distort the pooled estimate and inflate $`\tau`$.
 
-1.  **Two-component Gaussian mixture**: models the random-effects
-    distribution as a mixture of two normal components with different
-    means and variances.
-2.  **Robust outlier mixture**: identifies individual outlier studies
-    without requiring them to belong to a separate substantive
-    subpopulation. See [Robust Outlier Mixture
-    (Cruz)](https://blmoran.github.io/bayesma/articles/robma.md).
+**bayesma** has a mixture model for each:
 
-This vignette covers the two-component mixture. For the outlier variant
-see [Robust Outlier Mixture
-(Cruz)](https://blmoran.github.io/bayesma/articles/robma.md).
+| Problem | Model | Call |
+|----|----|----|
+| Two clusters of effects | Two-cluster random-effects distribution | `bayesma(re_dist = "two_cluster")` |
+| A few outlying studies | Outlier mixture | `bayesma(model_type = "outlier")` |
+| Several components, each with its own heterogeneity, optionally with selection | Meta-analytic mixture model (Maier, 2025) | `bayesma(model_type = "mixture")` |
 
-## Two-component Gaussian mixture model
+The first is covered in [Alternative RE
+Distributions](https://blmoran.github.io/bayesma/articles/random-effects-distributions.md)
+and the third in [Mixture Model
+(Maier)](https://blmoran.github.io/bayesma/articles/mixture-model-maier.md).
+This article covers the outlier mixture, and how to choose between the
+three.
+
+## Outlier mixture
 
 ### Model specification
 
-The true-effect distribution is a mixture of two Gaussians:
+Each study belongs either to a typical population or, with probability
+$`\pi`$, to an outlier population. Both populations share the mean
+$`\mu`$, but outliers have a larger between-study SD:
 
 ``` math
-p(\theta_i) = \pi \cdot \mathcal{N}(\theta_i \mid \mu_1,\; \tau_1^2) + (1-\pi) \cdot \mathcal{N}(\theta_i \mid \mu_2,\; \tau_2^2)
+\theta_i \sim (1 - \pi)\, \mathcal{N}(\mu,\; \tau^2) + \pi\, \mathcal{N}(\mu,\; \tau_\text{out}^2), \qquad \tau_\text{out} = \tau + \delta,\; \delta > 0
 ```
 
-Marginalising over $`\theta_i`$ gives the integrated observation-level
-likelihood:
+Integrating out $`\theta_i`$ gives the likelihood that is fitted:
 
 ``` math
-p(y_i \mid \mu_1, \mu_2, \tau_1, \tau_2, \pi) = \pi \cdot \mathcal{N}(y_i \mid \mu_1,\; \tau_1^2 + s_i^2) + (1-\pi) \cdot \mathcal{N}(y_i \mid \mu_2,\; \tau_2^2 + s_i^2)
+y_i \sim (1 - \pi)\, \mathcal{N}(\mu,\; \tau^2 + s_i^2) + \pi\, \mathcal{N}(\mu,\; \tau_\text{out}^2 + s_i^2)
 ```
 
-The two components have means $`\mu_1 < \mu_2`$ (an ordering constraint
-resolves label switching) and heterogeneities $`\tau_1`$, $`\tau_2`$.
+Because the outlier population is wider rather than shifted, the model
+does not need the outliers to agree with each other: a study far above
+$`\mu`$ and a study far below it can both be outliers. Outlying studies
+are down-weighted automatically, and $`\mu`$ and $`\tau`$ describe the
+**typical** studies (cf. Beath, 2014).
 
 ### Priors
 
 ``` math
-\pi \sim \text{Beta}(2,\; 2)
+\mu \sim \mathcal{N}(0, 1), \qquad \tau \sim \text{Half-Normal}(0, 0.5), \qquad \delta \sim \text{Half-Normal}(0, 1), \qquad \pi \sim \text{Beta}(1, 9)
 ```
 
-``` math
-\mu_1, \mu_2 \sim \mathcal{N}(0,\; 1) \quad \text{with constraint } \mu_1 \leq \mu_2
-```
+The Beta(1, 9) prior has mean 0.1: outliers are expected to be a
+minority. The priors for $`\pi`$ and $`\delta`$ are set in
+`bias_control`.
 
-``` math
-\tau_1, \tau_2 \sim \text{Half-Cauchy}(0,\; 0.5)
-```
-
-The Beta(2, 2) prior on the mixing proportion favours balanced mixtures
-slightly over degenerate ones (all mass in one component), while still
-allowing unequal mixtures.
-
-## Fitting the model
+### Fitting the model
 
 ``` r
 
-#| eval: false
-fit_mix <- bayesma(data, model = "re_mixture")
+library(bayesma)
 
-summary(fit_mix)
+fit_re <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+
+fit_out <- refit_bayesma(
+  fit_re,
+  model_type = "outlier",
+  bias_control = list(pi_prior = "beta(1, 9)", delta_prior = "normal(0, 1)")
+)
+fit_out
 ```
 
-[`summary()`](https://rdrr.io/r/base/summary.html) reports posteriors
-for $`\mu_1`$, $`\mu_2`$, $`\tau_1`$, $`\tau_2`$, and $`\pi`$.
+The printed fit reports $`\mu`$, $`\tau`$ and the prediction for the
+typical population, then the outlier proportion $`\pi`$,
+$`\tau_\text{out}`$ and the expected number of outliers, and lists the
+studies with a posterior probability of being an outlier above 0.5.
 
-## Key estimands
-
-### Component means $`\mu_1`$ and $`\mu_2`$
-
-The two means characterise the two subpopulations of studies. If the
-posteriors for $`\mu_1`$ and $`\mu_2`$ substantially overlap, the data
-do not support a bimodal structure.
-
-### Mixing proportion $`\pi`$
-
-$`\pi`$ is the estimated fraction of studies in the first (lower-effect)
-component. A posterior for $`\pi`$ concentrated near 0 or 1 indicates
-near-degenerate mixing — the data are consistent with a single Gaussian.
-Intermediate values (e.g., 0.2–0.8) suggest genuine bimodality.
-
-### Weighted pooled effect
-
-The model-averaged pooled effect is
-
-``` math
-\bar{\mu} = \pi \mu_1 + (1-\pi)\mu_2
-```
-
-This is reported as `b_Intercept` in the output and serves as the
-overall summary when reporting a single number is required.
-
-## Assessing whether the mixture is supported
-
-Compare the mixture model against the standard Gaussian RE model using
-WAIC or LOO:
+The per-study probabilities are in the `pr_outlier` column of
+`fit_out$forest_df` (the summary rows at the bottom have no
+probability):
 
 ``` r
 
-#| eval: false
-fit_re  <- bayesma(data)
-fit_mix <- bayesma(data, model = "re_mixture")
-
-compare_models(fit_re, fit_mix, labels = c("Gaussian RE", "RE mixture"),
-               criterion = "loo")
+fit_out$forest_df |>
+  dplyr::filter(!is.na(pr_outlier)) |>
+  dplyr::select(Author, Year, pr_outlier) |>
+  dplyr::arrange(dplyr::desc(pr_outlier))
 ```
 
-A substantially lower LOO for the mixture model indicates that the
-two-component structure fits meaningfully better. If the improvement is
-small, the standard RE model is adequate and more parsimonious.
+### Outliers and publication bias
+
+The outlier model can be combined with a step-function selection model,
+so that outliers and selective publication are modelled together:
+
+``` r
+
+fit_out_sel <- refit_bayesma(
+  fit_re,
+  model_type = "outlier",
+  bias_control = list(selection = TRUE, steps = 0.025)
+)
+```
+
+The selection settings are the same as for `model_type = "selection"`;
+see [Selection Weight
+Models](https://blmoran.github.io/bayesma/articles/selection-models-copas-weightfunction.md).
+Like the other bias models, the outlier model is two-stage only and
+cannot be combined with moderators.
+
+## Assessing whether a mixture is supported
+
+Compare the mixture with the Gaussian model by leave-one-study-out
+cross-validation:
+
+``` r
+
+cmp <- compare_models(gaussian = fit_re, outlier = fit_out)
+compare_table(cmp)
+```
+
+If the improvement in CRPS is small, the Gaussian model is adequate and
+more parsimonious. For the two-cluster distribution,
+[`check_re_dist()`](https://blmoran.github.io/bayesma/reference/check_re_dist.md)
+also reports the posterior probability of two clusters; see [Assessment
+of RE
+Distributions](https://blmoran.github.io/bayesma/articles/re-distribution-assessment.md).
 
 ## Interpreting a well-separated mixture
 
-When $`\mu_1`$ and $`\mu_2`$ are well-separated (credible intervals
-non-overlapping), investigate moderators that distinguish the two study
-clusters. The mixture model can then motivate a meta-regression with the
-suspected moderator:
+When clusters or outliers are clearly identified, look for study
+characteristics that distinguish them. A mixture can motivate a
+meta-regression with the suspected moderator:
 
 ``` r
 
-#| eval: false
-fit_reg <- meta_reg(data, moderators = ~ patient_type)
+fit_reg <- refit_bayesma(fit_re, mods = ~ Surgery)
 ```
 
-See
+Use
+[`bayesma_mreg()`](https://blmoran.github.io/bayesma/reference/bayesma_mreg.md)
+for new meta-regressions; see
 [Meta-Regression](https://blmoran.github.io/bayesma/articles/meta-regression.md).
 
 ## Limitations
 
-- Label switching: despite the $`\mu_1 \leq \mu_2`$ constraint, MCMC
-  chains can occasionally swap component labels for extreme values of
-  $`\pi`$. Check trace plots for both components.
-- Identifiability degrades with small $`k`$: the mixture adds three
-  extra parameters ($`\mu_2`$, $`\tau_2`$, $`\pi`$) and requires enough
-  studies for both components to be adequately informed.
-- The two-component model cannot capture more complex multimodal
-  structures. Three-component mixtures are available but rarely
-  warranted in practice.
+- **Identifiability.** With few studies, $`\pi`$ and $`\delta`$ are
+  weakly identified and the posterior reflects their priors. **bayesma**
+  warns when a bias model is fitted to fewer than 10 studies.
+- **Outlier or cluster?** The outlier model assumes outliers are
+  scattered symmetrically around $`\mu`$. If the unusual studies all lie
+  on one side, a two-cluster distribution or a moderator is a better
+  description.
+- **Not a licence to exclude.** Studies flagged as probable outliers
+  should be checked for data errors and for clinical differences, not
+  simply removed.
 
-## Stan Code
+## Stan code
+
+The model block for the outlier mixture (`stan_code(fit_out)`). The
+mixture is written with the same engine as the selection and Maier
+mixture models, so the component likelihood `comp_logp()` also handles
+selection when it is switched on:
 
 ``` stan
-data {
-  int<lower=1> N;
-  vector[N] y;
-  vector<lower=0>[N] se;
+parameters {
+  real mu1;                              // shared mean
+  real<lower=0> tau1;                    // tau of the typical population
+  real<lower=0> delta;                   // tau_out - tau
+  real<lower=0, upper=1> pi_out;         // outlier proportion (published studies)
 }
 
-parameters {
-  ordered[2] mu;
-  vector<lower=0>[2] tau;
-  real<lower=0, upper=1> pi_mix;
+transformed parameters {
+  vector[M] mu_k = rep_vector(mu1, M);
+  vector[M] tau_k = [tau1, tau1 + delta]';
+  vector[M] w_k = [1 - pi_out, pi_out]';
+  vector[J + 1] omega = rep_vector(1, J + 1);
 }
 
 model {
-  target += beta_lpdf(pi_mix | 2, 2);
-  target += normal_lpdf(mu   | 0, 1);
-  target += cauchy_lpdf(tau  | 0, 0.5);
-
-  for (i in 1:N) {
-    target += log_mix(
-      pi_mix,
-      normal_lpdf(y[i] | mu[1], sqrt(square(tau[1]) + square(se[i]))),
-      normal_lpdf(y[i] | mu[2], sqrt(square(tau[2]) + square(se[i])))
-    );
+  mu1 ~ normal(0, 1);
+  tau1 ~ normal(0, 0.5);
+  delta ~ normal(0, 1);
+  pi_out ~ beta(1, 9);
+  for (i in 1:S) {
+    target += log_sum_exp(comp_logp(y[i], se[i], I[i], mu_k, tau_k, w_k, zc, omega, two_sided, sel_sign));
   }
-}
-
-generated quantities {
-  real b_Intercept = pi_mix * mu[1] + (1 - pi_mix) * mu[2];
-  real b_pi        = pi_mix;
 }
 ```
 
 ## Parameterisation
 
-The `ordered[2] mu` declaration enforces $`\mu_1 \leq \mu_2`$, which
-fully resolves label switching for the component means. The mixing
-weight $`\pi`$ is still identified up to the relabelling
-$`(\pi, \mu_1, \mu_2) \leftrightarrow (1-\pi, \mu_2, \mu_1)`$, but the
-ordering constraint breaks this symmetry.
+Writing $`\tau_\text{out} = \tau + \delta`$ with $`\delta > 0`$ orders
+the two components by their SD, which removes label switching: the
+outlier component is always the wider one. The discrete membership of
+each study is marginalised with `log_sum_exp()`, and the posterior
+probability of membership is computed in generated quantities.
 
-`b_Intercept` is the mixture-weighted mean effect — the expected true
-effect for a randomly drawn study.
+## Known sampling difficulties
 
-## Known Sampling Difficulties
+Mixture posteriors are harder to sample than the Gaussian model.
+**bayesma** starts the chains from data-based initial values for these
+models, which avoids most problems. If
+[`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md)
+reports divergences, increase `adapt_delta` (e.g. `adapt_delta = 0.99`)
+and inspect per-chain traces of `pi_out` and `delta`.
 
-Mixture models are among the most challenging posteriors to sample
-efficiently in Stan. Use `adapt_delta = 0.99` and inspect per-chain
-traces.
+## References
 
-## How bayesma calls this model
-
-``` r
-
-bayesma(
-  data,
-  model_type = "random_effect",
-  re_dist    = "mixture"
-)
-```
+Beath KJ (2014). A finite mixture method for outlier detection and
+robustness in meta-analysis. *Research Synthesis Methods*, 5(4),
+285–293.

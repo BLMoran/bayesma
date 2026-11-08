@@ -1,23 +1,22 @@
-# Compare Multiple Bayesian Meta-Analysis Models
+# Compare bayesma models
 
-Compares fitted `bayesma` models using LOSO-CV (leave-one-study-out
-cross-validation) as the primary ranking criterion, plus within-stage
-LOO-CV for diagnostics. LOSO-CV evaluates all models on the same
-question — "predict a held-out study" — on the effect-size scale, making
-it valid for comparing across one-stage and two-stage models.
+Compares two or more fits to the same studies. The primary criterion is
+leave-one-study-out cross-validation (LOSO-CV) on the effect-size scale,
+which is comparable across one- and two-stage models and different
+likelihoods: each study is held out in turn, the model is refitted, and
+the held-out effect is scored with the CRPS, the log predictive density
+and the coverage of its predictive interval. PSIS-LOO is also reported,
+but only compared within a stage.
 
 ## Usage
 
 ``` r
 compare_models(
   ...,
-  data = NULL,
-  studyvar = NULL,
   criterion = c("loso", "loo"),
   loso = TRUE,
   coverage_levels = c(0.5, 0.8, 0.9, 0.95),
   moment_match = FALSE,
-  cores = getOption("mc.cores", 1),
   quiet = FALSE
 )
 ```
@@ -26,155 +25,114 @@ compare_models(
 
 - ...:
 
-  Named or unnamed `bayesma` objects to compare. If unnamed, models are
-  labeled "Model 1", "Model 2", etc.
-
-- data:
-
-  The original data frame used to fit all models. Required for LOSO-CV
-  (the default).
-
-- studyvar:
-
-  Column identifying studies in `data` (unquoted). Required for LOSO-CV.
+  Two or more `bayesma` objects, ideally named (e.g.
+  `re = fit_re, ce = fit_ce`).
 
 - criterion:
 
-  Character. Primary criterion for ranking. `"loso"` (default):
-  leave-one-study-out CRPS on the effect-size scale. Comparable across
-  stages. `"loo"`: within-stage LOO-CV only.
+  Ranking criterion: `"loso"` (mean CRPS, lower is better) or `"loo"`
+  (ELPD, within stage).
 
 - loso:
 
-  Logical. Run LOSO-CV. Default `TRUE`. Set to `FALSE` for a fast
-  within-stage-only comparison.
+  If `TRUE` (default), run LOSO-CV. This refits every model once per
+  study, so it can be slow.
 
 - coverage_levels:
 
-  Numeric vector. Nominal coverage levels for calibration assessment in
-  LOSO-CV. Default: `c(0.50, 0.80, 0.90, 0.95)`.
+  Nominal levels for the LOSO calibration check.
 
 - moment_match:
 
-  Logical. Attempt moment matching for LOO-CV. Default `FALSE`.
-
-- cores:
-
-  Integer. Number of cores for LOO computation. Default is
-  `getOption("mc.cores", 1)`.
+  Passed to the `$loo()` method of the fits.
 
 - quiet:
 
-  Logical. Suppress progress messages. Default `FALSE`.
+  If `TRUE`, suppress progress messages.
 
 ## Value
 
-An object of class `"bayesma_comparison"` containing:
-
-- comparison:
-
-  Tibble with all comparison metrics
-
-- loso_list:
-
-  List of LOSO-CV results per model (if computed)
-
-- loo_compare:
-
-  List of
-  [`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)
-  per stage group
-
-- loo_list:
-
-  List of LOO objects per model
-
-- waic_list:
-
-  List of WAIC objects per model
-
-- diagnostics:
-
-  LOO diagnostics (Pareto k)
-
-- model_names:
-
-  Character vector of model names
-
-## Details
-
-### Why LOSO-CV?
-
-LOO-CV and WAIC operate on each model's native likelihood. One-stage
-models condition on arm-level counts; two-stage models condition on
-summary effect sizes. These likelihoods are on different scales, so
-their ELPD values are **not comparable across stages**.
-
-LOSO-CV sidesteps this by asking each model the same question: *"Given
-all studies except study s, what is your predictive distribution for
-study s's effect size?"*
-
-Both model types answer on the same scale (the effect-size scale),
-making the comparison valid.
-
-### LOSO Metrics
-
-- LOSO-CRPS:
-
-  Continuous Ranked Probability Score averaged over held-out studies. A
-  proper scoring rule that evaluates the full predictive distribution.
-  Lower is better.
-
-- LOSO-ELPD:
-
-  Mean log predictive density at the held-out study. Higher is better.
-  Analogous to LOO-ELPD but truly out-of-sample.
-
-- LOSO-Coverage:
-
-  At each nominal level, what proportion of held-out yi fall inside the
-  corresponding prediction interval? Well-calibrated models have
-  empirical ≈ nominal.
-
-- LOSO-Miscalibration:
-
-  Mean \|empirical − nominal\| across coverage levels. Zero is perfect.
-
-### Within-Stage LOO
-
-LOO-CV is still computed for within-stage diagnostics (Pareto k values
-identify influential studies) and within-stage ranking when all models
-share the same stage.
-
-### Computational Cost
-
-LOSO-CV refits each model S times (once per study). For M models with S
-studies, this is M × S fits. Set `loso = FALSE` for a fast
-within-stage-only comparison, or use `quiet = TRUE` to suppress per-fold
-messages.
+An object of class `bayesma_comparison` with a `comparison` tibble (one
+row per model, ranked), the per-model LOSO and LOO results and Pareto
+\\k\\ diagnostics.
 
 ## See also
 
-[`loo`](https://mc-stan.org/loo/reference/loo.html),
-[`loo_compare`](https://mc-stan.org/loo/reference/loo_compare.html)
+[`compare_table()`](https://blmoran.github.io/bayesma/reference/compare_table.md),
+[`compare_plot()`](https://blmoran.github.io/bayesma/reference/compare_plot.md).
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-comparison <- compare_models(
-  "RE (two-stage)" = mod_2s_re,
-  "RE (one-stage)"  = mod_1s_re,
-  "Heavy-tailed"    = mod_2s_t,
-  data = dat,
-  studyvar = author
+# \donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
-print(comparison)
-compare_plot(comparison, type = "loso_crps")
-compare_plot(comparison, type = "calibration")
-compare_table(comparison)
+fit_ce <- refit_bayesma(fit, model_type = "common_effect")
+cmp <- compare_models(random = fit, common = fit_ce)
+#> Computing LOO-CV...
+#> Running LOSO-CV: 2 models × 12 studies = 24 refits.
+#> LOSO-CV for "random"
+#> Fold 1/12: holding out "Jones (1981)"
+#> Fold 2/12: holding out "Deckard (1982)"
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Fold 3/12: holding out "Kimble (1993)"
+#> Fold 4/12: holding out "Falfa (1973)"
+#> Fold 5/12: holding out "Trainer (1988)"
+#> Fold 6/12: holding out "O'Meara (1997)"
+#> Fold 7/12: holding out "Turner (1991)"
+#> Fold 8/12: holding out "Ryan (1992)"
+#> Fold 9/12: holding out "Marshall (1997)"
+#> Fold 10/12: holding out "Sabich (1990)"
+#> Fold 11/12: holding out "Walker (1988)"
+#> Fold 12/12: holding out "Book (1985)"
+#> LOSO-CV for "common"
+#> Fold 1/12: holding out "Jones (1981)"
+#> Fold 2/12: holding out "Deckard (1982)"
+#> Fold 3/12: holding out "Kimble (1993)"
+#> Fold 4/12: holding out "Falfa (1973)"
+#> Fold 5/12: holding out "Trainer (1988)"
+#> Fold 6/12: holding out "O'Meara (1997)"
+#> Fold 7/12: holding out "Turner (1991)"
+#> Fold 8/12: holding out "Ryan (1992)"
+#> Fold 9/12: holding out "Marshall (1997)"
+#> Fold 10/12: holding out "Sabich (1990)"
+#> Fold 11/12: holding out "Walker (1988)"
+#> Fold 12/12: holding out "Book (1985)"
+cmp
+#> Bayesian Meta-Analysis Model Comparison
+#> 2 models | Ranked by: LOSO
+#> 
+#> LOSO-CV (effect-size scale; comparable across stages)
+#> # A tibble: 2 × 8
+#>    rank model  stage loso_crps loso_elpd loso_cover_95 loso_width_95 loso_miscal
+#>   <dbl> <chr>  <chr>     <dbl>     <dbl>         <dbl>         <dbl>       <dbl>
+#> 1     1 common two_…     0.241    -0.56              1          1.93       0.046
+#> 2     2 random two_…     0.246    -0.603             1          2.15       0.088
+#>   CRPS: lower is better. ELPD: higher is better.
+#>   Coverage near nominal and miscalibration near 0 = well calibrated.
+#> 
+#> Two-Stage models (within-stage LOO)
+#> # A tibble: 2 × 7
+#>   model  elpd_loo se_elpd_loo elpd_diff se_diff p_loo n_high_k
+#>   <chr>     <dbl>       <dbl>     <dbl>   <dbl> <dbl>    <dbl>
+#> 1 common    -6.74        1.83      0      0     0.771        0
+#> 2 random    -7.13        1.54     -0.39   0.312 1.76         0
+#> 
+#> Best model: common
+compare_table(cmp)
 
-# Fast within-stage only (no refitting)
-compare_models(mod1, mod2, criterion = "loo", loso = FALSE)
-} # }
+
+  
+
+
+Bayesian Meta-Analysis Model Comparison
 ```

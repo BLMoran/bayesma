@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -154,9 +140,23 @@
 \text{WAIC} = -2\left(\sum_{i=1}^{n} \log \overline{p}(y_i \mid \boldsymbol{\theta}) - \sum_{i=1}^{n} \text{Var}_{\text{post}}[\log p(y_i \mid \boldsymbol{\theta})]\right)
 </annotation></semantics></math></p>
 <p>The first term is the in-sample log predictive density; the second term penalises model complexity (effective number of parameters). Lower WAIC is better.</p>
-<p>WAIC is fully Bayesian, using the entire posterior distribution rather than a point estimate. It can be computed directly from MCMC samples without refitting.</p>
+<p>WAIC is fully Bayesian, using the entire posterior distribution rather than a point estimate. It can be computed directly from the pointwise log-likelihood that every <strong>bayesma</strong> model stores, without refitting:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="fu">waic</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">loo</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/loo/reference/waic.html" class="external-link">waic</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="st">"log_lik"</span>, format <span class="op">=</span> <span class="st">"matrix"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>PSIS-LOO is generally preferred to WAIC, and is what <code><a href="../reference/compare_models.html">compare_models()</a></code> reports.</p>
 </section><section class="level2"><h2 id="loo-ic">LOO-IC<a class="anchor" aria-label="anchor" href="#loo-ic"></a>
 </h2>
 <p>LOO-IC approximates leave-one-observation-out cross-validation using Pareto-smoothed importance sampling (PSIS-LOO; Vehtari et al., 2017):</p>
@@ -165,7 +165,7 @@
 </annotation></semantics></math></p>
 <p>PSIS-LOO is more reliable than WAIC for heavy-tailed posteriors and provides per-observation diagnostics (Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math>).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="fu">loo</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">loo</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> values: - <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>k</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\hat{k} &lt; 0.5</annotation></semantics></math>: LOO reliable - <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><mo>≤</mo><mover><mi>k</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">0.5 \leq \hat{k} &lt; 0.7</annotation></semantics></math>: LOO somewhat reliable - <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>k</mi><mo accent="true">̂</mo></mover><mo>≥</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">\hat{k} \geq 0.7</annotation></semantics></math>: LOO unreliable for this observation; use LOSO-CV</p>
 </section><section class="level2"><h2 id="loso-cv">LOSO-CV<a class="anchor" aria-label="anchor" href="#loso-cv"></a>
 </h2>
@@ -177,22 +177,32 @@
 </ul>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">model1</span>, <span class="va">model2</span>, criterion <span class="op">=</span> <span class="st">"loso"</span><span class="op">)</span></span></code></pre></div>
-<p>LOSO-CV is computationally expensive (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> additional fits per model). Use it for the primary model comparison after candidates have been screened with LOO-IC.</p>
+<p>LOSO-CV is computationally expensive (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> additional fits per model). Use it for the primary model comparison after candidates have been screened with PSIS-LOO:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">model1</span>, <span class="va">model2</span>, loso <span class="op">=</span> <span class="cn">FALSE</span>, criterion <span class="op">=</span> <span class="st">"loo"</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="comparing-models">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_ce</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"common_effect"</span><span class="op">)</span></span>
+<span><span class="va">fit_t</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, re_dist <span class="op">=</span> <span class="st">"student_t"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Common effect"</span> <span class="op">=</span> <span class="va">fit_ce</span>,</span>
-<span>  <span class="st">"RE Gaussian"</span>   <span class="op">=</span> <span class="va">fit_re</span>,</span>
+<span>  <span class="st">"RE Gaussian"</span>   <span class="op">=</span> <span class="va">fit</span>,</span>
 <span>  <span class="st">"RE Student-t"</span>  <span class="op">=</span> <span class="va">fit_t</span>,</span>
 <span>  criterion       <span class="op">=</span> <span class="st">"loso"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/compare_table.html">compare_table</a></span><span class="op">(</span><span class="va">comp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/compare_plot.html">compare_plot</a></span><span class="op">(</span><span class="va">comp</span><span class="op">)</span></span></code></pre></div>
-<section class="level3"><h3 id="interpreting-compare_table">Interpreting compare_table()<a class="anchor" aria-label="anchor" href="#interpreting-compare_table"></a>
+<span><span class="fu"><a href="../reference/compare_plot.html">compare_plot</a></span><span class="op">(</span><span class="va">comp</span>, type <span class="op">=</span> <span class="st">"calibration"</span><span class="op">)</span></span></code></pre></div>
+<section class="level3"><h3 id="interpreting-the-comparison">Interpreting the comparison<a class="anchor" aria-label="anchor" href="#interpreting-the-comparison"></a>
 </h3>
+<p><code>comp$comparison</code> holds one row per model:</p>
 <table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead><tr class="header">
 <th>Column</th>
 <th>Meaning</th>
@@ -203,36 +213,54 @@
 <td>Mean LOSO-CRPS (lower = better)</td>
 </tr>
 <tr class="even">
-<td><code>delta_crps</code></td>
-<td>Difference from best model</td>
+<td><code>loso_elpd</code></td>
+<td>Mean held-out log predictive density (higher = better)</td>
 </tr>
 <tr class="odd">
-<td><code>se_delta</code></td>
-<td>SE of the CRPS difference</td>
+<td>
+<code>loso_cover_95</code>, <code>loso_width_95</code>
+</td>
+<td>Empirical coverage and mean width of the 95% predictive intervals</td>
 </tr>
 <tr class="even">
-<td><code>coverage_50/80/90/95</code></td>
-<td>Empirical PI coverage at each nominal level</td>
+<td><code>loso_miscal</code></td>
+<td>Mean absolute difference between empirical and nominal coverage at 50/80/90/95%</td>
+</tr>
+<tr class="odd">
+<td>
+<code>elpd_loo</code>, <code>se_elpd_loo</code>, <code>p_loo</code>
+</td>
+<td>PSIS-LOO estimates</td>
+</tr>
+<tr class="even">
+<td>
+<code>elpd_diff</code>, <code>se_diff</code>
+</td>
+<td>PSIS-LOO difference from the best model in the same stage</td>
+</tr>
+<tr class="odd">
+<td>
+<code>n_high_k</code>, <code>max_k</code>
+</td>
+<td>Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> diagnostics</td>
 </tr>
 </tbody>
 </table>
-<p>A model is preferred if its <code>loso_crps</code> is lowest AND its coverage is well-calibrated (close to the nominal levels). A model with lower CRPS but miscalibrated coverage should be investigated further.</p>
+<p>A model is preferred if its <code>loso_crps</code> is lowest and its coverage is well calibrated (close to the nominal levels). A model with lower CRPS but poor calibration should be investigated further. The coverage at every level is in <code>comp$loso_list[[model]]$calibration</code>.</p>
 </section><section class="level3"><h3 id="comparing-non-nested-models">Comparing non-nested models<a class="anchor" aria-label="anchor" href="#comparing-non-nested-models"></a>
 </h3>
-<p>WAIC and LOO-IC differences between non-nested models (e.g., random-effects Gaussian vs random-effects Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>) can be tested using the standard error of the difference:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mtext mathvariant="normal">LOO-IC</mtext></mrow><mrow><mn>2</mn><mo>⋅</mo><msub><mover><mi>σ</mi><mo accent="true">̂</mo></mover><mi>Δ</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
-z = \frac{\Delta\text{LOO-IC}}{2 \cdot \hat{\sigma}_{\Delta}}
+<p>PSIS-LOO differences between models fitted to the same data (e.g. Gaussian vs Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> random effects) can be judged against the standard error of the difference, <code>se_diff</code>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mtext mathvariant="normal">ELPD</mtext></mrow><mrow><mtext mathvariant="normal">SE</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mtext mathvariant="normal">ELPD</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+z = \frac{\Delta\text{ELPD}}{\text{SE}(\Delta\text{ELPD})}
 </annotation></semantics></math></p>
-<p>A large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|z|</annotation></semantics></math> indicates the difference is unlikely to be sampling noise. However, the null hypothesis (the two models are equally good) should be interpreted cautiously: a small CRPS difference may be practically negligible even if statistically significant.</p>
+<p>A large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|z|</annotation></semantics></math> indicates the difference is unlikely to be sampling noise. Interpret it cautiously: with few studies the standard error is itself unreliable, and a difference can be statistically clear yet practically negligible.</p>
 </section></section><section class="level2"><h2 id="when-model-comparison-is-not-appropriate">When model comparison is not appropriate<a class="anchor" aria-label="anchor" href="#when-model-comparison-is-not-appropriate"></a>
 </h2>
 <ul>
 <li>
-<strong>Nested models where the simpler model is the null.</strong> Use Bayes factors (via <code><a href="../reference/robma.html">robma()</a></code>) instead of LOO-IC for testing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>:</mo><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_0: \tau = 0</annotation></semantics></math> vs <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>:</mo><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">H_1: \tau &gt; 0</annotation></semantics></math>.</li>
+<strong>Non-comparable data.</strong> PSIS-LOO values for models of different data (one-stage vs two-stage, or log-OR vs log-RR) are not comparable. LOSO-CV handles one- vs two-stage models on a common effect scale; models of different effect measures should not be compared at all.</li>
 <li>
-<strong>Non-comparable likelihoods.</strong> LOO-IC on different likelihoods (e.g., log-OR vs log-RR) are not comparable; use LOSO-CV on a common effect scale.</li>
-<li>
-<strong>Bias-corrected vs uncorrected models.</strong> These models are answering different questions; model comparison is misleading. Use sensitivity analysis instead.</li>
+<strong>Bias-corrected vs uncorrected models.</strong> These models are answering different questions; model comparison is misleading. Report them side by side as a sensitivity analysis instead.</li>
 </ul></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -326,7 +354,7 @@ z = \frac{\Delta\text{LOO-IC}}{2 \cdot \hat{\sigma}_{\Delta}}
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

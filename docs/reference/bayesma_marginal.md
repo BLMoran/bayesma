@@ -1,89 +1,113 @@
-# Compute a marginal estimand from a bayesma fit
+# Marginal estimands from a fitted model
 
-Post-processes the posterior draws of a fitted
+Post-processes the posterior draws of a
 [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
-model to return a marginal estimand on the natural scale: risk
-difference (RD/ARR), average treatment effect (ATE), average treatment
-effect on the treated (ATT), or a conditional average treatment effect
-(CATE).
+fit to give a marginal estimand on the absolute scale: the risk
+difference, absolute risk reduction, average treatment effect (ATE) or
+average treatment effect on the treated (ATT). No model is refitted.
 
 ## Usage
 
 ``` r
-bayesma_marginal(fit, spec)
+bayesma_marginal(x, estimand, baseline_risk = NULL, prob_delta = NULL)
 ```
 
 ## Arguments
 
-- fit:
+- x:
 
-  A `bayesma_fit` object (or the cmdstanr fit inside one).
+  A fit from
+  [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md).
 
-- spec:
+- estimand:
 
-  The matching `bayesma_spec`.
+  `"RD"` (intervention risk minus control risk), `"ARR"` (control risk
+  minus intervention risk), `"ATE"` or `"ATT"`.
+
+- baseline_risk:
+
+  Optional control-arm risk, a single number in (0, 1). See Methods.
+
+- prob_delta:
+
+  Optional threshold on the scale of the estimand; adds `pr_delta`, the
+  probability that the estimand is better than the threshold.
 
 ## Value
 
-A list with elements:
+An object of class `bayesma_marginal` with a `summary` tibble (median,
+95% CrI and `pr_benefit` for the pooled estimand, and for a new study in
+random-effects models), `draws` and `meta`.
 
-- `estimand`:
+## Methods
 
-  The estimand label.
+- One-stage OR:
 
-- `draws`:
+  Marginal standardisation over the posterior of each study's baseline
+  \\\gamma_s\\ and effect \\\theta_s\\: \\\mathrm{logit}^{-1}(\gamma_s +
+  \theta_s) - \mathrm{logit}^{-1}(\gamma_s)\\, averaged across studies.
+  `"RD"`, `"ARR"` and `"ATE"` weight studies by the harmonic mean of
+  their arm sizes; `"ATT"` weights them by the intervention arm size.
 
-  A numeric vector of posterior draws on the natural scale.
+- Two-stage OR and RR:
 
-- `summary`:
+  Each draw of the pooled effect is applied to every study's observed
+  control-arm risk, and the risk differences are averaged across studies
+  with the weights above. Studies with no events or only events in the
+  control arm use \\(e + 0.5) / (n + 1)\\ as their baseline. Baselines
+  are treated as known. Weights use the observed arm sizes, also when a
+  design effect is given.
 
-  A tibble with median, 95\\ of being above zero.
+- `baseline_risk`:
 
-## Details
+  A number replaces these with a single fixed baseline risk, in
+  one-stage and two-stage models.
 
-For relative-effect estimands (`"OR"`, `"RR"`, `"HR"`, `"IRR"`, `"MD"`,
-`"SMD"`) this function is unnecessary —
-[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
-already returns the pooled effect on the appropriate scale.
+- MD and SMD:
 
-## Methods by estimand and stage
+  `"ATE"` and `"ATT"` are the pooled effect.
 
-- RD / ARR / ATE — binomial, one-stage:
+Without individual participant data, `"ATT"` is an arm-size-weighted
+average and not a causal ATT, so interpret it with caution.
 
-  Computed via marginal standardisation (g-computation) over posterior
-  draws of the per-study baseline logit (`gamma[s]`) and the pooled
-  log-OR (`mu`), optionally shifted by study-level random effects
-  (`epsilon[s]`). The per-study RD is
-  `plogis(gamma[s] + mu + epsilon[s]) - plogis(gamma[s])`, averaged
-  across studies weighted by the harmonic mean of arm sample sizes. This
-  corresponds to a population-weighted ATE over the observed study mix
-  and requires no external baseline assumption.
+With `arm_var`, each intervention-versus-control contrast counts as one
+comparison, using the baseline of its study.
 
-- RD / ARR / ATE — binomial, two-stage:
+Meta-regression fits are not supported. Use
+[`mreg_effects()`](https://blmoran.github.io/bayesma/reference/mreg_effects.md)
+for effects at chosen moderator values.
 
-  Back-transforms posterior draws of the pooled log-OR using a baseline
-  risk drawn per-iteration from a Beta distribution fitted
-  (method-of-moments) to the observed control-arm event rates.
-  Propagates baseline uncertainty into the posterior RD. A fixed scalar
-  `baseline_risk` bypasses this and uses the supplied value directly
-  (old behaviour).
+## See also
 
-- ATE — gaussian:
+[`marginal_table()`](https://blmoran.github.io/bayesma/reference/marginal_table.md),
+[`mreg_effects()`](https://blmoran.github.io/bayesma/reference/mreg_effects.md),
+and
+[`vignette("marginal-effects")`](https://blmoran.github.io/bayesma/articles/marginal-effects.md).
 
-  Equivalent to MD. Returns the pooled posterior on the absolute scale.
+## Examples
 
-- ATT:
+``` r
+# \donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 
-  One-stage: weighted by intervention-arm sample size
-  (`n_int / sum(n_int)`). Two-stage: same back-transform as ATE but with
-  intervention-size-weighted baseline. Without IPD this is an
-  arm-size-weighted ATE on the treated, not a true causal ATT —
-  interpret with caution.
-
-- CATE:
-
-  Routes to
-  [`meta_reg()`](https://blmoran.github.io/bayesma/reference/meta_reg.md)
-  with `moderators = cate_covariate`. Reports the meta-regression
-  effect; the user is expected to evaluate it at a specific covariate
-  value downstream.
+bayesma_marginal(fit, "RD", baseline_risk = 0.3)
+#> Risk difference
+#>   Method: Pooled effect applied to a fixed baseline risk of 0.3
+#>   Fit: OR, two stage, random effect
+#> 
+#>  type      Estimate [95% CrI]      Pr(Benefit)
+#>  Pooled    -0.115 [-0.153, -0.072] >0.99      
+#>  New study -0.114 [-0.184, -0.021] 0.99       
+# }
+```

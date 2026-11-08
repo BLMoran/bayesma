@@ -1,205 +1,260 @@
-# Multiarm models
+# Multi-arm trials
 
 ## Introduction
 
-A multiarm (or multi-treatment) trial assigns participants to three or
-more arms — typically a control and two or more active interventions.
-Including multiarm studies in a pairwise meta-analysis raises two
+A multi-arm trial randomises participants to three or more arms,
+typically a control and two or more active arms (e.g. a low and a high
+dose). Including such trials in a pairwise meta-analysis raises two
 problems:
 
-1.  **Unit of analysis error.** Using each active arm as a separate
-    comparison to control double-counts the shared control arm,
-    inflating precision and producing correlated residuals.
-2.  **Missing comparisons.** If only one arm-pair is extracted,
-    information from the other arms is discarded.
+1.  **Unit-of-analysis error.** Entering each active arm as a separate
+    comparison with the control counts the control arm twice, which
+    overstates the precision of the trial.
+2.  **Lost information.** Extracting only one active arm, or merging the
+    active arms, throws information away.
 
-The one-stage approach in **bayesma** handles both problems by modelling
-the full multiarm data structure jointly.
+[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
+handles both with the `arm_var` argument. It takes one row per study and
+arm, gives every intervention arm its own contrast, and accounts for the
+control arm that they share.
+
+## What is pooled
+
+[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
+estimates **one pooled effect** of intervention versus control, using
+every intervention arm of every trial. Different intervention arms of
+the same trial (e.g. two doses) are treated as exchangeable estimates of
+that effect. This is the usual approach when the arms are variants of
+the same intervention.
+
+If the arms are different treatments that should be compared with each
+other, this is a network meta-analysis problem; use a dedicated package
+such as *multinma* or *gemtc*.
 
 ## Model specification
 
-Let study $`i`$ have $`A_i`$ arms. Arm $`j`$ in study $`i`$ contributes
-$`r_{ij}`$ events out of $`n_{ij}`$ participants (binary outcome). The
-treatment indicator for arm $`j`$ is $`t_{ij} \in \{0, 1, \ldots, T\}`$
-where $`T`$ is the number of active treatments.
+Let trial $`s`$ have a control arm and intervention arms
+$`j = 1, \ldots, J_s`$, and let $`\theta_{sj}`$ be the true effect
+(e.g. log-OR) of arm $`j`$ versus control.
+
+### Two-stage
+
+Each arm is summarised on the link scale (log-odds for OR, log-risk for
+RR, log-rate for IRR, mean for MD), and the contrasts $`y_{sj}`$ with
+the control are formed. Contrasts that share a control arm are
+correlated: their within-study covariance has the control arm’s variance
+off the diagonal. The contrasts of a trial are modelled jointly:
 
 ``` math
-r_{ij} \sim \text{Binomial}(n_{ij},\, \pi_{ij})
+\mathbf{y}_s \sim \mathcal{N}(\boldsymbol{\theta}_s,\; \mathbf{V}_s)
 ```
+
+### One-stage
+
+The arm-level data are modelled directly with a binomial (OR), Poisson
+(IRR) or normal (MD) likelihood, with a baseline $`\gamma_s`$ for the
+control arm of each trial:
 
 ``` math
-\text{logit}(\pi_{ij}) = \gamma_i + \sum_{t=1}^{T} \theta_t \cdot \mathbb{1}[t_{ij} = t] + \epsilon_{ij}
+\text{logit}(p_{s0}) = \gamma_s, \qquad \text{logit}(p_{sj}) = \gamma_s + \theta_{sj}
 ```
 
-where:
+The shared control arm enters the likelihood once, so there is no double
+counting. A one-stage model is not available for RR.
 
-- $`\gamma_i`$ is the study-specific baseline log-odds (control arm)
-- $`\theta_t`$ is the pooled log-OR for treatment $`t`$ vs control
-- $`\epsilon_{ij}`$ is a study-by-treatment random effect capturing
-  heterogeneity
-
-The $`\epsilon_{ij}`$ for arms within the same study are correlated.
-**bayesma** uses an LKJ prior on the correlation matrix $`\Omega`$ among
-random effects:
+### Random effects
 
 ``` math
-\boldsymbol{\epsilon}_i \sim \mathcal{N}(\mathbf{0},\, \text{diag}(\boldsymbol{\tau}) \cdot \Omega \cdot \text{diag}(\boldsymbol{\tau}))
+\theta_{sj} = \mu + \tau u_{sj}, \qquad \text{Cor}(u_{sj}, u_{sj'}) = 0.5 \text{ for } j \neq j'
 ```
 
-``` math
-\Omega \sim \text{LKJ}(\eta)
-```
+The correlation of 0.5 between arms of the same trial is the standard
+consistency assumption for multi-arm trials (common heterogeneity across
+arms). With `model_type = "common_effect"`, $`\theta_{sj} = \mu`$.
 
-The LKJ prior with $`\eta = 1`$ is uniform over correlation matrices.
-Larger $`\eta`$ concentrates mass near the identity (i.e., independent
-arms).
+## Priors
 
-## Continuous outcomes
+| Parameter | Argument | Default |
+|----|----|----|
+| Pooled effect $`\mu`$ | `mu_prior` | `normal(0, 1)` |
+| Heterogeneity $`\tau`$ | `tau_prior` | `normal(0, 0.5)` (half-normal) |
+| Baselines $`\gamma_s`$ (one-stage) | `gamma_prior` | `normal(0, 2)` for OR and IRR; centred on the observed control means for MD |
 
-For continuous outcomes the model is analogous with a normal likelihood:
+## Data
 
-``` math
-y_{ij} \sim \mathcal{N}(\gamma_i + \sum_t \theta_t \cdot \mathbb{1}[t_{ij} = t] + \epsilon_{ij},\, \sigma^2)
-```
-
-## Why the one-stage approach avoids unit-of-analysis error
-
-In the one-stage model the control arm appears once per study
-($`\gamma_i`$), and each active arm contributes an additional
-$`\theta_t + \epsilon_{ij}`$ term. The shared control arm enters the
-likelihood a single time, so its contribution to precision is not
-double-counted. The within-study correlation between arm-level estimates
-is handled through the covariance structure of
-$`\boldsymbol{\epsilon}_i`$.
-
-## Fitting multiarm models
+With `arm_var`,
+[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
+takes **long** data with one row per trial and arm. For binary outcomes
+it needs the events and sample size of each arm:
 
 ``` r
 
-fit <- bayesma(
-  data,
-  model_type = "random_effect",
-  stage      = "one_stage",
-  multiarm   = TRUE,
-  rho_prior  = lkj(eta = 1)
+library(bayesma)
+
+arms <- tibble::tribble(
+  ~study,   ~arm,        ~events, ~n,
+  "Adams",  "Placebo",   30,      100,
+  "Adams",  "Low dose",  22,      100,
+  "Adams",  "High dose", 18,      98,
+  "Baker",  "Placebo",   41,      150,
+  "Baker",  "Low dose",  30,      148,
+  "Chen",   "Placebo",   25,      80,
+  "Chen",   "High dose", 14,      82,
+  "Davis",  "Placebo",   55,      200,
+  "Davis",  "Low dose",  44,      196,
+  "Davis",  "High dose", 35,      201,
+  "Evans",  "Placebo",   19,      60,
+  "Evans",  "Low dose",  15,      62,
+  "Foster", "Placebo",   36,      120,
+  "Foster", "High dose", 21,      118
 )
 ```
 
-The `multiarm = TRUE` flag activates the correlated random-effects
-structure. The data must include a `arm` column identifying each arm and
-a `treatment` column coding the treatment label.
+`control` names the value of `arm_var` that marks the control arm.
+Two-arm trials can be mixed freely with multi-arm ones. For RR, give
+`events` and `n`; for IRR, give `events` and `exposure`; for MD, give
+`mean`, `sd` and `n`.
 
-## Estimands from multiarm models
-
-[`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md)
-returns a posterior for each $`\theta_t`$ (treatment vs control).
-Pairwise treatment contrasts $`\theta_a - \theta_b`$ can be derived from
-the joint posterior:
+## Fitting multi-arm models
 
 ``` r
 
-bayesma_extract(fit, contrast = c("treatment_a", "treatment_b"))
+fit_arms <- bayesma(
+  arms,
+  measure = "OR",
+  study_var = study,
+  arm_var = arm,
+  control = "Placebo",
+  events = events,
+  n = n
+)
+fit_arms
+```
+
+The printed fit reports the number of studies and contrasts as well as
+the pooled effect, the prediction for a new trial, $`\tau`$ and
+$`\Pr(\text{Benefit})`$. Here the pooled odds ratio is 0.61 (95% CrI
+0.46 to 0.79), and the one-stage model gives 0.60 (0.46 to 0.77):
+
+``` r
+
+fit_arms_1s <- refit_bayesma(fit_arms, stage = "one_stage")
+```
+
+`fit_arms$forest_df` has one row per contrast. A trial with several
+intervention arms is labelled with its arm, such as `Adams: Low dose`,
+and a two-arm trial is labelled with the study alone.
+
+### Other options
+
+`arm_var` combines with the common-effect model, moderators,
+small-sample adjustments, design effects and PET-PEESE:
+
+``` r
+
+refit_bayesma(fit_arms, model_type = "common_effect")
+refit_bayesma(fit_arms, small_sample = "hksj")
+refit_bayesma(fit_arms, model_type = "pet_peese")
+refit_bayesma(fit_arms, mods = ~ arm)
+```
+
+Moderator values come from the row of the intervention arm, so they can
+vary by arm, as with dose. `design_effect` needs one value per study and
+a two-stage model. HKSJ uses a multivariate $`t`$ likelihood for the
+contrasts of a trial, which reduces to the usual form for two-arm
+trials.
+
+## Checking the model
+
+The usual tools work on these fits:
+
+``` r
+
+diagnostics(fit_arms)
+pp_check(fit_arms)
+trace_plot(fit_arms)
+bayesma_table(fit_arms)
+bayesma_marginal(fit_arms, "RD")
+egger(fit_arms)
+```
+
+[`egger()`](https://blmoran.github.io/bayesma/reference/egger.md) uses
+reported standard errors (`method = "sample"`), and keeps the
+within-study covariance of each trial’s contrasts.
+
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
+holds out a whole trial at a time in LOSO-CV, and scores each of its
+contrasts. `log_lik` is computed per trial, so PSIS-LOO also leaves out
+one trial at a time:
+
+``` r
+
+fit_arms_ce <- refit_bayesma(fit_arms, model_type = "common_effect")
+compare_models(random = fit_arms, common = fit_arms_ce)
 ```
 
 ## Limitations
 
-- The LKJ prior on $`\Omega`$ has limited influence when the number of
-  multiarm studies is small ($`< 5`$). In this setting the within-study
-  correlation is poorly estimated and the model reduces approximately to
-  independent arm-level analyses.
-- Models with many treatments ($`T > 4`$) may be better handled by
-  network meta-analysis frameworks (e.g., `gemtc`, `multinma`).
-- Multiarm models are computationally heavier than pairwise models due
-  to the correlation matrix. Increase `adapt_delta` (default 0.95 for
-  multiarm) if divergent transitions occur.
+- All intervention arms are pooled into one effect. Use network
+  meta-analysis to compare different treatments.
+- The correlation of 0.5 between arms of the same trial assumes equal
+  heterogeneity across arms.
+- With few trials, $`\tau`$ is weakly identified and its posterior
+  reflects the prior.
+- The one-stage model and `design_effect` cannot be combined, because
+  effective counts are not whole numbers.
+- `arm_var` is not yet available with `re_dist`, `rob_var`, the
+  bias-corrected, Copas, selection, mixture and outlier models, or
+  [`check_re_dist()`](https://blmoran.github.io/bayesma/reference/check_re_dist.md)
+  and `egger(method = "latent")`.
 
-## Stan Code
+## Stan code
+
+`stan_code(fit_arms)` prints the program. Each contrast has a random
+effect built from one term shared within the trial and one for the
+contrast:
 
 ``` stan
-data {
-  int<lower=1> N;
-  int<lower=1> S;
-  int<lower=1> T;
-  array[N] int<lower=0> events;
-  array[N] int<lower=1> n;
-  array[N] int<lower=1> study;
-  array[N] int<lower=0> treatment;
-}
-
 parameters {
-  vector[S] gamma;
-  vector[T] theta;
-  vector<lower=0>[T] tau;
-  matrix[S, T] z;
-  cholesky_factor_corr[T] L_Omega;
+  real mu;
+  real<lower=0> tau;
+  vector[S] z_study;
+  vector[C] z_contrast;
 }
 
 transformed parameters {
-  matrix[S, T] epsilon = (diag_pre_multiply(tau, L_Omega) * z')';
+  vector[C] theta = rep_vector(mu, C) + tau * sqrt(0.5) * (z_study[contrast_study] + z_contrast);
 }
 
 model {
-  target += normal_lpdf(gamma   | 0, 10);
-  target += normal_lpdf(theta   | 0, 2.5);
-  target += student_t_lpdf(tau  | 3, 0, 2.5);
-  target += std_normal_lpdf(to_vector(z));
-  target += lkj_corr_cholesky_lpdf(L_Omega | 1);
-
-  {
-    vector[N] eta;
-    for (i in 1:N) {
-      eta[i] = gamma[study[i]];
-      if (treatment[i] > 0) {
-        eta[i] += theta[treatment[i]] + epsilon[study[i], treatment[i]];
-      }
-    }
-    target += binomial_logit_lpmf(events | n, eta);
+  mu ~ normal(0, 1);
+  tau ~ normal(0, 0.5);
+  z_study ~ std_normal();
+  z_contrast ~ std_normal();
+  for (s in 1:S) {
+    int a = start[s];
+    int b = start[s] + len[s] - 1;
+    y[a:b] ~ multi_normal_cholesky(theta[a:b], L_V[a:b, a:b]);
   }
 }
-
-generated quantities {
-  vector[T] b_treat = theta;
-  corr_matrix[T] Omega = multiply_lower_tri_self_transpose(L_Omega);
-}
 ```
+
+`L_V` is the Cholesky factor of the within-study covariance. The
+one-stage program adds a baseline for each trial and replaces the
+multivariate normal with the arm-level likelihood.
+
+Each $`\theta_{sj}`$ then has variance $`\tau^2`$, and two contrasts of
+the same trial have correlation 0.5.
 
 ## Parameterisation
 
-The Cholesky factorisation `L_Omega` of the correlation matrix is used
-instead of the full correlation matrix for efficiency.
-`multiply_lower_tri_self_transpose(L_Omega)` recovers $`\Omega`$ in the
-generated quantities block for reporting.
+Random effects are non-centred, which avoids the funnel geometry near
+$`\tau = 0`$. In one-stage models, the baselines use an
+offset/multiplier parameterisation centred on each control arm’s crude
+estimate, which improves sampling when baselines are well estimated.
 
-The `treatment[i] = 0` case (control arm) contributes only the study
-baseline $`\gamma_i`$ to the linear predictor.
+## Known sampling difficulties
 
-## Identifiability
-
-The correlation matrix $`\Omega`$ is identified by between-study
-variation across multiarm studies. With few multiarm studies ($`< 5`$),
-$`\Omega`$ is poorly estimated. In this case, fix $`\Omega = I`$
-(identity, implying independent arms) by removing the LKJ prior and
-setting `L_Omega = identity_matrix(T)`.
-
-## Known Sampling Difficulties
-
-The Cholesky parameterisation and non-centred parameterisation for the
-random effects matrix greatly improve sampling. Divergences are most
-common when $`T`$ is large ($`> 3`$) and multiarm studies are few.
-Increase `adapt_delta` to 0.99 if needed.
-
-## How bayesma calls this model
-
-Selected when `multiarm = TRUE` and `stage = "one_stage"`. The
-`rho_prior` argument sets the LKJ concentration:
-
-``` r
-
-bayesma(
-  data,
-  model_type = "random_effect",
-  stage      = "one_stage",
-  multiarm   = TRUE,
-  rho_prior  = lkj(eta = 1)
-)
-```
+These models usually sample well. With few trials and a small $`\tau`$,
+increase `adapt_delta` if there are divergent transitions (sampler
+arguments are passed to cmdstanr through `...`).

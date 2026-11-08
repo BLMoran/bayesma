@@ -41,11 +41,12 @@ In a Bayesian framework the HKSJ correction is implemented by replacing
 the Gaussian sampling model with a scaled $`t`$ model:
 
 ``` math
-y_i \mid \mu, \tau, \phi \sim t_{k-1}\!\left(\mu + u_i,\, \phi \cdot s_i\right)
+y_i \mid \theta_i, \phi \sim t_{k-1}\!\left(\theta_i,\, \phi \cdot s_i\right)
 ```
 
 where $`\phi > 0`$ is a multiplicative scale factor estimated from the
-data. A prior $`\phi \sim \text{Half-}t_3(0, 1)`$ is placed on $`\phi`$.
+data. The default prior is $`\phi \sim \text{Half-}t_3(0, 1)`$
+(`phi_prior = "student_t(3, 0, 1)"`, truncated at zero).
 
 This formulation recovers the spirit of the HKSJ correction —
 acknowledging that the $`s_i`$ may be imprecise — within a fully
@@ -59,9 +60,10 @@ likelihood. This is the approach recommended by Hedges and Vevea (1998)
 for frequentist meta-analysis and is sometimes referred to as the
 DerSimonian–Kacker–Hartung approach.
 
-In **bayesma** the $`t`$-approximation is implemented by placing a
-$`t_{k-1}`$ prior on $`\mu`$, effectively widening the prior tails to
-match what a $`t`$ reference distribution would imply. This is a
+In **bayesma** the $`t`$-approximation is implemented by turning the
+`normal(m, s)` prior on $`\mu`$ into a `student_t(k - 1, m, s)` prior,
+widening its tails to match what a $`t`$ reference distribution would
+imply. It therefore needs `mu_prior` to be a `normal()` prior. This is a
 conservative choice: it adds uncertainty that is not directly estimated
 from the data.
 
@@ -81,18 +83,30 @@ slightly lower power.
 
 ``` r
 
-fit_hksj <- bayesma(
-  data,
-  model_type = "random_effect",
-  small_sample_adjustment = "hksj"
+library(bayesma)
+
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
 
-fit_t <- bayesma(
-  data,
-  model_type = "random_effect",
-  small_sample_adjustment = "t_approx"
-)
+fit_hksj <- refit_bayesma(fit, small_sample = "hksj")
+fit_tapprox <- refit_bayesma(fit, small_sample = "t_approx")
+
+fit_hksj
 ```
+
+`small_sample` is only available for two-stage models (a one-stage model
+uses the exact likelihood, so the $`s_i`$ are not treated as known) and
+cannot be combined with the bias models. The printed HKSJ fit shows the
+adjusted likelihood and the prior on $`\phi`$; the posterior for
+$`\phi`$ itself is available with `fit_hksj$fit$summary("phi")`.
 
 ## Interaction with RE distribution
 
@@ -116,77 +130,46 @@ The HKSJ advantage over the $`t`$-approximation is largest when
 $`\hat{\tau}^2`$ is estimated with high uncertainty, i.e., when $`k`$ is
 small and $`\tau`$ is large.
 
-## Stan Code
+## Stan code
 
 ### HKSJ adjustment
 
-``` stan
-data {
-  int<lower=1> N;
-  int<lower=1> K;
-  vector[N] y;
-  vector<lower=0>[N] se;
-  array[N] int<lower=1> study;
-}
+The changes from the standard random-effects model
+(`stan_code(fit_hksj)`) are the scale parameter and the $`t`$
+likelihood:
 
+``` stan
 parameters {
   real mu;
   real<lower=0> tau;
+  vector[S] z;
   real<lower=0> phi;
-  vector[K] z;
 }
 
 transformed parameters {
-  vector[K] u = tau * z;
+  vector[S] theta = mu + tau * z;
 }
 
 model {
-  target += normal_lpdf(mu  | 0, 1);
-  target += cauchy_lpdf(tau | 0, 0.5);
-  target += student_t_lpdf(phi | 3, 0, 1);
-  target += std_normal_lpdf(z);
-
-  for (i in 1:N) {
-    target += student_t_lpdf(y[i] | K - 1, mu + u[study[i]], phi * se[i]);
-  }
-}
-
-generated quantities {
-  real b_Intercept = mu;
+  mu ~ normal(0, 1);
+  tau ~ normal(0, 0.5);
+  z ~ std_normal();
+  phi ~ student_t(3, 0, 1);
+  y ~ student_t(S - 1, theta, phi * se);
 }
 ```
 
 ### $`t`$-approximation
 
+The model is the standard random-effects model with a different prior on
+$`\mu`$. With 12 studies and `mu_prior = "normal(0, 1)"`:
+
 ``` stan
-data {
-  int<lower=1> N;
-  int<lower=1> K;
-  vector[N] y;
-  vector<lower=0>[N] se;
-  array[N] int<lower=1> study;
-}
-
-parameters {
-  real mu;
-  real<lower=0> tau;
-  vector[K] z;
-}
-
-transformed parameters {
-  vector[K] u = tau * z;
-}
-
 model {
-  target += student_t_lpdf(mu | K - 1, 0, 1);
-  target += cauchy_lpdf(tau   | 0, 0.5);
-  target += std_normal_lpdf(z);
-
-  target += normal_lpdf(y | mu + u[study], se);
-}
-
-generated quantities {
-  real b_Intercept = mu;
+  mu ~ student_t(11, 0, 1);
+  tau ~ normal(0, 0.5);
+  z ~ std_normal();
+  y ~ normal(theta, se);
 }
 ```
 
@@ -200,15 +183,21 @@ posterior serves as a diagnostic: if $`\phi`$ is concentrated well above
 
 ## Known Sampling Difficulties
 
-The HKSJ model involves a loop over observations with per-observation
-$`t`$ log-densities. This is slower than the vectorised Gaussian but
-typically converges without difficulty. The $`t`$-approximation has no
-additional computational cost over the standard RE model.
+The HKSJ model uses a $`t`$ likelihood, which is slightly slower than
+the Gaussian but typically converges without difficulty. The
+$`t`$-approximation has no additional computational cost over the
+standard RE model.
 
 ## How bayesma calls these models
 
 ``` r
 
-bayesma(data, model_type = "random_effect", small_sample_adjustment = "hksj")
-bayesma(data, model_type = "random_effect", small_sample_adjustment = "t_approx")
+bayesma(..., small_sample = "hksj", phi_prior = "student_t(3, 0, 1)")
+bayesma(..., small_sample = "t_approx", mu_prior = "normal(0, 1)")
 ```
+
+The HKSJ adjustment also changes the leave-one-study-out predictive
+distribution used by
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md):
+a held-out study is predicted with the same scaled $`t`$ sampling model,
+so adjusted and unadjusted fits can be compared directly.

@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -145,54 +131,79 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>A posterior predictive check (PPC) evaluates whether the fitted model can generate data that resembles the observed data. If the model is well-specified, datasets simulated from the posterior predictive distribution should be statistically indistinguishable from the observed dataset.</p>
-<p>PPCs complement formal model comparison (LOO-IC, LOSO-CV): model comparison tells you which model is better, while PPCs tell you whether the best model is actually good.</p>
+<p>A posterior predictive check (PPC) evaluates whether the fitted model can generate data that resemble the observed data. If the model is well specified, datasets simulated from the posterior predictive distribution should look like the observed dataset.</p>
+<p>PPCs complement model comparison: model comparison tells you which model predicts best, while PPCs tell you whether a model is adequate at all.</p>
 </section><section class="level2"><h2 id="running-posterior-predictive-checks">Running posterior predictive checks<a class="anchor" aria-label="anchor" href="#running-posterior-predictive-checks"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, model_type <span class="op">=</span> <span class="st">"random_effect"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/pp_check.html">pp_check()</a></code> generates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> replicated datasets from the posterior predictive distribution and overlays them against the observed data.</p>
-</section><section class="level2"><h2 id="types-of-posterior-predictive-checks">Types of posterior predictive checks<a class="anchor" aria-label="anchor" href="#types-of-posterior-predictive-checks"></a>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code> uses the replicated data <code>y_rep</code> that every <strong>bayesma</strong> model draws in Stan, and plots them against the observed data with <a href="https://mc-stan.org/bayesplot/" class="external-link">bayesplot</a>. <code><a href="../reference/diagnostics.html">diagnostics()</a></code> includes the same check as one of its panels.</p>
+<p>What is compared depends on the stage:</p>
+<ul>
+<li>
+<strong>Two-stage models</strong>: the observed study effect sizes (e.g. log-ORs) against replicates <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mtext mathvariant="normal">rep</mtext></msubsup><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mo>,</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_i^\text{rep} \sim \mathcal{N}(\theta_i, s_i^2)</annotation></semantics></math>.</li>
+<li>
+<strong>One-stage models</strong>: the observed arm-level data on a comparable scale (proportions for binomial, rates for Poisson, means for Gaussian likelihoods) against replicated arm-level data.</li>
+</ul>
+<p>The replicates are drawn given each study’s own posterior effect <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>, so these checks mainly test the likelihood and are lenient about the random-effects distribution. To check the random-effects distribution itself, use <code><a href="../reference/check_re_dist.html">check_re_dist()</a></code> (see <a href="re-distribution-assessment.html">Assessment of RE Distributions</a>).</p>
+</section><section class="level2"><h2 id="types-of-check">Types of check<a class="anchor" aria-label="anchor" href="#types-of-check"></a>
 </h2>
 <section class="level3"><h3 id="density-overlay">Density overlay<a class="anchor" aria-label="anchor" href="#density-overlay"></a>
 </h3>
-<p>The most common PPC plots the density of the observed effect estimates against the density of multiple simulated datasets:</p>
+<p>The default. Plots the density of the observed data against the densities of <code>ndraws</code> replicated datasets:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"dens_overlay"</span>, n_sims <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div>
-<p>If the observed density (dark line) is well within the envelope of simulated densities (light lines), the model captures the distributional shape of the data.</p>
-</section><section class="level3"><h3 id="quantile-comparison">Quantile comparison<a class="anchor" aria-label="anchor" href="#quantile-comparison"></a>
+<code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"dens_overlay"</span>, ndraws <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div>
+<p>If the observed density (dark line) lies within the envelope of replicated densities (light lines), the model captures the distributional shape of the data.</p>
+</section><section class="level3"><h3 id="ecdf-overlay">ECDF overlay<a class="anchor" aria-label="anchor" href="#ecdf-overlay"></a>
 </h3>
-<p>Plots the quantiles of the observed data against the corresponding quantiles of the posterior predictive distribution:</p>
+<p>The same comparison with empirical cumulative distribution functions, which is easier to read with few studies:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"ecdf_overlay"</span><span class="op">)</span></span></code></pre></div>
-<p>Systematic deviations at specific quantiles reveal model misfit at particular effect sizes (e.g., the model underestimates how many studies have very small effects).</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"ecdf_overlay"</span><span class="op">)</span></span></code></pre></div>
+</section><section class="level3"><h3 id="per-study-intervals">Per-study intervals<a class="anchor" aria-label="anchor" href="#per-study-intervals"></a>
+</h3>
+<p>Plots each study’s observed value against its posterior predictive interval. Studies whose observed value falls outside their interval are poorly predicted by the model:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"intervals"</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level3"><h3 id="test-statistics">Test statistics<a class="anchor" aria-label="anchor" href="#test-statistics"></a>
 </h3>
-<p>PPCs can be assessed for specific summary statistics: mean, SD, minimum, maximum, or user-defined functions. The posterior predictive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value for a statistic <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> is</p>
+<p>Compares a summary statistic <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> of the observed data with its distribution over the replicated datasets. The posterior predictive <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>-value is</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext mathvariant="normal">PPC</mtext></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>𝐲</mi><mtext mathvariant="normal">rep</mtext></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>≥</mo><mi>T</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∣</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 p_\text{PPC} = P(T(\mathbf{y}^\text{rep}) \geq T(\mathbf{y}) \mid \mathbf{y})
 </annotation></semantics></math></p>
-<p>Values near 0 or 1 indicate model misfit on the dimension captured by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> <span class="st">"sd"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat_2d"</span>, stat1 <span class="op">=</span> <span class="st">"mean"</span>, stat2 <span class="op">=</span> <span class="st">"sd"</span><span class="op">)</span></span></code></pre></div>
-</section><section class="level3"><h3 id="leave-one-out-predictive-check">Leave-one-out predictive check<a class="anchor" aria-label="anchor" href="#leave-one-out-predictive-check"></a>
-</h3>
-<p>The LOO predictive check plots the observed <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math> against the leave-one-out posterior predictive median and interval:</p>
+<p>Values near 0 or 1 indicate misfit in the aspect of the data that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> captures.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"loo_pit_overlay"</span><span class="op">)</span></span></code></pre></div>
-<p>The LOO probability integral transform (PIT) should be approximately uniform if the predictive distributions are well-calibrated.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> <span class="st">"sd"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"stat"</span>, stat <span class="op">=</span> \<span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Extra arguments are passed to the underlying <code>bayesplot::ppc_*()</code> function.</p>
+</section><section class="level3"><h3 id="other-bayesplot-checks">Other bayesplot checks<a class="anchor" aria-label="anchor" href="#other-bayesplot-checks"></a>
+</h3>
+<p>For checks that <code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code> does not wrap, take the replicated data from the cmdstanr fit and call bayesplot directly:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">stan_data</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="va">yrep</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="st">"y_rep"</span>, format <span class="op">=</span> <span class="st">"matrix"</span><span class="op">)</span></span>
+<span><span class="fu">bayesplot</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/PPC-test-statistics.html" class="external-link">ppc_stat_2d</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">yrep</span>, stat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"sd"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </section></section><section class="level2"><h2 id="common-failure-modes">Common failure modes<a class="anchor" aria-label="anchor" href="#common-failure-modes"></a>
 </h2>
-<p><strong>Heavy tails.</strong> The model predicts too few extreme effects. Switch to a Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> random-effects distribution.</p>
-<p><strong>Skewness.</strong> The observed distribution is asymmetric but the model predicts a symmetric distribution. Consider a skew-normal RE distribution.</p>
-<p><strong>Bimodality.</strong> The observed distribution has two peaks but the model generates a unimodal distribution. A mixture RE model may be more appropriate.</p>
-<p><strong>Overdispersion.</strong> The posterior predictive variance is consistently smaller than the observed variance. The prior on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> may be too tight, or a covariate is needed.</p>
+<p><strong>Heavy tails.</strong> The model predicts too few extreme effects. Try a Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> random-effects distribution (<code>re_dist = "student_t"</code>).</p>
+<p><strong>Skewness.</strong> The observed distribution is asymmetric but the model predicts a symmetric one. Try a skew-normal random-effects distribution (<code>re_dist = "skew_normal"</code>), and consider small-study effects as a cause.</p>
+<p><strong>Bimodality.</strong> The observed distribution has two peaks. Try <code>re_dist = "two_cluster"</code> or a mixture model (<code>model_type = "mixture"</code>), and look for a moderator that separates the studies.</p>
+<p><strong>Poor fit of single studies.</strong> One or two studies fall outside their intervals. Consider the outlier model (<code>model_type = "outlier"</code>) and check those studies’ data.</p>
 </section><section class="level2"><h2 id="posterior-predictive-checks-vs--model-comparison">Posterior predictive checks vs. model comparison<a class="anchor" aria-label="anchor" href="#posterior-predictive-checks-vs--model-comparison"></a>
 </h2>
-<p>PPCs and model comparison serve different roles:</p>
 <table class="table caption-top">
 <thead><tr class="header">
 <th>Tool</th>
@@ -200,17 +211,18 @@ p_\text{PPC} = P(T(\mathbf{y}^\text{rep}) \geq T(\mathbf{y}) \mid \mathbf{y})
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>PPC</td>
+<td>
+<code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code>, <code><a href="../reference/check_re_dist.html">check_re_dist()</a></code>
+</td>
 <td>Is this model adequate?</td>
 </tr>
 <tr class="even">
-<td>LOO-IC / LOSO-CV</td>
-<td>Which of these models is best?</td>
+<td><code><a href="../reference/compare_models.html">compare_models()</a></code></td>
+<td>Which of these models predicts best?</td>
 </tr>
 </tbody>
 </table>
-<p>A model can pass a PPC (generate plausible data) but be outperformed by another model. Conversely, the best-performing model by LOO-IC may still fail a PPC if all competing models are misspecified in the same way.</p>
-<p>Both tools should be used: PPCs for model criticism, model comparison for model selection.</p>
+<p>A model can pass a PPC but be outperformed by another model. Conversely, the best model by cross-validation may still fail a PPC if all the candidates are misspecified in the same way. Use both: PPCs for model criticism, model comparison for model choice. The leave-one-study-out calibration in <code><a href="../reference/compare_models.html">compare_models()</a></code> also acts as a cross-validated predictive check: it shows whether held-out studies fall inside their predictive intervals as often as they should.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -304,7 +316,7 @@ p_\text{PPC} = P(T(\mathbf{y}^\text{rep}) \geq T(\mathbf{y}) \mid \mathbf{y})
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

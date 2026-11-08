@@ -1,29 +1,36 @@
-# Plot Model Comparison Results
+# Plot a model comparison
 
-Plot Model Comparison Results
+Plot a model comparison
 
 ## Usage
 
 ``` r
-compare_plot(x, type = c("loso_crps", "calibration", "elpd", "pareto_k"), ...)
+compare_plot(x, type = c("loso_crps", "calibration", "elpd", "pareto_k"))
 ```
 
 ## Arguments
 
 - x:
 
-  A `bayesma_comparison` object.
+  A `bayesma_comparison` object from
+  [`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).
 
 - type:
 
-  Character. Plot type: `"loso_crps"` (default): per-study CRPS from
-  LOSO-CV. `"calibration"`: LOSO calibration curves. `"elpd"`:
-  within-stage ELPD comparison. `"pareto_k"`: LOO Pareto k diagnostics.
+  Plot to draw:
 
-- ...:
+  - `"loso_crps"`: held-out CRPS per study and model.
 
-  Additional arguments (unused).
+  - `"calibration"`: empirical versus nominal LOSO interval coverage.
+
+  - `"elpd"`: PSIS-LOO ELPD with standard errors.
+
+  - `"pareto_k"`: Pareto \\k\\ per observation.
 
 ## Value
 
-A `ggplot2` object.
+A ggplot object.
+
+## See also
+
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).

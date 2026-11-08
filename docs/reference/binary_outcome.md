@@ -22,9 +22,9 @@ A tibble with 12 rows and 18 columns:
 
   Numeric. Publication year.
 
-- `Subgroup`:
+- `Surgery`:
 
-  Character. Surgical specialty subgroup.
+  Character. Surgical specialty.
 
 - `Control`:
 

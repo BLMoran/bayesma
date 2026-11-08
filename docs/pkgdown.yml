@@ -1,21 +1,19 @@
-pandoc: 3.8.3
-pkgdown: 2.2.0
+pandoc: '3.10'
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   bayesian-egger-test: bayesian-egger-test.html
-  bc-bnp-model: bc-bnp-model.html
   bias-adjusted-verde: bias-adjusted-verde.html
   bias-corrected-jung-verde: bias-corrected-jung-verde.html
   bibliography: bibliography.html
   common-effect-model: common-effect-model.html
   common-effect-random-effect: common-effect-random-effect.html
   convergence-diagnostics: convergence-diagnostics.html
-  custom-models: custom-models.html
-  data-entry: data-entry.html
-  funnel-plots: funnel-plots.html
+  design-effects: design-effects.html
+  difference-in-medians: difference-in-medians.html
   index: index.html
-  inspect_sr: inspect_sr.html
   longitudinal-meta-analysis: longitudinal-meta-analysis.html
+  marginal-effects: marginal-effects.html
   meta-regression: meta-regression.html
   mixture-model-maier: mixture-model-maier.html
   model-comparison-diagnostics: model-comparison-diagnostics.html
@@ -25,21 +23,13 @@ articles:
   one-stage-two-stage-binary-jackson: one-stage-two-stage-binary-jackson.html
   pet-peese: pet-peese.html
   posterior-predictive-checks: posterior-predictive-checks.html
-  primed: primed.html
   prior-predictive-checks: prior-predictive-checks.html
   random-effects-distributions: random-effects-distributions.html
   re-distribution-assessment: re-distribution-assessment.html
-  report-generation: report-generation.html
-  reporting-checklist: reporting-checklist.html
-  risk-of-bias: risk-of-bias.html
-  robma: robma.html
   robust-mixture-models: robust-mixture-models.html
   selection-models-copas-weightfunction: selection-models-copas-weightfunction.html
-  sensitivity-analysis: sensitivity-analysis.html
   small-sample-adjustments: small-sample-adjustments.html
-  workflow-diagram: workflow-diagram.html
-  workflow-guide: workflow-guide.html
-last_built: 2026-06-12T02:49Z
+last_built: 2026-11-08T10:58Z
 urls:
   reference: https://blmoran.github.io/bayesma/reference
   article: https://blmoran.github.io/bayesma/articles

@@ -3,21 +3,23 @@
 ## Introduction
 
 Fitting multiple models raises the question: which model best describes
-the data? **bayesma** provides two complementary tools — formal
-predictive model comparison via
-[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
-and visual diagnostics via
-[`compare_plot()`](https://blmoran.github.io/bayesma/reference/compare_plot.md)
+the data? **bayesma** compares models by how well they predict studies
+they have not seen, with
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md),
+and summarises the comparison with
+[`compare_table()`](https://blmoran.github.io/bayesma/reference/compare_table.md)
 and
-[`ecdf_model_plot()`](https://blmoran.github.io/bayesma/reference/ecdf_model_plot.md).
+[`compare_plot()`](https://blmoran.github.io/bayesma/reference/compare_plot.md).
 
 ## Leave-one-study-out cross-validation
 
 The primary comparison criterion is leave-one-study-out cross-validation
-(LOSO-CV). For each study $`i`$, the model fitted to the remaining
-$`k - 1`$ studies is used to predict the withheld study’s effect. The
-predictive quality is measured by the continuous ranked probability
-score (CRPS), averaged over studies.
+(LOSO-CV). For each study $`i`$, the model is refitted to the remaining
+$`k - 1`$ studies and used to predict the withheld study’s observed
+effect $`y_i`$, given its standard error $`s_i`$ (and its moderators or
+risk-of-bias rating, where the model uses them). The predictive quality
+is measured by the continuous ranked probability score (CRPS), averaged
+over studies.
 
 CRPS is a proper scoring rule that rewards sharpness (narrow predictive
 distributions) and penalises miscalibration (predictive distributions
@@ -44,31 +46,52 @@ Lower CRPS is better. The total LOSO-CRPS is
   studies that a model predicts poorly — often the same studies that
   drive sensitivity analysis results.
 - **No distributional assumption.** CRPS does not require the predictive
-  distribution to be Gaussian.
+  distribution to be Gaussian, so mixture, selection and bias-corrected
+  models are scored on the same footing.
 
-## LOO-IC and WAIC
+**bayesma** also reports the mean held-out log predictive density
+(`ELPD`), and the empirical coverage of the held-out predictive
+intervals at 50%, 80%, 90% and 95%. `Miscal.` is the mean absolute
+difference between empirical and nominal coverage (0 = perfectly
+calibrated).
 
-Within-stage model comparison (e.g., comparing RE distributions for the
-same likelihood) can use LOO information criterion (LOO-IC) or the
-widely applicable information criterion (WAIC). These approximate
-leave-one-observation-out CV on the log-score scale.
+## PSIS-LOO
 
-``` math
-\text{WAIC} = -2\left(\sum_i \log \overline{p}(y_i \mid \theta) - \sum_i \text{Var}_\theta[\log p(y_i \mid \theta)]\right)
-```
+Within-stage comparisons (e.g. different random-effects distributions
+with the same likelihood) can also use PSIS-LOO, which approximates
+leave-one-observation-out cross-validation from a single fit.
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
+always computes it and reports the expected log predictive density
+(`elpd_loo`) and the difference from the best model in each stage
+(`elpd_diff`).
 
-LOO-IC is computed via Pareto-smoothed importance sampling and reports
-Pareto $`\hat{k}`$ diagnostics for each observation. Studies with
-$`\hat{k} > 0.7`$ are influential and their LOO contribution may be
-unreliable; LOSO-CV is preferable for these cases.
+PSIS-LOO reports a Pareto $`\hat{k}`$ for each observation. Observations
+with $`\hat{k} > 0.7`$ are influential and their LOO contribution is
+unreliable; LOSO-CV, which actually refits the model, is preferable
+then. In one-stage models the observations are arms rather than studies,
+so PSIS-LOO is not comparable across stages. See [Model Comparison (WAIC
+/
+LOO)](https://blmoran.github.io/bayesma/articles/model-comparison-waic-loo.md)
+for more detail.
 
 ## Running model comparison
 
 ``` r
 
-fit_ce  <- bayesma(data, model_type = "common_effect")
-fit_re  <- bayesma(data, model_type = "random_effect")
-fit_t   <- bayesma(data, model_type = "random_effect", re_dist = "t")
+library(bayesma)
+
+fit_re <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+fit_ce <- refit_bayesma(fit_re, model_type = "common_effect")
+fit_t  <- refit_bayesma(fit_re, re_dist = "student_t")
 
 comp <- compare_models(
   "Common-effect" = fit_ce,
@@ -76,49 +99,61 @@ comp <- compare_models(
   "RE Student-t"  = fit_t
 )
 
+comp
 compare_table(comp)
 compare_plot(comp)
 ```
 
+LOSO-CV refits every model once per study, so with $`k`$ studies and
+$`m`$ models it runs $`k \times m`$ fits. Set `loso = FALSE` and
+`criterion = "loo"` for a quick PSIS-LOO-only comparison while screening
+candidates. Progress messages can be silenced with `quiet = TRUE`.
+
 ## Interpreting compare_table()
 
 [`compare_table()`](https://blmoran.github.io/bayesma/reference/compare_table.md)
-returns a ranked tibble with columns:
+returns a `gt` table with one row per model, ranked by mean LOSO-CRPS
+(or by ELPD with `criterion = "loo"`):
 
-| Column        | Description                         |
-|---------------|-------------------------------------|
-| `model`       | Model label                         |
-| `loso_crps`   | Mean LOSO-CRPS (lower = better)     |
-| `delta_crps`  | Difference from best model          |
-| `coverage_50` | Empirical 50% PI coverage           |
-| `coverage_95` | Empirical 95% PI coverage           |
-| `elpd_loo`    | LOO expected log-predictive density |
+| Column | Description |
+|----|----|
+| CRPS | Mean LOSO-CRPS (lower = better) |
+| ELPD | Mean held-out log predictive density (higher = better) |
+| 95% Cov. | Share of held-out studies inside their 95% predictive interval |
+| 95% Width | Mean width of those intervals |
+| Miscal. | Mean absolute difference between empirical and nominal coverage |
+| ELPD (SE), ΔELPD (SE) | PSIS-LOO, compared within stage only |
+| Pareto k | Number of observations with $`\hat{k} > 0.7`$ |
 
-Differences in `loso_crps` less than 0.05 on the log-OR scale are
-typically negligible. Prefer simpler models when differences are small.
+The same numbers are available as a tibble in `comp$comparison`. Small
+differences in CRPS are usually negligible, so prefer the simpler model
+when they are close.
 
 ## Interpreting compare_plot()
 
 [`compare_plot()`](https://blmoran.github.io/bayesma/reference/compare_plot.md)
-shows prediction interval coverage at each nominal level (50%, 80%, 90%,
-95%). A perfectly calibrated model lies on the diagonal. Models above
-the diagonal have intervals that are too wide (conservative); models
-below the diagonal have intervals that are too narrow
-(anti-conservative).
+draws one of four plots, chosen with `type`:
+
+- `"loso_crps"` (default): the held-out CRPS of every study under each
+  model, with the mean marked.
+- `"calibration"`: empirical against nominal coverage of the held-out
+  predictive intervals. A well-calibrated model lies on the diagonal.
+  Points above it mean intervals that are too wide (conservative);
+  points below mean intervals that are too narrow.
+- `"elpd"`: PSIS-LOO ELPD with standard errors, one panel per stage.
+- `"pareto_k"`: the Pareto $`\hat{k}`$ of each observation.
 
 ## Per-study diagnostics
 
-The `$study_scores` element of a
-[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
-result contains per-study CRPS and coverage statistics. Large per-study
-CRPS values flag studies that are systematically mispredicted — a useful
-diagnostic for identifying influential outliers or subgroups that
-require separate modelling.
+The per-study LOSO results are stored for each model in
+`comp$loso_list`. Large per-study CRPS values flag studies that a model
+predicts poorly, which is useful for finding influential or outlying
+studies:
 
 ``` r
 
-comp$study_scores |>
-  dplyr::arrange(dplyr::desc(loso_crps)) |>
+comp$loso_list[["RE Gaussian"]]$per_study |>
+  dplyr::arrange(dplyr::desc(crps)) |>
   head(5)
 ```
 
@@ -127,10 +162,9 @@ comp$study_scores |>
 LOSO-CV is not an appropriate tool for selecting between a model with
 and without a potential moderator — the moderator comparison is a
 question about explanation, not prediction over a fixed set of studies.
-Use posterior inclusion probabilities from
-[`meta_reg()`](https://blmoran.github.io/bayesma/reference/meta_reg.md)
-or [`robma()`](https://blmoran.github.io/bayesma/reference/robma.md) for
-moderator selection.
+Look at the posterior of the moderator coefficients from
+[`bayesma_mreg()`](https://blmoran.github.io/bayesma/reference/bayesma_mreg.md)
+instead.
 
 Similarly, comparing a bias-corrected model to an uncorrected model with
 CRPS conflates model fit with bias correction — a model that perfectly

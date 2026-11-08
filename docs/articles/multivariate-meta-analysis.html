@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -145,125 +131,209 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>Many systematic reviews report multiple outcomes per study — for example, both a primary efficacy endpoint and a safety endpoint, or the same outcome measured at multiple time-points. Analysing each outcome independently discards the within-study correlation between outcomes and can yield inconsistent conclusions (e.g., significant benefit on the primary endpoint but not the secondary, when the two are strongly correlated within studies).</p>
-<p>Multivariate meta-analysis (MVMA) models all outcomes jointly, exploiting the within-study correlation to improve estimation efficiency and providing coherent inference across outcomes.</p>
+<p>Many systematic reviews report several outcomes per study, for example a primary efficacy outcome and a secondary or safety outcome. Analysing each outcome separately ignores the correlation between them, both within studies (the same patients contribute to every outcome) and between studies (studies with larger effects on one outcome may have larger effects on another).</p>
+<p>Multivariate meta-analysis models all outcomes jointly. It gives coherent inference across outcomes, and when some studies do not report every outcome it lets the reported outcomes inform the missing ones (“borrowing strength”).</p>
+<p><strong>bayesma</strong> fits multivariate models with <code><a href="../reference/bayesma_mv.html">bayesma_mv()</a></code> and its <code>outcome_var</code> argument.</p>
 </section><section class="level2"><h2 id="model-specification">Model specification<a class="anchor" aria-label="anchor" href="#model-specification"></a>
 </h2>
-<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>i</mi></msub><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>P</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\mathbf{y}_i = (y_{i1}, \ldots, y_{iP})^\top</annotation></semantics></math> be the vector of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math> effect estimates from study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, with known within-study covariance matrix <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_i</annotation></semantics></math>. The MVMA model is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>i</mi></msub><mo>∣</mo><msub><mi>𝛉</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>P</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>𝐒</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mathbf{y}_i \mid \boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\theta}_i,\, \mathbf{S}_i)
+<p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>s</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{sk}</annotation></semantics></math> be the true effect of the intervention on outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">k = 1, \ldots, K</annotation></semantics></math> in study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.</p>
+<section class="level3"><h3 id="within-studies">Within studies<a class="anchor" aria-label="anchor" href="#within-studies"></a>
+</h3>
+<p><strong>Two-stage.</strong> Each study’s arm-level summaries are turned into one contrast per outcome, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>s</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">y_{sk}</annotation></semantics></math>. The contrasts of a study are modelled jointly:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>s</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>𝐕</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mathbf{y}_s \sim \mathcal{N}_K(\boldsymbol{\theta}_s,\; \mathbf{V}_s)
 </annotation></semantics></math></p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>P</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛍</mi><mo>,</mo><mspace width="0.167em"></mspace><mi>𝚺</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\boldsymbol{\theta}_i \sim \mathcal{N}_P(\boldsymbol{\mu},\, \boldsymbol{\Sigma})
+<p>The within-study covariance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐕</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathbf{V}_s</annotation></semantics></math> has the contrasts’ variances on the diagonal and, off the diagonal, covariances built from the <strong>within-study correlation</strong> <code>rho_w</code> between outcomes measured on the same patients.</p>
+<p><strong>One-stage.</strong> The arm-level data are modelled directly, with a baseline for each study and outcome. For continuous outcomes (MD) the arm means of a study are multivariate normal with correlation <code>rho_w</code>. For count outcomes (OR, IRR) the arms are modelled with independent binomial or Poisson likelihoods, so the within-patient correlation is not modelled.</p>
+</section><section class="level3"><h3 id="between-studies">Between studies<a class="anchor" aria-label="anchor" href="#between-studies"></a>
+</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛍</mi><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>Ω</mi><mspace width="0.167em"></mspace><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\boldsymbol{\theta}_s \sim \mathcal{N}_K\!\left(\boldsymbol{\mu},\; \text{diag}(\boldsymbol{\tau})\, \Omega\, \text{diag}(\boldsymbol{\tau})\right)
 </annotation></semantics></math></p>
-<p>where:</p>
 <ul>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝛍</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>μ</mi><mi>P</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\boldsymbol{\mu} = (\mu_1, \ldots, \mu_P)^\top</annotation></semantics></math> is the vector of pooled effects</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝚺</mi><mo>=</mo><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><mi>Ω</mi><mo>⋅</mo><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\boldsymbol{\Sigma} = \text{diag}(\boldsymbol{\tau}) \cdot \Omega \cdot \text{diag}(\boldsymbol{\tau})</annotation></semantics></math> is the between-study covariance matrix</li>
-<li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\tau_p</annotation></semantics></math> is the between-study standard deviation for outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mu_k</annotation></semantics></math> is the pooled effect on outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 </li>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is the between-study correlation matrix</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> is the between-study SD for outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> (or one common <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> with <code>common_tau = TRUE</code>)</li>
+<li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is the between-study correlation matrix, with an LKJ prior</li>
 </ul>
-<p>Priors:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>p</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msubsup><mi>σ</mi><mi>p</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>τ</mi><mi>p</mi></msub><mo>∼</mo><mtext mathvariant="normal">Half-Cauchy</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="1.0em"></mspace><mi>Ω</mi><mo>∼</mo><mtext mathvariant="normal">LKJ</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>η</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
-\mu_p \sim \mathcal{N}(0, \sigma_p^2), \quad
-\tau_p \sim \text{Half-Cauchy}(0, 0.5), \quad
-\Omega \sim \text{LKJ}(\eta)
-</annotation></semantics></math></p>
-</section><section class="level2"><h2 id="within-study-covariance">Within-study covariance<a class="anchor" aria-label="anchor" href="#within-study-covariance"></a>
+<p>Studies with several intervention arms can be included through <code>arm_var</code>: arms of the same study are additionally correlated 0.5, as in <a href="multiarm-models.html">Multi-arm trials</a>.</p>
+</section></section><section class="level2"><h2 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
 </h2>
-<p>The within-study covariance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_i</annotation></semantics></math> is typically unknown and must be approximated. <strong>bayesma</strong> supports:</p>
-<ol type="1">
-<li><p><strong>Known correlations.</strong> If the within-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><annotation encoding="application/x-tex">\rho_\text{within}</annotation></semantics></math> is known (e.g., from individual participant data or published correlation matrices), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_i</annotation></semantics></math> is constructed from the marginal variances <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>s</mi><mrow><mi>i</mi><mi>p</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">s_{ip}^2</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><annotation encoding="application/x-tex">\rho_\text{within}</annotation></semantics></math>.</p></li>
-<li><p><strong>Imputed correlations.</strong> When <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><annotation encoding="application/x-tex">\rho_\text{within}</annotation></semantics></math> is not reported, a plausible value (typically 0.5) is imputed. Sensitivity to this choice should be reported.</p></li>
-<li><p><strong>Riley approximation.</strong> Riley et al. (2008) proposed marginalising over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><annotation encoding="application/x-tex">\rho_\text{within}</annotation></semantics></math> with a uniform prior, avoiding the need for a point estimate.</p></li>
-</ol></section><section class="level2"><h2 id="fitting-multivariate-models">Fitting multivariate models<a class="anchor" aria-label="anchor" href="#fitting-multivariate-models"></a>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th>Parameter</th>
+<th>Argument</th>
+<th>Default</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Pooled effects <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\mu_k</annotation></semantics></math>
+</td>
+<td><code>mu_prior</code></td>
+<td>
+<code>normal(0, 1)</code> for each</td>
+</tr>
+<tr class="even">
+<td>Heterogeneity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math>
+</td>
+<td><code>tau_prior</code></td>
+<td>
+<code>normal(0, 0.5)</code> (half-normal) for each</td>
+</tr>
+<tr class="odd">
+<td>Between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+</td>
+<td><code>omega_prior</code></td>
+<td><code>lkj_corr_cholesky(2)</code></td>
+</tr>
+<tr class="even">
+<td>Baselines (one-stage)</td>
+<td><code>gamma_prior</code></td>
+<td>
+<code>normal(0, 2)</code> for OR and IRR; centred on the observed control means for MD</td>
+</tr>
+</tbody>
+</table>
+<p>The LKJ(2) prior gently favours weak correlations. Larger values (e.g. <code>"lkj_corr_cholesky(4)"</code>) pull <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> more towards the identity.</p>
+<p>The same <code>mu_prior</code> and <code>tau_prior</code> apply to every outcome, so outcomes should be on comparable scales (e.g. all log-ORs). For mean differences on very different scales, standardise the outcomes first or widen the priors.</p>
+</section><section class="level2"><h2 id="within-study-correlation">Within-study correlation<a class="anchor" aria-label="anchor" href="#within-study-correlation"></a>
 </h2>
+<p>The within-study correlation between outcomes is rarely reported. <code>rho_w</code> takes:</p>
+<ul>
+<li>
+<strong>A single number</strong> (default 0.5), used for every pair of outcomes.</li>
+<li>
+<strong>A <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>×</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">K \times K</annotation></semantics></math> matrix</strong>, with outcomes in the order they first appear in the data.</li>
+</ul>
+<p>Because it is an assumption, report results under a range of values (e.g. 0.2, 0.5 and 0.8).</p>
+</section><section class="level2"><h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
+</h2>
+<p>Long data with one row per study, arm and outcome:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">mv_data</span> <span class="op">&lt;-</span> <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/expand_grid.html" class="external-link">expand_grid</a></span><span class="op">(</span></span>
+<span>  study <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Study"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span>,</span>
+<span>  arm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Placebo"</span>, <span class="st">"Drug"</span><span class="op">)</span>,</span>
+<span>  outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pain"</span>, <span class="st">"Function"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
+<span>    n <span class="op">=</span> <span class="fl">60</span>,</span>
+<span>    true_mean <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
+<span>      <span class="va">arm</span> <span class="op">==</span> <span class="st">"Placebo"</span> <span class="op">~</span> <span class="fl">5</span>,</span>
+<span>      <span class="va">outcome</span> <span class="op">==</span> <span class="st">"Pain"</span> <span class="op">~</span> <span class="fl">4</span>,</span>
+<span>      <span class="va">outcome</span> <span class="op">==</span> <span class="st">"Function"</span> <span class="op">~</span> <span class="fl">4.4</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    sd <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">true_mean</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fl">0.4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter_out</a></span><span class="op">(</span><span class="va">study</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Study 9"</span>, <span class="st">"Study 10"</span><span class="op">)</span>, <span class="va">outcome</span> <span class="op">==</span> <span class="st">"Function"</span><span class="op">)</span></span></code></pre></div>
+<p>Studies 9 and 10 do not report Function. Study–outcome combinations without both a control and an intervention arm are dropped with a warning.</p>
+</section><section class="level2"><h2 id="fitting-multivariate-models">Fitting multivariate models<a class="anchor" aria-label="anchor" href="#fitting-multivariate-models"></a>
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_mv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma_mv.html">bayesma_mv</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  outcomes  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lnOR_primary"</span>, <span class="st">"lnOR_safety"</span><span class="op">)</span>,</span>
-<span>  se_cols   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"se_primary"</span>, <span class="st">"se_safety"</span><span class="op">)</span>,</span>
-<span>  rho_within <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>  <span class="va">mv_data</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"MD"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">study</span>,</span>
+<span>  arm_var <span class="op">=</span> <span class="va">arm</span>,</span>
+<span>  control <span class="op">=</span> <span class="st">"Placebo"</span>,</span>
+<span>  outcome_var <span class="op">=</span> <span class="va">outcome</span>,</span>
+<span>  mean <span class="op">=</span> <span class="va">mean</span>,</span>
+<span>  sd <span class="op">=</span> <span class="va">sd</span>,</span>
+<span>  n <span class="op">=</span> <span class="va">n</span>,</span>
+<span>  rho_w <span class="op">=</span> <span class="fl">0.5</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit_mv</span></span></code></pre></div>
+<p>The printed fit reports, for each outcome, the pooled effect, the prediction for a new study, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Benefit</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\text{Benefit})</annotation></semantics></math>, followed by the between-study correlations.</p>
+<p>Sensitivity to the within-study correlation and the priors:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_mv_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma_mv.html">bayesma_mv</a></span><span class="op">(</span></span>
+<span>  <span class="va">mv_data</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"MD"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">study</span>,</span>
+<span>  arm_var <span class="op">=</span> <span class="va">arm</span>,</span>
+<span>  control <span class="op">=</span> <span class="st">"Placebo"</span>,</span>
+<span>  outcome_var <span class="op">=</span> <span class="va">outcome</span>,</span>
+<span>  mean <span class="op">=</span> <span class="va">mean</span>,</span>
+<span>  sd <span class="op">=</span> <span class="va">sd</span>,</span>
+<span>  n <span class="op">=</span> <span class="va">n</span>,</span>
+<span>  rho_w <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  common_tau <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  omega_prior <span class="op">=</span> <span class="st">"lkj_corr_cholesky(4)"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The <code>outcomes</code> argument names the columns containing the per-outcome effect estimates; <code>se_cols</code> names the standard error columns. <code>rho_within</code> accepts a scalar (applied uniformly) or a list of study-specific values.</p>
+<p>Joint questions about the outcomes can be answered from the posterior draws, e.g. the probability that the drug improves both:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df</a></span><span class="op">(</span><span class="va">fit_mv</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="st">"mu"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu</span><span class="op">$</span><span class="va">`mu[1]`</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">mu</span><span class="op">$</span><span class="va">`mu[2]`</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="borrowing-strength">Borrowing strength<a class="anchor" aria-label="anchor" href="#borrowing-strength"></a>
 </h2>
-<p>The key benefit of MVMA is borrowing strength across outcomes. When outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is observed in only a subset of studies, the model uses the between-study correlation to impute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mrow><mi>i</mi><mi>p</mi></mrow></msub><annotation encoding="application/x-tex">\theta_{ip}</annotation></semantics></math> for studies that did not report it. This is only valid when the missing outcomes are missing at random — i.e., the probability of reporting does not depend on the unreported outcome value.</p>
+<p>When an outcome is missing in some studies, the between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> links it to the reported outcomes, so the pooled estimate for the less-reported outcome uses information from the other. This is valid only if outcomes are missing at random: if studies left out an outcome <em>because</em> the result was unfavourable, borrowing strength will not correct the resulting bias.</p>
 </section><section class="level2"><h2 id="when-univariate-meta-analysis-is-adequate">When univariate meta-analysis is adequate<a class="anchor" aria-label="anchor" href="#when-univariate-meta-analysis-is-adequate"></a>
 </h2>
 <p>Multivariate meta-analysis adds complexity. It is most useful when:</p>
 <ul>
-<li>outcomes are strongly correlated within studies (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">|\rho_\text{within}| &gt; 0.3</annotation></semantics></math>)</li>
-<li>some outcomes are partially missing across studies</li>
-<li>joint inference across outcomes is required (e.g., benefit–risk trade-off)</li>
+<li>outcomes are strongly correlated within or between studies</li>
+<li>some outcomes are missing in some studies</li>
+<li>joint inference across outcomes is needed (e.g. a benefit–harm trade-off)</li>
 </ul>
-<p>When outcomes are weakly correlated and fully observed, separate univariate analyses produce nearly identical estimates.</p>
+<p>When outcomes are weakly correlated and fully reported, separate univariate analyses give nearly the same estimates.</p>
+</section><section class="level2"><h2 id="checking-the-model">Checking the model<a class="anchor" aria-label="anchor" href="#checking-the-model"></a>
+</h2>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit_mv</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit_mv</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/trace_plot.html">trace_plot</a></span><span class="op">(</span><span class="va">fit_mv</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit_mv</span>, rho_w <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
 </h2>
 <ul>
-<li>The between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is estimated from between-study variation. With few studies (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">k &lt; 10</annotation></semantics></math>) or many outcomes (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">P &gt; 3</annotation></semantics></math>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is poorly identified and posterior estimates depend heavily on the LKJ prior.</li>
-<li>Robust heterogeneity models (Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> RE, skew-normal RE) for the multivariate case are computationally demanding and not currently supported in all model-type combinations.</li>
-</ul></section><section class="level2"><h2 id="stan-code">Stan Code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
+<li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is estimated from between-study variation. With few studies (fewer than 10) or many outcomes (more than 3), it is poorly identified and its posterior reflects the LKJ prior.</li>
+<li>The within-study correlation <code>rho_w</code> is assumed, not estimated.</li>
+<li>Alternative random-effects distributions (Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, skew-normal) and bias models are not available for multivariate models.</li>
+</ul></section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">data</span> {</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; K;</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span>&lt;<span class="kw">lower</span>=<span class="dv">1</span>&gt; P;</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">array</span>[K] <span class="dt">vector</span>[P] y;</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">array</span>[K] <span class="dt">matrix</span>[P, P] S;  <span class="co">// within-study covariance matrices</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[P] mu;</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[P] tau;</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">matrix</span>[K, P] z;</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">cholesky_factor_corr</span>[P] L_Omega;</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">matrix</span>[K, P] u = (diag_pre_multiply(tau, L_Omega) * z')';</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> normal_lpdf(mu       | <span class="dv">0</span>, <span class="dv">1</span>);</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> cauchy_lpdf(tau      | <span class="dv">0</span>, <span class="fl">0.5</span>);</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> std_normal_lpdf(to_vector(z));</span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="kw">target +=</span> lkj_corr_cholesky_lpdf(L_Omega | <span class="dv">1</span>);</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span>:K) {</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">matrix</span>[P, P] Sigma_total = S[i] + quad_form_diag(</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      multiply_lower_tri_self_transpose(L_Omega), tau</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    );</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">target +=</span> multi_normal_lpdf(y[i] | mu + u[i]', Sigma_total);</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="kw">generated quantities</span> {</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[P] b_Intercept = mu;</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="dt">corr_matrix</span>[P] Omega  = multiply_lower_tri_self_transpose(L_Omega);</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>stan_code(fit_mv)</code> prints the program, which is shared with <code><a href="../reference/bayesma_mv.html">bayesma_long()</a></code>. For multivariate models (<code>cov_type == 1</code>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> comes from an LKJ-distributed Cholesky factor:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] mu;</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[re ? (common_tau ? <span class="dv">1</span> : K) : <span class="dv">0</span>] tau;</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">cholesky_factor_corr</span>[cov_type == <span class="dv">1</span> ? K : <span class="dv">1</span>] L_Omega;</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">transformed parameters</span> {</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cov_type == <span class="dv">1</span>) {</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    Omega = multiply_lower_tri_self_transpose(L_Omega);</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="kw">model</span> {</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cov_type == <span class="dv">1</span>) L_Omega ~ lkj_corr_cholesky(<span class="dv">2</span>);</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  ...</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Each study’s random-effects correlation matrix is then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> restricted to the outcomes it reports, multiplied by 0.5 between different intervention arms.</p>
 </section><section class="level2"><h2 id="parameterisation">Parameterisation<a class="anchor" aria-label="anchor" href="#parameterisation"></a>
 </h2>
-<p>The total covariance for study <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐒</mi><mi>i</mi></msub><mo>+</mo><mi>𝚺</mi></mrow><annotation encoding="application/x-tex">\mathbf{S}_i + \boldsymbol{\Sigma}</annotation></semantics></math>: within-study uncertainty plus between-study heterogeneity. This is constructed in the model block using <code>quad_form_diag</code>.</p>
-<p><code>b_Intercept</code> is a vector of length <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>; the first element is the primary outcome’s pooled effect.</p>
-</section><section class="level2"><h2 id="known-sampling-difficulties">Known Sampling Difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
+<p>The Cholesky factor of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is sampled instead of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> itself, and the random effects are non-centred. Studies that report only some outcomes use the corresponding sub-matrix, so no imputation of missing outcomes is needed.</p>
+</section><section class="level2"><h2 id="known-sampling-difficulties">Known sampling difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
-<p>The multivariate model can be slow when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">P &gt; 3</annotation></semantics></math> due to the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>×</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">P \times P</annotation></semantics></math> matrix operations in the likelihood loop. For large <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>, consider a sequential modelling strategy or fixing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> to the identity matrix.</p>
-</section><section class="level2"><h2 id="how-bayesma-calls-this-model">How bayesma calls this model<a class="anchor" aria-label="anchor" href="#how-bayesma-calls-this-model"></a>
+<p>With few studies, the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is wide and can be slow to explore, particularly with three or more outcomes. If there are divergences, use a more concentrated <code>omega_prior</code>, set <code>common_tau = TRUE</code>, or increase <code>adapt_delta</code>.</p>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
-<p>Fitted via <code><a href="../reference/bayesma_mv.html">bayesma_mv()</a></code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/bayesma_mv.html">bayesma_mv</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  outcomes   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lnOR_primary"</span>, <span class="st">"lnOR_secondary"</span><span class="op">)</span>,</span>
-<span>  se_cols    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"se_primary"</span>, <span class="st">"se_secondary"</span><span class="op">)</span>,</span>
-<span>  rho_within <span class="op">=</span> <span class="fl">0.5</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>rho_within</code> is used to construct the within-study covariance matrices <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐒</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\mathbf{S}_i</annotation></semantics></math>. When <code>rho_within = NULL</code>, a Riley et al. (2008) marginalisation over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mtext mathvariant="normal">within</mtext></msub><annotation encoding="application/x-tex">\rho_\text{within}</annotation></semantics></math> is used.</p>
+<p>Riley RD, Abrams KR, Sutton AJ, Lambert PC, Thompson JR (2007). Bivariate random-effects meta-analysis and the estimation of between-study correlation. <em>BMC Medical Research Methodology</em>, 7, 3.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -357,7 +427,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

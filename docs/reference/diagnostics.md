@@ -1,78 +1,92 @@
-# Single-Page Model Diagnostics for bayesma Objects
+# Model diagnostics
 
-Produces a single-page diagnostic summary for a Bayesian meta-analysis
-model fitted via `cmdstanr`. Combines visual diagnostics (trace plots,
-posterior predictive check, Rhat, ESS) with a tabular summary of MCMC
-health indicators. All output is arranged on a single page using
-`patchwork`.
+Combines trace plots, a posterior predictive check, autocorrelation
+plots and a table of sampler checks into one 'patchwork' figure. The
+checks are \\\hat{R}\\ \< 1.01, bulk and tail ESS of at least 10% of the
+draws, no divergent transitions, no maximum-treedepth hits and E-BFMI \>
+0.3.
 
 ## Usage
 
 ``` r
-diagnostics(object, ...)
-
-# S3 method for class 'bayesma'
-diagnostics(object, pars = NULL, ndraws = 100, ...)
+diagnostics(
+  x,
+  pars = NULL,
+  pp_type = c("dens_overlay", "ecdf_overlay", "intervals", "stat"),
+  lags = 20,
+  ndraws = 50
+)
 ```
 
 ## Arguments
 
-- object:
+- x:
 
-  A `bayesma` object containing a `CmdStanMCMC` fit in `object$fit`.
-
-- ...:
-
-  Additional arguments (currently unused).
+  A fit from
+  [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md),
+  [`bayesma_mv()`](https://blmoran.github.io/bayesma/reference/bayesma_mv.md)
+  or
+  [`bayesma_long()`](https://blmoran.github.io/bayesma/reference/bayesma_mv.md).
 
 - pars:
 
-  Character vector of parameter names for trace/ACF plots. If `NULL`,
-  sensible defaults are chosen based on the model stage.
+  Parameters for the trace and autocorrelation plots. `NULL` (default)
+  picks the main parameters.
+
+- pp_type:
+
+  Type of posterior predictive check; see
+  [`pp_check.bayesma()`](https://blmoran.github.io/bayesma/reference/pp_check.bayesma.md).
+
+- lags:
+
+  Number of autocorrelation lags.
 
 - ndraws:
 
-  Number of posterior draws for the posterior predictive check. Default
-  is 100.
+  Number of replicated datasets in the predictive check.
 
 ## Value
 
-Invisibly returns a list of diagnostic values. Prints a composite
-`patchwork` plot as a side effect.
+A patchwork object. The sampler checks are attached as a tibble in the
+`"checks"` attribute.
 
-## Details
+## See also
 
-The diagnostic page contains six panels:
-
-- Top-left:
-
-  Trace plots for key parameters.
-
-- Top-right:
-
-  Posterior predictive check.
-
-- Middle-left:
-
-  Rhat values for all parameters.
-
-- Middle-right:
-
-  Effective sample size ratios for all parameters.
-
-- Bottom-left:
-
-  Autocorrelation function for key parameters.
-
-- Bottom-right:
-
-  MCMC diagnostics summary table.
+[`trace_plot()`](https://blmoran.github.io/bayesma/reference/trace_plot.md),
+[`acf_plot()`](https://blmoran.github.io/bayesma/reference/trace_plot.md),
+[`pp_check.bayesma()`](https://blmoran.github.io/bayesma/reference/pp_check.bayesma.md).
 
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-fit <- bayesma(data, likelihood = "binomial", ...)
+# \donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 diagnostics(fit)
-} # }
+#> Scale for x is already present.
+#> Adding another scale for x, which will replace the existing scale.
+
+attr(diagnostics(fit), "checks")
+#> Scale for x is already present.
+#> Adding another scale for x, which will replace the existing scale.
+#> # A tibble: 5 × 3
+#>   check                  value       pass 
+#>   <chr>                  <chr>       <lgl>
+#> 1 Rhat (all < 1.01)      max = 1.004 TRUE 
+#> 2 ESS ratio (all >= 0.1) min = 0.32  TRUE 
+#> 3 Divergent transitions  1           FALSE
+#> 4 Max treedepth hits     0           TRUE 
+#> 5 E-BFMI (all > 0.3)     min = 0.85  TRUE 
+# }
 ```

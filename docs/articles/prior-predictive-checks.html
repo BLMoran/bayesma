@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -145,74 +131,111 @@
 
     <section class="level2"><h2 id="what-is-a-prior-predictive-check">What is a prior predictive check?<a class="anchor" aria-label="anchor" href="#what-is-a-prior-predictive-check"></a>
 </h2>
-<p>A prior predictive check simulates data from the model using only the prior distributions — before any observed data are incorporated. Because the likelihood is bypassed entirely, the draws reflect what the model considers plausible <em>a priori</em>, under nothing but the priors and the assumed data-generating process.</p>
-<p>The resulting distribution, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mtext mathvariant="normal">rep</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(y_\text{rep})</annotation></semantics></math>, answers the question: <em>if I knew nothing beyond my prior beliefs and this model structure, what data would I expect to see?</em></p>
+<p>A prior predictive check simulates from the model using only the prior distributions, before any observed data are incorporated. The draws show what the model considers plausible <em>a priori</em>, under nothing but the priors and the assumed data-generating process.</p>
+<p>The result answers the question: <em>if I knew nothing beyond my prior beliefs and this model structure, what effects would I expect to see?</em></p>
 </section><section class="level2"><h2 id="what-prior-predictive-checks-are-for">What prior predictive checks are for<a class="anchor" aria-label="anchor" href="#what-prior-predictive-checks-are-for"></a>
 </h2>
 <p>Prior predictive checks have two legitimate uses.</p>
-<p><strong>Sanity-checking on the observable scale.</strong> Priors are typically specified on a transformed scale (log-OR, log-RR, Cohen’s <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>). It is easy to choose a prior that looks reasonable in those units but implies absurd data — e.g. a <code>normal(0, 10)</code> prior on log-OR implies that studies routinely report ORs in the thousands. The prior predictive translates the prior back into the scale of the actual data, making such problems immediately visible.</p>
-<p><strong>Encoding external knowledge.</strong> When domain expertise or independent reference data inform the prior — for example, empirical estimates of between-study heterogeneity from a previous systematic review — the prior predictive lets you verify the prior is consistent with that knowledge before analysis begins.</p>
+<p><strong>Sanity-checking on the natural scale.</strong> Priors are specified on the analysis scale (log-OR, log-RR, SMD). It is easy to choose a prior that looks reasonable in those units but implies absurd effects: a <code>normal(0, 10)</code> prior on the log-OR implies that ORs above 1,000 are routine. Translating the prior back to the natural scale makes such problems visible.</p>
+<p><strong>Encoding external knowledge.</strong> When domain expertise or independent data inform the prior, for example empirical estimates of between-study heterogeneity from previous meta-analyses, the prior predictive lets you check the prior says what you intended before the analysis begins.</p>
 </section><section class="level2"><h2 id="what-prior-predictive-checks-are-not-for">What prior predictive checks are not for<a class="anchor" aria-label="anchor" href="#what-prior-predictive-checks-are-not-for"></a>
 </h2>
-<p>It is tempting to adjust priors iteratively until <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mtext mathvariant="normal">rep</mtext></msub><annotation encoding="application/x-tex">y_\text{rep}</annotation></semantics></math> resembles the observed data. <strong>This is circular.</strong> Doing so smuggles the analysis dataset into the prior, so both the prior and the likelihood carry information from the same data. The resulting posterior will be overconfident: it appears to be updated by the data, but the data have already shaped the prior.</p>
-<p>Priors must be specified from sources that are genuinely independent of the analysis dataset:</p>
+<p>It is tempting to adjust priors until the simulated effects resemble the observed data. <strong>This is circular.</strong> It smuggles the analysis dataset into the prior, so both the prior and the likelihood carry information from the same data, and the posterior is overconfident.</p>
+<p>Priors must come from sources that are independent of the analysis dataset:</p>
 <ul>
 <li>Domain expertise and subject-matter knowledge</li>
 <li>Empirical estimates from previous meta-analyses or independent cohorts</li>
-<li>General plausibility constraints (effect sizes cannot be infinite; event rates must lie in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>)</li>
+<li>General plausibility constraints (effects cannot be infinite; event rates lie in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, 1]</annotation></semantics></math>)</li>
 </ul>
-<p>The prior predictive check is then used to <em>verify</em> the chosen prior is coherent — not to <em>select</em> it by matching the observed data.</p>
+<p>The prior predictive check then <em>verifies</em> that the chosen prior is coherent; it does not <em>select</em> the prior by matching the observed data.</p>
 </section><section class="level2"><h2 id="running-a-prior-predictive-check">Running a prior predictive check<a class="anchor" aria-label="anchor" href="#running-a-prior-predictive-check"></a>
 </h2>
-<p>Pass <code>sample_prior = TRUE</code> to <code><a href="../reference/bayesma.html">bayesma()</a></code>. The model is compiled and sampled in the usual way, but the likelihood contribution is excluded from the model block so the MCMC explores the prior distribution. The <code>data</code> argument is still required: arm sizes and standard errors are used to keep the simulation on the same observable scale as the real data.</p>
+<p>For a random-effects meta-analysis, the priors on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> imply a prior for the true effect of a new study, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mtext mathvariant="normal">new</mtext></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_\text{new} \sim \mathcal{N}(\mu, \tau^2)</annotation></semantics></math>. Simulating it takes a few lines of R. Use the same priors you will pass to <code><a href="../reference/bayesma.html">bayesma()</a></code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prior_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  data       <span class="op">=</span> <span class="va">my_data</span>,</span>
-<span>  studyvar   <span class="op">=</span> <span class="st">"study"</span>,</span>
-<span>  event_ctrl <span class="op">=</span> <span class="st">"events_c"</span>,</span>
-<span>  event_int  <span class="op">=</span> <span class="st">"events_i"</span>,</span>
-<span>  n_ctrl     <span class="op">=</span> <span class="st">"n_c"</span>,</span>
-<span>  n_int      <span class="op">=</span> <span class="st">"n_i"</span>,</span>
-<span>  likelihood <span class="op">=</span> <span class="st">"binomial"</span>,</span>
-<span>  model_type <span class="op">=</span> <span class="st">"random_effect"</span>,</span>
-<span>  mu_prior   <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  tau_prior  <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">half_cauchy</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  sample_prior <span class="op">=</span> <span class="cn">TRUE</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">n_draws</span> <span class="op">&lt;-</span> <span class="fl">10000</span></span>
+<span></span>
+<span><span class="va">prior_draws</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_draws</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,         <span class="co"># mu_prior  = "normal(0, 1)"</span></span>
+<span>  tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_draws</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span>, <span class="co"># tau_prior = "normal(0, 0.5)", tau &gt; 0</span></span>
+<span>  theta_new <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n_draws</span>, <span class="va">mu</span>, <span class="va">tau</span><span class="op">)</span>,</span>
+<span>  or_new <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">theta_new</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/pp_check.html">pp_check</a></span><span class="op">(</span><span class="va">prior_fit</span><span class="op">)</span></span></code></pre></div>
-<p>The plot overlays the observed data <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> (dark line) with draws from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mtext mathvariant="normal">rep</mtext></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(y_\text{rep})</annotation></semantics></math> (light lines). The observed data are shown for reference — to orient you on the scale of the data — not as a calibration target.</p>
+<span><span class="va">prior_draws</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
+<span>    `Pr(OR &lt; 0.2 or &gt; 5)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">or_new</span> <span class="op">&lt;</span> <span class="fl">0.2</span> <span class="op">|</span> <span class="va">or_new</span> <span class="op">&gt;</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>    `Pr(tau &gt; 1)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">tau</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    `95% range of OR` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">or_new</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.975</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" to "</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p>Plot the implied distribution on the natural scale:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">prior_draws</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">or_new</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Odds ratio of a new study (log scale)"</span>, y <span class="op">=</span> <span class="st">"Prior density"</span><span class="op">)</span></span></code></pre></div>
+<p>For a heavier-tailed prior such as <code>tau_prior = "cauchy(0, 0.5)"</code>, simulate <code>abs(rcauchy(n_draws, 0, 0.5))</code> instead, and compare how much more mass it puts on very large heterogeneity.</p>
 </section><section class="level2"><h2 id="what-to-look-for">What to look for<a class="anchor" aria-label="anchor" href="#what-to-look-for"></a>
 </h2>
-<p>Evaluate the prior predictive against <em>domain knowledge</em>, not against the observed data.</p>
-<p><strong>Effect scale.</strong> On the log-OR scale, values of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>μ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">|\mu| &gt; 2</annotation></semantics></math> correspond to ORs above ~7 or below ~0.14. If the prior predictive assigns substantial mass to effects of this magnitude, ask whether that is defensible for the clinical context. Most pharmacological interventions fall in the range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mtext mathvariant="normal">log-OR</mtext><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">|\text{log-OR}|
-&lt; 1.5</annotation></semantics></math>; a prior placing 30% of its mass outside this range is very vague.</p>
-<p><strong>Heterogeneity scale.</strong> A <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau &gt; 1</annotation></semantics></math> on the log-OR scale implies studies differ by more than 2 log-ORs — unusual in most literatures. Check whether the prior predictive for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is consistent with the degree of between-study variation you would expect from independent knowledge of the intervention area.</p>
-<p><strong>Study-level effects.</strong> The prior predictive for individual study effects <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math> should cover a plausible range. Very heavy tails (studies implying ORs &gt; 100) suggest the prior is too diffuse.</p>
+<p>Judge the prior predictive against <em>domain knowledge</em>, not against the observed data.</p>
+<p><strong>Effect scale.</strong> On the log-OR scale, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>μ</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&gt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">|\mu| &gt; 2</annotation></semantics></math> corresponds to ORs above about 7 or below about 0.14. If the prior assigns substantial mass to effects of this size, ask whether that is defensible in the clinical context. Most pharmacological interventions have <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mtext mathvariant="normal">log-OR</mtext><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">|\text{log-OR}| &lt; 1.5</annotation></semantics></math>; a prior placing 30% of its mass outside this range is very vague.</p>
+<p><strong>Heterogeneity scale.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\tau &gt; 1</annotation></semantics></math> on the log-OR scale means the true ORs of different studies routinely differ by a factor of 7 or more, which is unusual in most fields. Check that the prior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> matches the heterogeneity you would expect from independent knowledge of the area.</p>
+<p><strong>Study-level effects.</strong> The prior for a new study’s effect should cover a plausible range. Very heavy tails (ORs above 100) suggest the prior is too diffuse.</p>
 </section><section class="level2"><h2 id="specifying-priors-from-external-knowledge">Specifying priors from external knowledge<a class="anchor" aria-label="anchor" href="#specifying-priors-from-external-knowledge"></a>
 </h2>
-<p>Empirically-derived priors for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> are available from Turner et al. (2015) for pharmacological and non-pharmacological interventions on binary outcomes, and from Rhodes et al. (2015) for psychological interventions on continuous outcomes. These are calibrated from large collections of meta-analyses and provide a principled starting point that is independent of any single analysis:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Turner et al. (2015) median tau for pharmacological treatments (binary)</span></span>
-<span><span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
-<span>  model_type <span class="op">=</span> <span class="st">"random_effect"</span>,</span>
-<span>  mu_prior   <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  tau_prior  <span class="op">=</span> <span class="fu"><a href="../reference/priors.html">half_normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.32</span><span class="op">)</span></span>
+<p>Empirical priors for heterogeneity are available from Turner et al. (2012, 2015) for binary outcomes and Rhodes et al. (2015) for continuous outcomes. They are derived from large collections of meta-analyses, so they are independent of any single analysis.</p>
+<p>These papers give log-normal priors for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>τ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\tau^2</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>∼</mo><mtext mathvariant="normal">LogNormal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mo>,</mo><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau^2 \sim \text{LogNormal}(m, s^2)</annotation></semantics></math>, then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>∼</mo><mtext mathvariant="normal">LogNormal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>m</mi><mi>/</mi><mn>2</mn><mo>,</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>s</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau \sim \text{LogNormal}(m/2, (s/2)^2)</annotation></semantics></math>, which can be passed to <strong>bayesma</strong> directly. For example, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><mo>∼</mo><mtext mathvariant="normal">LogNormal</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2.56</mn><mo>,</mo><msup><mn>1.74</mn><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\tau^2 \sim \text{LogNormal}(-2.56, 1.74^2)</annotation></semantics></math> becomes:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  mu_prior <span class="op">=</span> <span class="st">"normal(0, 1)"</span>,</span>
+<span>  tau_prior <span class="op">=</span> <span class="st">"lognormal(-1.28, 0.87)"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Using externally-calibrated priors removes the temptation to tune against the analysis data and grounds the prior in the broader evidence base for the intervention class.</p>
+<p>Take <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> from the table in the paper that matches your outcome and comparison type.</p>
 </section><section class="level2"><h2 id="comparing-prior-and-posterior">Comparing prior and posterior<a class="anchor" aria-label="anchor" href="#comparing-prior-and-posterior"></a>
 </h2>
-<p>Once the model has been fitted to the data, <code><a href="../reference/ecdf_prior_plot.html">ecdf_prior_plot()</a></code> overlays the prior predictive ECDF with the posterior ECDF. This is a diagnostic for <strong>prior-data conflict</strong>: if the posterior sits far in the tail of the prior predictive, the priors were inconsistent with what the data showed. Moderate conflict is expected and healthy — it means the data are updating the prior. Severe conflict may indicate a prior that is too tight, a model misspecification, or anomalous data.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Fit with the prior predictive</span></span>
-<span><span class="va">prior_fit</span>    <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span>, sample_prior <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<p>Once the model is fitted, overlay the prior and posterior draws. This is a check for <strong>prior-data conflict</strong>: if the posterior sits far in the tail of the prior, the prior was inconsistent with the data. Some movement is expected and healthy; it means the data are informative. Severe conflict suggests a prior that is too tight, model misspecification, or anomalous data.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  mu_prior <span class="op">=</span> <span class="st">"normal(0, 1)"</span>,</span>
+<span>  tau_prior <span class="op">=</span> <span class="st">"normal(0, 0.5)"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fit the full model</span></span>
-<span><span class="va">posterior_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="va">posterior_draws</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span>, format <span class="op">=</span> <span class="st">"draws_df"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Compare</span></span>
-<span><span class="fu"><a href="../reference/ecdf_prior_plot.html">ecdf_prior_plot</a></span><span class="op">(</span><span class="va">posterior_fit</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  prior <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">prior_draws</span>, <span class="va">mu</span>, <span class="va">tau</span><span class="op">)</span>,</span>
+<span>  posterior <span class="op">=</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">posterior_draws</span>, <span class="va">mu</span>, <span class="va">tau</span><span class="op">)</span>,</span>
+<span>  .id <span class="op">=</span> <span class="st">"distribution"</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mu</span>, <span class="va">tau</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"parameter"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">value</span>, colour <span class="op">=</span> <span class="va">distribution</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/vars.html" class="external-link">vars</a></span><span class="op">(</span><span class="va">parameter</span><span class="op">)</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span></span></code></pre></div>
+<p>A useful summary is the share of prior mass that lies beyond the posterior median. Values near 0 or 1 indicate conflict:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">prior_draws</span><span class="op">$</span><span class="va">mu</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">posterior_draws</span><span class="op">$</span><span class="va">mu</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Rhodes KM, Turner RM, Higgins JPT (2015). Predictive distributions were developed for the extent of heterogeneity in meta-analyses of continuous outcome data. <em>Journal of Clinical Epidemiology</em>, 68(1), 52–60.</p>
+<p>Turner RM, Davey J, Clarke MJ, Thompson SG, Higgins JPT (2012). Predicting the extent of heterogeneity in meta-analysis, using empirical data from the Cochrane Database of Systematic Reviews. <em>International Journal of Epidemiology</em>, 41(3), 818–827.</p>
+<p>Turner RM, Jackson D, Wei Y, Thompson SG, Higgins JPT (2015). Predictive distributions for between-study heterogeneity and simple methods for their application in Bayesian meta-analysis. <em>Statistics in Medicine</em>, 34(6), 984–998.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
@@ -306,7 +329,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

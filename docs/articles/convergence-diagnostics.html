@@ -12,8 +12,8 @@
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -40,26 +40,6 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/workflow-diagram.html">Getting Started</a></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-meta-analysis-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Meta-Analysis Workflow</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-meta-analysis-workflow">
-<li><a class="dropdown-item" href="../articles/workflow-diagram.html">Overview &amp; Workflow Diagram</a></li>
-    <li><a class="dropdown-item" href="../articles/workflow-guide.html">Workflow Guide</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR</a></li>
-    <li><a class="dropdown-item" href="../articles/primed.html">PRIMED</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
-    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Model Fitting &amp; Convergence Diagnostics</a></li>
-    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/sensitivity-analysis.html">Sensitivity Analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/reporting-checklist.html">Reporting Checklist</a></li>
-  </ul>
-</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-models" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Models</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-models">
@@ -74,38 +54,44 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/small-sample-adjustments.html">Small-Sample Adjustments</a></li>
     <li><a class="dropdown-item" href="../articles/multiarm-models.html">Multiarm Models</a></li>
-    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/difference-in-medians.html">Difference in Medians</a></li>
+    <li><a class="dropdown-item" href="../articles/design-effects.html">Design Effects</a></li>
+    <li><a class="dropdown-item" href="../articles/marginal-effects.html">Marginal Effects</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Advanced Models</h6></li>
     <li><a class="dropdown-item" href="../articles/multivariate-meta-analysis.html">Multivariate Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/longitudinal-meta-analysis.html">Longitudinal Meta-Analysis</a></li>
     <li><a class="dropdown-item" href="../articles/meta-regression.html">Meta-Regression</a></li>
-    <li><a class="dropdown-item" href="../articles/custom-models.html">Custom Models</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-bias-heterogeneity" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Bias &amp; Heterogeneity</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-bias-heterogeneity">
 <li><h6 class="dropdown-header" data-toc-skip>Small-Sample &amp; Publication Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Assessment — Bayesian Egger's Test</a></li>
-    <li><a class="dropdown-item" href="../articles/funnel-plots.html">Assessment — Funnel Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian-egger-test.html">Bayesian Egger's Test</a></li>
     <li><a class="dropdown-item" href="../articles/pet-peese.html">PET-PEESE</a></li>
     <li><a class="dropdown-item" href="../articles/selection-models-copas-weightfunction.html">Selection Weight Models</a></li>
-    <li><a class="dropdown-item" href="../articles/bc-bnp-model.html">BC-BNP Model (Verde &amp; Rosner 2025)</a></li>
     <li><a class="dropdown-item" href="../articles/mixture-model-maier.html">Mixture Model (Maier)</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Heterogeneity</h6></li>
     <li><a class="dropdown-item" href="../articles/robust-mixture-models.html">RE Mixture Models</a></li>
-    <li><a class="dropdown-item" href="../articles/robma.html">Robust Outlier Mixture</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Other Bias</h6></li>
-    <li><a class="dropdown-item" href="../articles/inspect_sr.html">INSPECT-SR Assessment</a></li>
-    <li><a class="dropdown-item" href="../articles/risk-of-bias.html">Risk of Bias Assessment</a></li>
     <li><a class="dropdown-item" href="../articles/bias-corrected-jung-verde.html">Bias-Adjusted Models (Jung &amp; Aloe 2026)</a></li>
     <li><a class="dropdown-item" href="../articles/bias-adjusted-verde.html">Bias-Adjusted Models (Verde 2021)</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="nav-link" href="../articles/data-entry.html">Data Entry</a></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-model-checking" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Model Checking</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-model-checking">
+<li><a class="dropdown-item" href="../articles/prior-predictive-checks.html">Prior Predictive Checks</a></li>
+    <li><a class="dropdown-item" href="../articles/convergence-diagnostics.html">Convergence Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/posterior-predictive-checks.html">Posterior Predictive Checks</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a></li>
+    <li><a class="dropdown-item" href="../articles/model-comparison-waic-loo.html">Model Comparison (WAIC / LOO)</a></li>
+  </ul>
+</li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-reference">
@@ -119,7 +105,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BLMoran/bayesma" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://bsky.app/profile/benmoran.bsky.social" aria-label="Bluesky"><span class="fa fab fa-bluesky"></span></a></li>
       </ul>
 </div>
@@ -145,37 +131,89 @@
 
     <section class="level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>MCMC inference is only valid when the chains have converged to the target posterior. Convergence failure produces unreliable estimates, overconfident credible intervals, and incorrect Bayes factors. Every <strong>bayesma</strong> fit should pass convergence diagnostics before results are reported.</p>
-</section><section class="level2"><h2 id="accessing-diagnostics">Accessing diagnostics<a class="anchor" aria-label="anchor" href="#accessing-diagnostics"></a>
+<p>MCMC inference is only valid when the chains have converged to the target posterior. Convergence failure produces unreliable estimates and overconfident credible intervals. Every <strong>bayesma</strong> fit should pass the convergence checks before results are reported.</p>
+</section><section class="level2"><h2 id="fitting">Fitting<a class="anchor" aria-label="anchor" href="#fitting"></a>
 </h2>
+<p><strong>bayesma</strong> samples with <a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a>. Sampler settings are passed through <code>...</code> to cmdstanr’s <code>$sample()</code> method:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span><span class="va">data</span>, model_type <span class="op">=</span> <span class="st">"random_effect"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/diagnostics.html">diagnostics()</a></code> returns a summary of all convergence statistics. Key statistics are also printed automatically when <code>quiet = FALSE</code> (the default).</p>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
+<span>  <span class="va">binary_outcome</span>,</span>
+<span>  measure <span class="op">=</span> <span class="st">"OR"</span>,</span>
+<span>  study_var <span class="op">=</span> <span class="va">Author</span>,</span>
+<span>  year_var <span class="op">=</span> <span class="va">Year</span>,</span>
+<span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
+<span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
+<span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  chains <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  parallel_chains <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  iter_warmup <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  iter_sampling <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>  adapt_delta <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">2026</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The defaults are cmdstanr’s: 4 chains of 1,000 warmup and 1,000 sampling iterations, with <code>adapt_delta = 0.8</code>. Iteration progress is not printed.</p>
+</section><section class="level2"><h2 id="all-diagnostics-at-once">All diagnostics at once<a class="anchor" aria-label="anchor" href="#all-diagnostics-at-once"></a>
+</h2>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/diagnostics.html">diagnostics()</a></code> returns one figure with four panels: trace plots, a posterior predictive check, autocorrelation plots, and a table of sampler checks. By default the plots show the model’s main parameters (e.g. <code>mu</code> and <code>tau</code>, plus any shape, moderator or bias parameters); choose others with <code>pars</code>.</p>
+<p>The table of checks is also attached to the result:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="st">"checks"</span><span class="op">)</span></span></code></pre></div>
+<table class="table caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th>Check</th>
+<th>Passes when</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math></td>
+<td>all &lt; 1.01</td>
+</tr>
+<tr class="even">
+<td>ESS ratio</td>
+<td>bulk and tail ESS are all at least 10% of the number of draws</td>
+</tr>
+<tr class="odd">
+<td>Divergent transitions</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Max treedepth hits</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>E-BFMI</td>
+<td>all chains &gt; 0.3</td>
+</tr>
+</tbody>
+</table>
+<p>The checks cover all model parameters, not only those plotted.</p>
 </section><section class="level2"><h2 id="hatr-potential-scale-reduction-factor">
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> (potential scale reduction factor)<a class="anchor" aria-label="anchor" href="#hatr-potential-scale-reduction-factor"></a>
 </h2>
-<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> compares the variance of a parameter within chains to its variance across chains. A value close to 1 indicates the chains have mixed. The threshold is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>1.01</mn></mrow><annotation encoding="application/x-tex">\hat{R} &lt; 1.01</annotation></semantics></math> for reliable inference (Vehtari et al., 2021). Values above 1.05 indicate mixing failure.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter_out</a></span><span class="op">(</span><span class="va">rhat</span> <span class="op">&lt;</span> <span class="fl">1.01</span><span class="op">)</span></span></code></pre></div>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> compares the variance of a parameter within chains to its variance across chains. A value close to 1 indicates the chains have mixed. The threshold is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>&lt;</mo><mn>1.01</mn></mrow><annotation encoding="application/x-tex">\hat{R} &lt; 1.01</annotation></semantics></math> (Vehtari et al., 2021). The printed fit shows <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> for every reported parameter.</p>
 </section><section class="level2"><h2 id="effective-sample-size-ess">Effective sample size (ESS)<a class="anchor" aria-label="anchor" href="#effective-sample-size-ess"></a>
 </h2>
-<p>ESS estimates the number of independent samples in the correlated MCMC chain. Two variants:</p>
+<p>ESS estimates the number of independent draws that the correlated MCMC draws are worth. Two variants:</p>
 <ul>
 <li>
-<strong>Bulk ESS</strong>: measures mixing in the centre of the distribution (relevant for means and medians).</li>
+<strong>Bulk ESS</strong>: mixing in the centre of the distribution (relevant for means and medians).</li>
 <li>
-<strong>Tail ESS</strong>: measures mixing in the tails (relevant for 95% credible intervals).</li>
+<strong>Tail ESS</strong>: mixing in the tails (relevant for 95% credible intervals).</li>
 </ul>
-<p>Thresholds: bulk ESS &gt; 400 per parameter; tail ESS &gt; 400 per parameter. Low tail ESS for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is common when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> is small and the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is near-zero.</p>
+<p><code><a href="../reference/diagnostics.html">diagnostics()</a></code> flags any parameter whose ESS is below 10% of the total draws. Low tail ESS for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> is common when <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> is small and the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> piles up near zero; more iterations usually fix it.</p>
 </section><section class="level2"><h2 id="divergent-transitions">Divergent transitions<a class="anchor" aria-label="anchor" href="#divergent-transitions"></a>
 </h2>
-<p>Divergent transitions occur when the HMC integrator fails to track the posterior geometry. They indicate a pathological posterior, often caused by a funnel-shaped geometry near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">divergences</span></span></code></pre></div>
-<p><strong>Zero divergences is the target.</strong> Any divergences require investigation before the fit can be trusted.</p>
-<p>Common solutions:</p>
+<p>Divergent transitions occur when the Hamiltonian integrator fails to follow the posterior geometry. They indicate a difficult posterior, often a funnel near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math>.</p>
+<p><strong>Zero divergences is the target.</strong> Any divergences need investigating before the fit can be trusted.</p>
 <table class="table caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -189,58 +227,75 @@
 <tr class="odd">
 <td>Funnel near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau \approx 0</annotation></semantics></math>
 </td>
-<td>NCP already applied (default); tighten <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> prior</td>
+<td>The non-centred parameterisation is already used; tighten the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> prior</td>
 </tr>
 <tr class="even">
-<td>Complex model</td>
-<td>Increase <code>adapt_delta</code> to 0.99</td>
+<td>Difficult geometry</td>
+<td>Increase <code>adapt_delta</code>, e.g. <code>adapt_delta = 0.99</code>
+</td>
 </tr>
 <tr class="odd">
-<td>Collinear parameters</td>
-<td>Reparameterise or centre covariates</td>
+<td>Collinear moderators</td>
+<td>Drop or combine moderators (they are already centred)</td>
 </tr>
 <tr class="even">
+<td>Weakly identified bias model</td>
+<td>Use more informative priors in <code>bias_control</code>
+</td>
+</tr>
+<tr class="odd">
 <td>Model misspecification</td>
-<td>Simplify model or check data</td>
+<td>Simplify the model or check the data</td>
 </tr>
 </tbody>
-</table></section><section class="level2"><h2 id="trace-plots">Trace plots<a class="anchor" aria-label="anchor" href="#trace-plots"></a>
+</table></section><section class="level2"><h2 id="trace-and-autocorrelation-plots">Trace and autocorrelation plots<a class="anchor" aria-label="anchor" href="#trace-and-autocorrelation-plots"></a>
 </h2>
 <p>Visual inspection of trace plots catches mixing failures that summary statistics miss:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">bayesplot</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/MCMC-traces.html" class="external-link">mcmc_trace</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="op">)</span>, pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Well-mixing chains look like “hairy caterpillars” — rapid, uncorrelated oscillation across the full posterior range. Signs of poor mixing include:</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/trace_plot.html">trace_plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/trace_plot.html">trace_plot</a></span><span class="op">(</span><span class="va">fit</span>, pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/trace_plot.html">acf_plot</a></span><span class="op">(</span><span class="va">fit</span>, lags <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></code></pre></div>
+<p>Well-mixing chains look like “hairy caterpillars”: rapid, uncorrelated movement across the full posterior range. Signs of poor mixing include:</p>
 <ul>
 <li>
 <strong>Stuck chains</strong>: one or more chains staying in one region for many iterations.</li>
 <li>
-<strong>Slow mixing</strong>: autocorrelated, sluggish movement across the parameter space.</li>
+<strong>Slow mixing</strong>: autocorrelated, sluggish movement across the parameter space, and an autocorrelation plot that decays slowly.</li>
 <li>
-<strong>Bimodal chains</strong>: abrupt jumps between two regions.</li>
-</ul></section><section class="level2"><h2 id="pair-plots">Pair plots<a class="anchor" aria-label="anchor" href="#pair-plots"></a>
+<strong>Bimodal chains</strong>: abrupt jumps between two regions, common in mixture and selection models.</li>
+</ul></section><section class="level2"><h2 id="pair-plots-and-other-bayesplot-tools">Pair plots and other bayesplot tools<a class="anchor" aria-label="anchor" href="#pair-plots-and-other-bayesplot-tools"></a>
 </h2>
-<p>Pair plots reveal correlations between parameters and can show the characteristic funnel geometry:</p>
+<p><code>fit$fit</code> is the underlying cmdstanr fit, so any <a href="https://mc-stan.org/bayesplot/" class="external-link">bayesplot</a> function can be used on its draws. Pair plots reveal correlations between parameters and the funnel geometry:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">bayesplot</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/MCMC-scatterplots.html" class="external-link">mcmc_pairs</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="op">)</span>, pars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span>, off_diag_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>A banana-shaped joint distribution for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu, \tau)</annotation></semantics></math> near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math> is expected and harmless when the NCP is used. A tight funnel that the chains fail to explore is the warning sign.</p>
-</section><section class="level2"><h2 id="loo-pareto-hatk-diagnostics">LOO Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> diagnostics<a class="anchor" aria-label="anchor" href="#loo-pareto-hatk-diagnostics"></a>
-</h2>
-<p>After fitting, LOO-IC computes per-observation Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> statistics. Values above 0.7 flag observations whose LOO contribution is unreliable:</p>
+<code class="sourceCode R"><span><span class="fu">bayesplot</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/MCMC-scatterplots.html" class="external-link">mcmc_pairs</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">draws</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  np <span class="op">=</span> <span class="fu">bayesplot</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/bayesplot-extractors.html" class="external-link">nuts_params</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>A banana-shaped joint distribution for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\mu, \tau)</annotation></semantics></math> near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau = 0</annotation></semantics></math> is expected and harmless. Divergences (shown in red) clustering in the neck of a funnel are the warning sign.</p>
+<p>cmdstanr’s own summaries are also available:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="fu">loo</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">diagnostics</span></span></code></pre></div>
-<p>Studies with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>k</mi><mo accent="true">̂</mo></mover><mo>&gt;</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">\hat{k} &gt; 0.7</annotation></semantics></math> are influential. Refit without these studies (LOSO-CV) to verify that the pooled estimate is robust.</p>
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">diagnostic_summary</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">summary</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mu"</span>, <span class="st">"tau"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</section><section class="level2"><h2 id="pareto-hatk-diagnostics">Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> diagnostics<a class="anchor" aria-label="anchor" href="#pareto-hatk-diagnostics"></a>
+</h2>
+<p>PSIS-LOO computes a Pareto <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> for each observation. Values above 0.7 flag observations whose LOO contribution is unreliable, usually influential studies:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="fu">loo</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/compare_models.html">compare_models()</a></code> reports the number of high-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>k</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{k}</annotation></semantics></math> observations per model, and <code>compare_plot(type = "pareto_k")</code> plots them. Leave-one-study-out cross-validation, which refits the model without each study, does not rely on this approximation. See <a href="model-comparison-diagnostics.html">Model Comparison &amp; Diagnostics</a>.</p>
 </section><section class="level2"><h2 id="reporting-convergence">Reporting convergence<a class="anchor" aria-label="anchor" href="#reporting-convergence"></a>
 </h2>
-<p>In any published meta-analysis using <strong>bayesma</strong>, report:</p>
+<p>In a published meta-analysis using <strong>bayesma</strong>, report:</p>
 <ul>
-<li>Number of chains and iterations (warmup + sampling).</li>
-<li>
-<code>adapt_delta</code> value used.</li>
-<li>Maximum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> across all parameters.</li>
-<li>Minimum bulk and tail ESS.</li>
-<li>Number of divergent transitions.</li>
-<li>Any parameter with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>R</mi><mo accent="true">̂</mo></mover><mo>&gt;</mo><mn>1.01</mn></mrow><annotation encoding="application/x-tex">\hat{R} &gt; 1.01</annotation></semantics></math> or ESS &lt; 400, and the resolution taken.</li>
-</ul></section><script id="quarto-html-after-body" type="application/javascript">
+<li>The number of chains and iterations (warmup and sampling).</li>
+<li>The <code>adapt_delta</code> used.</li>
+<li>The maximum <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> across all parameters.</li>
+<li>The minimum bulk and tail ESS.</li>
+<li>The number of divergent transitions.</li>
+<li>Any check that failed, and how it was resolved.</li>
+</ul></section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<p>Vehtari A, Gelman A, Simpson D, Carpenter B, Bürkner P-C (2021). Rank-normalization, folding, and localization: An improved <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>R</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{R}</annotation></semantics></math> for assessing convergence of MCMC. <em>Bayesian Analysis</em>, 16(2), 667–718.</p>
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -333,7 +388,7 @@
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

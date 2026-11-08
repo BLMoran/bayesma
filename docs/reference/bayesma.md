@@ -1,15 +1,41 @@
-# Run a Bayesian Meta-Analysis in Stan
+# Fit a Bayesian meta-analysis
 
-Fits a Bayesian meta-analysis model via Stan. Use `stan_code(model)` to
-inspect the generated Stan program after fitting. Supply `custom_model`
-to use your own Stan program instead.
+Fits a common-effect, random-effects or small-study-bias meta-analysis
+model in Stan via 'cmdstanr'. Study data are supplied in wide format
+(one row per study, columns for each arm) and effect sizes are computed
+internally. With `arm_var`, data have one row per study and arm, for
+multi-arm trials.
 
 ## Usage
 
 ``` r
 bayesma(
   data,
-  studyvar,
+  measure = c("OR", "RR", "IRR", "MD", "SMD", "MedD"),
+  model_type = c("random_effect", "common_effect", "pet_peese", "bc_verde", "bc_jung",
+    "copas", "selection", "mixture", "outlier"),
+  stage = c("two_stage", "one_stage"),
+  likelihood = NULL,
+  study_var,
+  year_var = NULL,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)",
+  gamma_prior = NULL,
+  re_dist = c("normal", "student_t", "skew_normal", "two_cluster"),
+  nu_prior = "gamma(2, 0.1)",
+  alpha_prior = "normal(0, 2)",
+  w_prior = "beta(2, 2)",
+  lambda_prior = "beta(1, 2)",
+  small_sample = c("none", "hksj", "t_approx"),
+  phi_prior = "student_t(3, 0, 1)",
+  mods = NULL,
+  beta_prior = "normal(0, 1)",
+  scale_mods = TRUE,
+  benefit = c("lower", "higher"),
+  prob_delta = NULL,
+  rope_level = NULL,
+  bias_control = list(),
+  rob_var = NULL,
   event_ctrl = NULL,
   event_int = NULL,
   mean_ctrl = NULL,
@@ -18,47 +44,26 @@ bayesma(
   sd_int = NULL,
   n_ctrl = NULL,
   n_int = NULL,
-  likelihood = c("binomial", "gaussian", "poisson"),
-  model_type = c("random_effect", "common_effect", "bias_corrected", "bc_bnp",
-    "selection_copas", "selection_weight", "pet_peese", "mixture_model"),
-  stage = c("one_stage", "two_stage"),
-  re_dist = c("normal", "t", "skew_normal", "mixture"),
-  small_sample = c("none", "t_approx", "hjsk"),
-  multi_arm = NULL,
-  rho_prior = NULL,
-  mu_prior = NULL,
-  tau_prior = NULL,
-  gamma_prior = NULL,
-  nu_prior = NULL,
-  alpha_prior = NULL,
-  mixture_priors = NULL,
-  b_prior = NULL,
-  p_bias_prior = NULL,
-  w_bias_prior = NULL,
-  mu_beta_prior = NULL,
-  tau_beta_prior = NULL,
-  bnp_concentration_max = NULL,
-  bnp_K_max = NULL,
-  use_known_bias = FALSE,
-  selection_priors = NULL,
-  p_cutoffs = c(0.025, 0.05),
-  n_components = 2L,
-  robust = FALSE,
-  robust_prior = NULL,
-  robust_df = 4,
-  robust_weight = NULL,
-  custom_model = NULL,
-  custom_data = NULL,
-  estimand = NULL,
-  cate_covariate = NULL,
-  baseline_risk = NULL,
-  re_min_k = NULL,
-  sample_prior = FALSE,
-  chains = 4,
-  iter_warmup = 1000,
-  iter_sampling = 1000,
-  adapt_delta = 0.95,
-  seed = 1234,
+  time_ctrl = NULL,
+  time_int = NULL,
+  median_ctrl = NULL,
+  median_int = NULL,
+  q1_ctrl = NULL,
+  q1_int = NULL,
+  q3_ctrl = NULL,
+  q3_int = NULL,
+  min_ctrl = NULL,
+  min_int = NULL,
+  max_ctrl = NULL,
+  max_int = NULL,
+  design_effect = NULL,
+  arm_var = NULL,
+  control = NULL,
+  events = NULL,
+  n = NULL,
+  mean = NULL,
+  sd = NULL,
+  exposure = NULL,
   ...
 )
 ```
@@ -67,219 +72,337 @@ bayesma(
 
 - data:
 
-  A data frame with one row per study (or per arm for multi-arm
-  studies).
+  A data frame with one row per study.
 
-- studyvar:
+- measure:
 
-  Character. Column name for study identifiers.
-
-- event_ctrl, event_int:
-
-  Character (binomial/poisson). Event counts.
-
-- mean_ctrl, mean_int:
-
-  Character (gaussian). Arm means.
-
-- sd_ctrl, sd_int:
-
-  Character (gaussian). Arm SDs.
-
-- n_ctrl, n_int:
-
-  Character. Arm sample sizes.
-
-- likelihood:
-
-  Character. `"binomial"`, `"gaussian"`, or `"poisson"`.
+  Effect measure: `"OR"`, `"RR"`, `"IRR"`, `"MD"`, `"SMD"` or `"MedD"`
+  (difference in medians; two-stage only, see Details).
 
 - model_type:
 
-  Character. `"random_effect"`, `"common_effect"`, `"bias_corrected"`,
-  `"bc_bnp"` (Bias-Corrected Bayesian Non-Parametric; Verde 2025),
-  `"selection_copas"` (Robust Bayesian Copas; Bai 2020),
-  `"selection_weight"`, `"pet_peese"`, or `"mixture_model"` (Bayesian
-  meta-analytic mixture; Maier 2024).
+  Model to fit. See Details.
 
 - stage:
 
-  Character. `"one_stage"` or `"two_stage"`.
+  `"two_stage"` (default) models study effect sizes and their standard
+  errors; `"one_stage"` models arm-level data with an exact likelihood
+  (binomial for OR, Poisson for IRR, normal for MD).
 
-- re_dist:
+- likelihood:
 
-  Character. `"normal"`, `"t"`, `"skew_normal"`, or `"mixture"`. For
-  `model_type = "selection_copas"`, only `"normal"` and `"t"` are
-  supported; pass `"t"` for the Bai (2020) Robust Bayesian Copas (RBC)
-  formulation with heavy-tailed random effects (recommended; see
-  `nu_prior`).
+  One-stage likelihood. `NULL` (default) picks the one that matches
+  `measure`; ignored for two-stage models.
 
-- small_sample:
+- study_var:
 
-  Character. `"none"`, `"t_approx"`, or `"hjsk"`.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Column holding the study label (usually the first author).
 
-- multi_arm:
+- year_var:
 
-  Character or NULL. Column name indicating multi-arm study grouping.
-  Only used with `stage = "one_stage"`.
-
-- rho_prior:
-
-  Prior on the within-study correlation for multi-arm studies.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Optional column holding the publication year, used to build unique
+  study labels.
 
 - mu_prior:
 
-  Prior on the pooled effect mu.
+  Prior for the pooled effect.
 
 - tau_prior:
 
-  Prior on the RE standard deviation tau.
+  Prior for the between-study SD (truncated at zero).
 
 - gamma_prior:
 
-  Prior on study baselines gamma. One-stage only.
+  One-stage only: prior for the study baselines. `NULL` picks a weakly
+  informative default from the data.
+
+- re_dist:
+
+  Distribution of the random effects: `"normal"`, `"student_t"`,
+  `"skew_normal"` or `"two_cluster"`. Used by `"random_effect"`,
+  `"pet_peese"` and `"copas"` models.
 
 - nu_prior:
 
-  Prior on RE degrees of freedom nu. `re_dist = "t"` only.
+  Prior for the degrees of freedom when `re_dist = "student_t"`.
 
 - alpha_prior:
 
-  Prior on RE skewness shape. `re_dist = "skew_normal"` only.
+  Prior for the skewness when `re_dist = "skew_normal"`.
 
-- mixture_priors:
+- w_prior, lambda_prior:
 
-  Named list of priors for mixture components.
+  Priors for the mixing weight and cluster separation when
+  `re_dist = "two_cluster"`.
 
-- b_prior:
+- small_sample:
 
-  Prior on bias shift B. `model_type = "bias_corrected"` only.
+  Small-sample adjustment for two-stage random-effects models: `"none"`,
+  `"hksj"` (Hartung-Knapp-Sidik-Jonkman-type scaling of the standard
+  errors) or `"t_approx"` (Student-t prior on `mu` with \\S - 1\\
+  degrees of freedom; needs a `normal()` `mu_prior`).
 
-- p_bias_prior:
+- phi_prior:
 
-  Prior on proportion of biased studies. Used by `bias_corrected` and
-  `bc_bnp`.
+  Prior for the HKSJ scale factor when `small_sample = "hksj"`.
 
-- w_bias_prior:
+- mods:
 
-  Prior on per-study bias weight. `bias_corrected` only.
+  Optional one-sided formula of study-level moderators, e.g.
+  `~ dose + risk_of_bias`. Fits a meta-regression;
+  [`bayesma_mreg()`](https://blmoran.github.io/bayesma/reference/bayesma_mreg.md)
+  is the preferred interface.
 
-- mu_beta_prior:
+- beta_prior:
 
-  Prior on the bias-component location (DP base). Used by `bc_bnp` only.
-  Default `uniform(-15, 15)`.
+  Prior for the moderator coefficients.
 
-- tau_beta_prior:
+- scale_mods:
 
-  Prior on the bias-component scale (DP base). Used by `bc_bnp` only.
-  Default `half_cauchy(0, 1)`.
+  If `TRUE` (default), continuous moderators are centred and scaled to
+  unit SD before fitting; binary columns are left as 0/1.
 
-- bnp_concentration_max:
+- benefit:
 
-  Numeric. Upper bound for the DP concentration
-  `alpha ~ Uniform(0.5, bnp_concentration_max)`. `bc_bnp` only. Default
-  `NULL` resolves from data via Verde (2025) eqn (20).
+  Whether `"lower"` (default) or `"higher"` values of the measure favour
+  the intervention. Sets the direction of `Pr(Benefit)` and the default
+  bias direction.
 
-- bnp_K_max:
+- prob_delta:
 
-  Integer. Truncation level for the stick-breaking approximation.
-  `bc_bnp` only. Default `NULL` resolves to
-  `1 + ceiling(5 * bnp_concentration_max)`.
+  Optional threshold on the natural scale of `measure`; adds
+  `Pr(Benefit > delta)` to the summary.
 
-- use_known_bias:
+- rope_level:
 
-  Logical. If `TRUE`, `data` must contain a `biased` column.
+  Optional `c(lower, upper)` region of practical equivalence on the
+  natural scale of `measure`.
 
-- selection_priors:
+- bias_control:
 
-  Named list of priors for selection model parameters.
+  Named list of settings for the bias models. See Details.
 
-- p_cutoffs:
+- rob_var:
 
-  Numeric vector. One-sided p-value cutpoints for the weight-function
-  selection model.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Optional column of overall risk-of-bias ratings (low / unclear / high,
+  or RoB 2 / ROBINS-I wording). Required for `model_type = "bc_jung"`.
 
-- n_components:
+- event_ctrl, event_int, n_ctrl, n_int:
 
-  Integer. Number of mixture components.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Events and sample sizes per arm, for `"OR"` and `"RR"`.
 
-- robust:
+- mean_ctrl, mean_int, sd_ctrl, sd_int:
 
-  Logical. Adds a two-component outlier mixture.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Means and SDs per arm, for `"MD"` and `"SMD"` (with `n_ctrl` and
+  `n_int`). Optional for `"MedD"`, for studies that report a mean and
+  SD.
 
-- robust_prior:
+- time_ctrl, time_int:
 
-  Prior on the outlier component location.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Person-time per arm, for `"IRR"` (with `event_ctrl` and `event_int`).
 
-- robust_df:
+- median_ctrl, median_int, q1_ctrl, q1_int, q3_ctrl, q3_int, min_ctrl,
+  min_int, max_ctrl, max_int:
 
-  Degrees of freedom for the outlier component.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Median, first and third quartiles, minimum and maximum per arm, for
+  `"MedD"` (with `n_ctrl` and `n_int`). See Details.
 
-- robust_weight:
+- design_effect:
 
-  Prior on the mixing weight for the main component.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Optional design effect of each study: a column, a single number, or a
+  call to
+  [`design_effect()`](https://blmoran.github.io/bayesma/reference/design_effect.md).
+  Each study's events, sample sizes and person-time are divided by it
+  before the effect sizes are computed; means, SDs, medians and other
+  summaries are unchanged. Two-stage models only. The observed and
+  effective sizes are stored in `fit$meta$design_adjustment`. Use 1 for
+  individually randomised parallel trials.
 
-- custom_model:
+- arm_var:
 
-  Optional Stan program (character scalar). When non-NULL, code
-  generation is bypassed and the user's program is used verbatim.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Column holding the arm label, for data with one row per study and arm.
+  Trials can then have several intervention arms that share a control
+  arm. Use `control` and the arm-level columns below in place of
+  `event_ctrl`, `n_int` and the other per-arm columns. See Details.
 
-- custom_data:
+- control:
 
-  Optional named list of Stan data entries that override or augment the
-  automatically built data list.
+  Value of `arm_var` that identifies the control arm.
 
-- estimand:
+- events, n, mean, sd, exposure:
 
-  Character. The user-facing target effect: `"OR"`, `"RR"`, `"HR"`,
-  `"IRR"`, `"MD"`, `"SMD"` (relative-effect / mean-difference estimands;
-  behave as today), or `"RD"` / `"ARR"`, `"ATE"`, `"ATT"`, `"CATE"`
-  (marginal estimands; computed from posterior draws via
-  [`bayesma_marginal()`](https://blmoran.github.io/bayesma/reference/bayesma_marginal.md)
-  and attached to the output as `$marginal`). Default `NULL` infers from
-  `likelihood`.
-
-- cate_covariate:
-
-  Character. Column name of a study-level covariate to condition on for
-  `estimand = "CATE"`. Required when CATE is requested.
-
-- baseline_risk:
-
-  Numeric, between 0 and 1, or `"study_mean"`. Reference baseline risk
-  used to back-transform relative effects to absolute scale for
-  two-stage binomial fits with `estimand` in
-  `c("RD","ARR","ATE","ATT")`. Default `NULL` falls back to the observed
-  control-arm event rate.
-
-- re_min_k:
-
-  Optional numeric. If set and `model_type = "random_effect"`, the model
-  is downgraded to `"common_effect"` with a warning when the number of
-  unique studies is below `re_min_k`. Default `NULL` (no enforcement).
-  Useful for subgroup analyses where some strata have too few studies
-  for stable random-effects estimation.
-
-- sample_prior:
-
-  Logical. If `TRUE`, samples from the prior predictive distribution by
-  fitting the model without conditioning on the data likelihood. The
-  result can be passed to
-  [`pp_check()`](https://blmoran.github.io/bayesma/reference/pp_check.md)
-  to verify that the prior places mass on plausible observable values.
-  Use this for prior elicitation and sanity-checking — not for
-  calibrating priors against the analysis dataset itself (which would be
-  circular). Default `FALSE`.
-
-- chains, iter_warmup, iter_sampling, adapt_delta, seed:
-
-  MCMC settings.
+  \<[`data-masked`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
+  Arm-level data used with `arm_var`: `events` and `n` for OR and RR,
+  `events` and `exposure` for IRR, `mean`, `sd` and `n` for MD.
 
 - ...:
 
-  Passed to
-  [`cmdstanr::sample()`](https://mc-stan.org/cmdstanr/reference/model-method-sample.html).
+  Passed to the `$sample()` method of a
+  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html),
+  e.g. `chains`, `iter_sampling`, `adapt_delta`, `seed`.
 
 ## Value
 
-A list of class `"bayesma"`.
+An object of class `bayesma` (plus `bayesma_mreg` for meta-regressions
+and `bayesma_bias` for bias models): a list holding the `cmdstanr` fit
+(`fit`), posterior summaries (`summary`), study-level and pooled draws
+(`draws`), the forest-plot data (`forest_df`), computed effect sizes
+(`es`), the Stan data and code, and model metadata (`meta`).
+
+## Details
+
+### Multi-arm trials (`arm_var`)
+
+With `arm_var`, the data have one row per study and arm. Each
+intervention arm gives one contrast with the control arm, and the
+contrasts of a study have random effects correlated 0.5. Two-stage
+models account for the shared control arm through the within-study
+covariance; one-stage models use an arm-level likelihood with a baseline
+for each study. It is available for OR, RR (two-stage only), IRR and MD.
+It can be combined with `mods` (values come from the intervention arm's
+row), `small_sample` and `design_effect` (one value per study), and with
+`model_type` = `"random_effect"`, `"common_effect"` or `"pet_peese"`.
+
+### Models (`model_type`)
+
+- `"random_effect"` (default) and `"common_effect"`.
+
+- `"pet_peese"`: Bayesian PET-PEESE (Stanley & Doucouliagos, 2014).
+
+- `"bc_verde"`: bias-corrected two-component mixture (Verde, 2021).
+
+- `"bc_jung"`: bias-adjusted model driven by risk-of-bias ratings (Jung
+  & Aloe, 2026); requires `rob_var`.
+
+- `"copas"`: robust Bayesian Copas selection model (Bai et al., 2021).
+
+- `"selection"`: step-function selection model (Vevea & Hedges, 1995).
+
+- `"mixture"`: meta-analytic mixture model (Maier, 2025), optionally
+  with selection.
+
+- `"outlier"`: outlier mixture with a typical and an inflated-variance
+  population.
+
+All bias models are two-stage only and cannot be combined with `mods` or
+`small_sample`.
+
+### `bias_control`
+
+A named list of settings for the bias models. Unknown names give an
+error listing the available settings. The main ones are:
+
+- `pet_peese`: `method` (`"conditional"`, `"pet"`, `"peese"`),
+  `threshold`, `pet_prior`, `peese_prior`.
+
+- `bc_verde` / `bc_jung`: `direction` (`"positive"` / `"negative"`;
+  defaults to the direction that exaggerates benefit), `mu_beta_prior`,
+  `pi_prior`, `K` (scepticism used to elicit `pi_prior`; see
+  [`elicit_bias_prior()`](https://blmoran.github.io/bayesma/reference/elicit_bias_prior.md)),
+  `nu` (fixed number or Stan prior); `bc_verde` also takes `mods` (a
+  one-sided formula for the probability of bias) and `alpha_prior`;
+  `bc_jung` takes `p_unclear`.
+
+- `copas`: `gamma0_range`, `gamma1_max`, `gamma0_prior`, `gamma1_prior`,
+  `rho_prior`.
+
+- `selection` / `mixture` / `outlier`: `steps` (p-value cut-points),
+  `sides` (`"one"` / `"two"`), `omega` (`"monotone"` / `"free"`),
+  `direction`; `mixture` also takes `components`, `selection`,
+  `gap_prior`, `gap_min`, `dirichlet_alpha`; `outlier` takes `pi_prior`,
+  `delta_prior`, `selection`.
+
+### Difference in medians (`measure = "MedD"`)
+
+Each study's difference in medians (intervention minus control) and its
+standard error are estimated by quantile estimation (McGrath et al.,
+2020) with
+[`metamedian::metamedian()`](https://rdrr.io/pkg/metamedian/man/metamedian.html),
+then pooled by the two-stage model. Each arm of each study needs `n` and
+one of: minimum, median and maximum; first quartile, median and third
+quartile; all five; or mean and SD. Studies can report different
+summaries. The effect is on the raw scale of the outcome, so set
+`mu_prior` and `tau_prior` to suit its units. Requires the 'metamedian'
+package.
+
+### Priors
+
+Priors are Stan sampling statements without the `~`, e.g.
+`"normal(0, 1)"` or `"student_t(3, 0, 0.5)"`. Ratio measures (OR, RR,
+IRR) are modelled on the log scale, so `mu_prior` and `tau_prior` apply
+to the log effect.
+
+## See also
+
+[`bayesma_table()`](https://blmoran.github.io/bayesma/reference/bayesma_table.md),
+[`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md),
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md),
+[`check_re_dist()`](https://blmoran.github.io/bayesma/reference/check_re_dist.md),
+[`refit_bayesma()`](https://blmoran.github.io/bayesma/reference/refit_bayesma.md).
+
+## Examples
+
+``` r
+# \donttest{
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
+)
+fit
+#>       Model: Random Effects 
+#>       Stage: Two Stage 
+#>  Likelihood: Gaussian 
+#>     Measure: OR 
+#>     Studies: 12 
+#>       Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
+#>              total post-warmup draws = 4000
+#> 
+#> Formula:
+#>   y_i ~ Normal(theta_i, sigma_i^2)
+#>   theta_i ~ Normal(mu, tau^2)
+#> 
+#> Priors:
+#>   mu    ~ Normal(0, 1) 
+#>   tau   ~ Half-Normal(0, 0.5) 
+#> 
+#> Pooled Effect (Odds Ratio):
+#>            Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#> mu             0.53      0.14     0.40     0.70    1     3222     2230
+#> prediction     0.53      0.25     0.31     0.86    1     3513     2944
+#>   Estimates exponentiated; Est.Error is on the log scale.
+#> 
+#> Heterogeneity:
+#>     Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#> tau     0.17      0.13     0.01     0.49    1     1652     1457
+#> 
+#> Probabilities:
+#>   Pr(Benefit) [vs 1]  >0.99
+#> 
+#> Draws were sampled using CmdStan. For each parameter, Bulk_ESS
+#> and Tail_ESS are effective sample size measures, and Rhat is the
+#> potential scale reduction factor on split chains (at convergence, Rhat = 1).
+
+# Student-t random effects with a sceptical prior on tau
+fit_t <- refit_bayesma(fit, re_dist = "student_t", tau_prior = "normal(0, 0.3)")
+
+# Robust Bayesian Copas selection model
+fit_copas <- refit_bayesma(fit, model_type = "copas")
+#> Warning: 9 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+# }
+```

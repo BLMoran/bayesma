@@ -44,46 +44,50 @@ differential narrows as $`\tau`$ grows.
 **bayesma** defaults:
 
 ``` math
-\mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
+\mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Normal}(0,\; 0.5)
 ```
 
-The Half-Cauchy(0, 0.5) prior on $`\tau`$ is weakly informative: it
-assigns most prior mass to small heterogeneity while keeping
-moderate-to-large values within the plausible range. For effect sizes on
-standardised scales (log-OR, SMD), heterogeneity above $`\tau = 1`$ is
-already very large.
-
-Priors can be overridden via the `prior_mu` and `prior_tau` arguments:
+`tau` is declared with a lower bound of zero, so
+`tau_prior = "normal(0, 0.5)"` is a half-normal. It puts most prior mass
+on small-to-moderate heterogeneity: on log-OR or SMD scales, $`\tau`$
+above 1 is already very large. Priors are Stan sampling statements
+without the `~`:
 
 ``` r
 
-#| eval: false
-fit <- bayesma(
-  data,
-  prior_mu  = normal(0, 0.5),
-  prior_tau = half_normal(0, 0.5)
+fit_re <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention,
+  mu_prior = "normal(0, 1)",
+  tau_prior = "normal(0, 0.5)"
 )
 ```
 
-See [Prior Predictive
+A heavier-tailed prior such as `tau_prior = "cauchy(0, 0.5)"`
+(half-Cauchy) or `"student_t(3, 0, 0.5)"` can be used instead. See
+[Prior Predictive
 Checks](https://blmoran.github.io/bayesma/articles/prior-predictive-checks.md)
-and [Sensitivity
-Analysis](https://blmoran.github.io/bayesma/articles/sensitivity-analysis.md)
-for guidance.
+for guidance on choosing priors.
 
 ## Fitting the model
 
+`model_type = "random_effect"` is the default, so the call above fits
+the Gaussian random-effects model. Printing the fit shows the model
+formula, the priors, and the posterior for $`\mu`$, the prediction for a
+new study, $`\tau`$ and $`\Pr(\text{Benefit})`$, with $`\hat{R}`$ and
+effective sample sizes:
+
 ``` r
 
-#| eval: false
-fit_re <- bayesma(data)  # Gaussian RE is the default
-
-summary(fit_re)
+fit_re
+bayesma_table(fit_re)   # the same results as a gt table
 ```
-
-The [`summary()`](https://rdrr.io/r/base/summary.html) output reports
-the posterior median and 95% credible interval for $`\mu`$, $`\tau`$,
-and $`I^2`$, along with convergence diagnostics.
 
 ## Key estimands
 
@@ -96,36 +100,28 @@ study would find on average.
 ### Between-study heterogeneity $`\tau`$
 
 $`\tau`$ is the standard deviation of the true-effect distribution.
-Larger $`\tau`$ means more variation in true effects across studies. The
-posterior for $`\tau`$ should be examined directly — if it has
-substantial mass near zero, the data are consistent with negligible
-heterogeneity.
+Larger $`\tau`$ means more variation in true effects across studies.
+Examine the posterior for $`\tau`$ directly: if it has substantial mass
+near zero, the data are consistent with negligible heterogeneity.
+$`\tau`$ is reported on the analysis scale (e.g. log-OR).
 
-### $`I^2`$
+### Prediction for a new study
 
-**bayesma** reports the posterior distribution of $`I^2`$, defined as:
+**bayesma** draws the true effect of a new, exchangeable study,
+$`\theta_\text{new} \sim \mathcal{N}(\mu, \tau^2)`$, at every MCMC
+iteration. Its posterior (the `prediction` row) is the Bayesian
+prediction interval. It is wider than the credible interval for $`\mu`$
+because it includes between-study variation and the uncertainty in
+$`\tau`$.
 
-``` math
-I^2 = \frac{\tau^2}{\tau^2 + \tilde{s}^2}
-```
+### Probability of benefit
 
-where $`\tilde{s}^2`$ is the typical within-study variance. $`I^2`$ is a
-relative measure: the proportion of total observed variance attributable
-to between-study heterogeneity. It depends on both $`\tau`$*and* the
-precision of the primary studies, so it should be interpreted alongside
-$`\tau`$ rather than in isolation.
-
-### Prediction interval
-
-The 95% prediction interval for a new study’s true effect is
-
-``` math
-\mu \pm 1.96\,\tau
-```
-
-This is wider than the credible interval for $`\mu`$ and is reported by
-[`summary()`](https://rdrr.io/r/base/summary.html) when
-`prediction_interval = TRUE`.
+`Pr(Benefit)` is the posterior probability that $`\mu`$ lies on the
+beneficial side of the null. Set `benefit = "higher"` when larger values
+of the measure favour the intervention. `prob_delta` adds
+$`\Pr(\text{Benefit} > \delta)`$ for a clinically relevant threshold,
+and `rope_level` adds the probabilities below, within and above a region
+of practical equivalence.
 
 ## Assumptions
 
@@ -145,19 +141,21 @@ The Gaussian random-effects model assumes:
     the estimated value. This approximation deteriorates for very small
     studies.
 
-## Heterogeneity assessment
+## Checking the model
 
 ``` r
 
-#| eval: false
-bayesma_output(fit_re, type = "heterogeneity")
+diagnostics(fit_re)                  # trace, posterior predictive, autocorrelation, sampler checks
+pp_check(fit_re, type = "intervals") # per-study posterior predictive intervals
+check_re_dist(fit_re)                # is a normal random-effects distribution adequate?
 ```
 
-This produces a table of $`\tau`$, $`I^2`$, and $`H^2`$ with posterior
-intervals. For a visual assessment see [Funnel
-Plots](https://blmoran.github.io/bayesma/articles/funnel-plots.md) and
+See [Convergence
+Diagnostics](https://blmoran.github.io/bayesma/articles/convergence-diagnostics.md),
 [Posterior Predictive
-Checks](https://blmoran.github.io/bayesma/articles/posterior-predictive-checks.md).
+Checks](https://blmoran.github.io/bayesma/articles/posterior-predictive-checks.md)
+and [Assessment of RE
+Distributions](https://blmoran.github.io/bayesma/articles/re-distribution-assessment.md).
 
 ## Choosing between common-effect and random-effects
 
@@ -168,59 +166,53 @@ analyses, when exchangeability is genuinely implausible to question
 number of studies is very small and $`\tau`$ cannot be estimated
 reliably.
 
-Bayesian model comparison via
 [`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md)
-provides formal evidence for or against heterogeneity:
+compares the two by leave-one-study-out cross-validation: how well each
+model predicts a study it has not seen.
 
 ``` r
 
-#| eval: false
-fit_ce <- bayesma(data, model = "common_effect")
-compare_models(fit_ce, fit_re, labels = c("Common-effect", "Random-effects"))
+fit_ce <- refit_bayesma(fit_re, model_type = "common_effect")
+cmp <- compare_models(random = fit_re, common = fit_ce)
+compare_table(cmp)
 ```
 
-## Stan Code
+## Stan code
+
+`stan_code(fit_re)` prints the generated program. The model is:
 
 ``` stan
-data {
-  int<lower=1> N;
-  int<lower=1> K;
-  vector[N] y;
-  vector<lower=0>[N] se;
-  array[N] int<lower=1> study;
-}
-
 parameters {
   real mu;
   real<lower=0> tau;
-  vector[K] z;
+  vector[S] z;
 }
 
 transformed parameters {
-  vector[K] u = tau * z;
+  vector[S] theta = mu + tau * z;
 }
 
 model {
-  target += normal_lpdf(mu  | 0, 1);
-  target += cauchy_lpdf(tau | 0, 0.5);
-  target += std_normal_lpdf(z);
-
-  target += normal_lpdf(y | mu + u[study], se);
-}
-
-generated quantities {
-  real b_Intercept = mu;
+  mu ~ normal(0, 1);
+  tau ~ normal(0, 0.5);
+  z ~ std_normal();
+  y ~ normal(theta, se);
 }
 ```
 
+The generated quantities block also draws `theta_new` (the prediction),
+`y_rep` (for posterior predictive checks), `log_lik` (for PSIS-LOO), and
+the discrepancy statistics used by
+[`check_re_dist()`](https://blmoran.github.io/bayesma/reference/check_re_dist.md).
+
 ## Parameterisation
 
-The `z` parameterisation separates $`\tau`$ from the shape of the random
-effects. When $`\tau`$ is near zero, the centred parameterisation (using
-`u` directly) creates a funnel-shaped posterior where the $`u_i`$ must
-all approach zero together as $`\tau \to 0`$. The non-centred
-parameterisation avoids this by sampling $`z`$ on a fixed
-$`\mathcal{N}(0,1)`$ scale.
+The non-centred `z` parameterisation separates $`\tau`$ from the shape
+of the random effects. When $`\tau`$ is near zero, the centred
+parameterisation (using `u` directly) creates a funnel-shaped posterior
+where the $`\theta_i - \mu`$ must all approach zero together as
+$`\tau \to 0`$. The non-centred parameterisation avoids this by sampling
+$`z`$ on a fixed $`\mathcal{N}(0,1)`$ scale.
 
 ## Identifiability
 
@@ -240,23 +232,15 @@ transitions in the centred parameterisation. The non-centred
 parameterisation (used by default) resolves this in most cases. If
 divergences persist:
 
-- Increase `adapt_delta` to 0.99.
-- Place a more informative prior on $`\tau`$ (e.g.,
-  `half_normal(0, 0.5)` instead of `half_cauchy(0, 0.5)`).
+- Increase `adapt_delta`, e.g. `bayesma(..., adapt_delta = 0.99)`;
+  sampler arguments are passed through to cmdstanr.
+- Place a more informative prior on $`\tau`$ (e.g. `"normal(0, 0.5)"`
+  instead of `"cauchy(0, 0.5)"`).
 
 ## How bayesma calls this model
 
-This is the default for `model_type = "random_effect"` with
-`re_dist = "normal"`. The Stan data list includes the `study` index
-array, mapping each row in the data to a study. For two-stage
-meta-analysis, each study contributes one row; $`N = K`$. For one-stage
-models with multiple arms per study, $`N > K`$.
-
-The default prior on $`\tau`$ is Half-Cauchy(0, 0.5). This places
-substantial prior mass below $`\tau = 1`$ while allowing larger values.
-It can be changed with `tau_prior`:
-
-``` r
-
-bayesma(data, model_type = "random_effect", tau_prior = half_normal(0, 0.25))
-```
+This is the model for `model_type = "random_effect"` with
+`re_dist = "normal"`, the defaults. Two-stage models have one row per
+study. One-stage models (`stage = "one_stage"`) have one row per arm,
+with study baselines $`\gamma_i`$; see [One-Stage vs Two-Stage
+Models](https://blmoran.github.io/bayesma/articles/one-stage-two-stage-binary-jackson.md).

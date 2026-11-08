@@ -1,7 +1,6 @@
-# Create a Table for Model Comparison Results
+# Table of a model comparison
 
-Produces a publication-ready `gt` table with LOSO-CV metrics (when
-available) and within-stage LOO diagnostics.
+Table of a model comparison
 
 ## Usage
 
@@ -13,29 +12,25 @@ compare_table(x, digits = 2, include_loo = TRUE, include_diagnostics = TRUE)
 
 - x:
 
-  A `bayesma_comparison` object.
+  A `bayesma_comparison` object from
+  [`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).
 
 - digits:
 
-  Integer. Decimal places. Default 2.
+  Number of decimal places.
 
 - include_loo:
 
-  Logical. Include within-stage LOO columns. Default `TRUE`.
+  If `TRUE`, include PSIS-LOO columns.
 
 - include_diagnostics:
 
-  Logical. Include Pareto k column. Default `TRUE`.
+  If `TRUE`, include Pareto \\k\\ diagnostics.
 
 ## Value
 
-A `gt` table object.
+A [`gt::gt()`](https://gt.rstudio.com/reference/gt.html) table.
 
-## Examples
+## See also
 
-``` r
-if (FALSE) { # \dontrun{
-compare_table(comparison)
-compare_table(comparison) |> gt::gtsave("comparison.html")
-} # }
-```
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).

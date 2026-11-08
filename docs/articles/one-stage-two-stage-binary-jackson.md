@@ -34,8 +34,9 @@ with approximate variance
 s_i^2 = \frac{1}{r_{1i}} + \frac{1}{n_{1i}-r_{1i}} + \frac{1}{r_{0i}} + \frac{1}{n_{0i}-r_{0i}}
 ```
 
-Log-risk ratios and risk differences are supported via the
-`effect_measure` argument.
+Other effect measures are chosen with `measure`: `"RR"` for binary
+outcomes, `"IRR"` for counts over person-time, and `"MD"` or `"SMD"` for
+continuous outcomes.
 
 ### Meta-analysis model
 
@@ -54,8 +55,8 @@ for full details.
 
 - The normal approximation to the log-OR is poor when cell counts are
   small ($`r_i < 5`$).
-- Studies with zero events require a continuity correction, which shifts
-  the estimate in ways that depend on the correction chosen.
+- Studies with a zero cell need a continuity correction (**bayesma**
+  adds 0.5 to every cell of such a study), which shifts the estimate.
 - Within-study information about baseline event rates is discarded.
 
 ## One-stage model (Jackson et al.)
@@ -85,18 +86,22 @@ Treatment effects are exchangeable across studies:
 \theta_i \mid \mu, \tau \sim \mathcal{N}(\mu,\; \tau^2)
 ```
 
-Baseline log-odds receive weakly informative priors:
+Baseline log-odds receive independent weakly informative priors, set
+with `gamma_prior`:
 
 ``` math
-\gamma_i \sim \mathcal{N}(0,\; \sigma_\gamma^2), \quad \sigma_\gamma = 2
+\gamma_i \sim \mathcal{N}(0,\; 2^2)
 ```
 
-covering a wide range of baseline event rates on the logit scale.
+which covers a wide range of baseline event rates on the logit scale.
+The baselines are not pooled across studies, so the model does not
+borrow strength between baseline risks; only the treatment effects are
+exchangeable.
 
 ### Priors
 
 ``` math
-\mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Cauchy}(0,\; 0.5)
+\mu \sim \mathcal{N}(0,\; 1), \qquad \tau \sim \text{Half-Normal}(0,\; 0.5)
 ```
 
 These match the defaults for the two-stage model. See [Prior Predictive
@@ -107,34 +112,36 @@ for outcome-specific guidance.
 
 A study with $`r_{ij} = 0`$ contributes a valid binomial log-likelihood
 term — the probability $`\text{Binomial}(0 \mid n, \pi)`$ is defined and
-informative. The nuisance parameters $`\gamma_i`$ are integrated out by
-MCMC, so uncertainty about baseline risk propagates into the posteriors
-for $`\mu`$ and $`\tau`$.
+informative. The nuisance parameters $`\gamma_i`$ are sampled alongside
+the other parameters, so uncertainty about baseline risk propagates into
+the posteriors for $`\mu`$ and $`\tau`$.
 
 ## Fitting in bayesma
 
+Both models take the same arm-level columns; only `stage` changes.
+
 ``` r
 
-#| eval: false
-
-# Two-stage (default for binary outcomes with pre-computed summaries)
 fit_2s <- bayesma(
-  data,
-  outcome        = "binary",
-  effect_measure = "log_or",
-  model_stage    = "two_stage"
+  binary_outcome,
+  measure = "OR",
+  stage = "two_stage",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
 
-# One-stage (Jackson et al.) — expects raw count columns r1, n1, r0, n0
-fit_1s <- bayesma(
-  data,
-  outcome        = "binary",
-  effect_measure = "log_or",
-  model_stage    = "one_stage"
-)
-
-summary(fit_1s)
+fit_1s <- refit_bayesma(fit_2s, stage = "one_stage")
+fit_1s
 ```
+
+One-stage models are available for OR (binomial likelihood), IRR
+(Poisson likelihood) and MD (normal likelihood on the arm means). The
+likelihood follows from `measure`. The bias-adjusted models and
+`small_sample` adjustments are two-stage only.
 
 ## When to prefer the one-stage model
 
@@ -151,15 +158,23 @@ zero-event cells, the two approaches yield very similar estimates.
 
 ## Comparing estimates
 
+Put the two fits side by side with
+[`bayesma_table()`](https://blmoran.github.io/bayesma/reference/bayesma_table.md),
+or compare their predictive performance with
+[`compare_models()`](https://blmoran.github.io/bayesma/reference/compare_models.md).
+Leave-one-study-out cross-validation scores each model on the
+effect-size scale, so it can compare one- and two-stage models; PSIS-LOO
+cannot, because their likelihoods are for different data.
+
 ``` r
 
-#| eval: false
-compare_models(fit_2s, fit_1s, labels = c("Two-stage", "One-stage"))
+cmp <- compare_models(two_stage = fit_2s, one_stage = fit_1s)
+compare_table(cmp)
 ```
 
 Non-trivial differences between the two approaches indicate that the
 normal approximation is influencing the two-stage result. In that case,
-the one-stage estimate should be reported as the primary analysis.
+report the one-stage estimate as the primary analysis.
 
 ## References
 

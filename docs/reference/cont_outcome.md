@@ -21,9 +21,9 @@ A tibble with 12 rows and 15 columns:
 
   Numeric. Publication year.
 
-- `Subgroup`:
+- `Int_Type`:
 
-  Character. Subgroup label.
+  Character. Type of control (e.g. `"Placebo"`, `"Control"`).
 
 - `Mean_Control`:
 

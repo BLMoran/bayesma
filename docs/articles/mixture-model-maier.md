@@ -1,192 +1,222 @@
-# Mixture model (Maier)
+# Meta-analytic mixture model (Maier)
 
 ## Introduction
 
-The mixture model approach to publication bias adjustment (Maier et al.,
-2023, *metamix*) models the observed distribution of effects as a
-mixture of two components: studies reporting genuine effects and studies
-reflecting publication-bias-inflated estimates.
+The meta-analytic mixture model of Maier (2025), as implemented in the
+*metamix* R package, describes the distribution of effects as a mixture
+of several normal components, each with its own mean and heterogeneity.
+It addresses two questions that a single random-effects distribution
+cannot:
 
-Unlike selection weight models (which reweight existing studies) or
-PET-PEESE (which adjusts via regression), the mixture model directly
-represents the two-population structure hypothesised under publication
-bias: a component of unbiased studies and a component of overestimates
-that survived the selection filter.
+- **Are there distinct groups of studies?** For example, a group with a
+  large effect and a group with no effect, as can happen when an
+  intervention works only in some settings, or when some studies are
+  flawed.
+- **How do these groups interact with publication bias?** The mixture
+  can be combined with a step-function selection model, so that “a group
+  of large effects” and “selective publication of large effects” are
+  modelled together rather than confused.
+
+**bayesma** fits this model with `model_type = "mixture"`.
 
 ## Model specification
 
-Each study $`i`$ is assigned latent membership $`z_i \in \{0, 1\}`$:
-
-- $`z_i = 0`$: study draws from the unbiased distribution
-- $`z_i = 1`$: study draws from the biased distribution
-
-The likelihood is
+With $`M`$ components, study $`i`$ belongs to component $`m`$ with
+probability $`w_m`$, and
 
 ``` math
-p(y_i \mid \theta, \sigma_\theta, \mu_b, \sigma_b, \pi_b) = (1 - \pi_b) \cdot \mathcal{N}(y_i \mid \theta, \sigma_\theta^2 + s_i^2) + \pi_b \cdot \mathcal{N}(y_i \mid \mu_b, \sigma_b^2 + s_i^2)
+y_i \sim \sum_{m=1}^{M} w_m\, \mathcal{N}\!\left(\mu_m,\; \tau_m^2 + s_i^2\right)
 ```
 
-where:
+where $`\mu_m`$ and $`\tau_m`$ are the mean and heterogeneity of
+component $`m`$. The components are ordered by their means,
+$`\mu_1 < \mu_2 < \dots < \mu_M`$, which identifies them (no label
+switching).
 
-- $`\theta`$ is the true pooled effect (unbiased component mean)
-- $`\sigma_\theta`$ is the true between-study heterogeneity (unbiased
-  component SD)
-- $`\mu_b > \theta`$ is the mean of the biased component (constrained to
-  exceed the true effect)
-- $`\sigma_b`$ is the SD of the biased component
-- $`\pi_b`$ is the probability that a published study belongs to the
-  biased component
-
-The constraint $`\mu_b > \theta`$ encodes the assumption that
-publication bias inflates effects upward (positive direction). For
-negative effects, the constraint is $`\mu_b < \theta`$.
-
-## Priors
+With selection switched on (`bias_control$selection = TRUE`), each
+component’s density is replaced by its selected version, as in the
+[step-function selection
+model](https://blmoran.github.io/bayesma/articles/selection-models-copas-weightfunction.md):
 
 ``` math
-\theta \sim \mathcal{N}(0, 1), \qquad \sigma_\theta \sim \text{Half-Cauchy}(0, 0.5)
+f_m(y_i) = \frac{\mathcal{N}(y_i \mid \mu_m,\; \tau_m^2 + s_i^2)\; \omega_{j(i)}}{\sum_j \omega_j \Pr(y \in \text{interval } j \mid \mu_m, \tau_m, s_i)}
 ```
+
+The weights $`w_m`$ then describe the *published* studies, and
+**bayesma** also reports the weights before selection.
+
+### Overall effect
+
+The mixture’s overall mean and SD,
 
 ``` math
-\mu_b \sim \mathcal{N}(\theta + \delta_b, \sigma_b^2), \quad \delta_b \sim \text{Half-Normal}(0, 0.5)
+\mu = \sum_m w_m \mu_m, \qquad \tau = \sqrt{\sum_m w_m (\tau_m^2 + \mu_m^2) - \mu^2}
 ```
 
-``` math
-\sigma_b \sim \text{Half-Cauchy}(0, 0.5), \qquad \pi_b \sim \text{Beta}(1, 4)
-```
+are reported as `mu` and `tau` (using the pre-selection weights when
+there is selection). They summarise the whole distribution of effects,
+but with well-separated components the component means are usually more
+informative than their average.
 
-The $`\text{Beta}(1, 4)`$ prior on $`\pi_b`$ assigns prior mass
-primarily to small proportions of biased studies, encoding the
-assumption that most published studies are genuine.
+## Priors and settings
 
-## Key estimands
+| Parameter | Setting | Default |
+|----|----|----|
+| Component means $`\mu_m`$ | `mu_prior` | `normal(0, 1)` for each |
+| Component SDs $`\tau_m`$ | `tau_prior` | `normal(0, 0.5)` (half-normal) for each |
+| Weights $`w`$ | `bias_control$dirichlet_alpha` | Dirichlet(1, …, 1) |
+| Number of components | `bias_control$components` | 2 |
+| Gaps between means | `bias_control$gap_prior`, `gap_min` | no extra prior; minimum gap 0 |
+| Selection | `bias_control$selection` | `FALSE` |
+| Selection settings | `steps`, `sides`, `omega`, `direction` | as for `model_type = "selection"` |
 
-- **$`\theta`$**: The bias-corrected pooled effect, estimated from the
-  unbiased component only.
-- **$`\pi_b`$**: The posterior probability that a typical published
-  study is drawn from the biased component.
-- **Mixture-averaged effect**: $`(1 - \pi_b)\theta + \pi_b \mu_b`$ — the
-  effect that would be estimated by a naive meta-analysis ignoring the
-  mixture structure.
+A positive `gap_min` forces the components apart, which helps when two
+components with nearly equal means make the posterior hard to sample. A
+`gap_prior` (e.g. `"normal(0, 0.5)"`) adds a prior on the gaps between
+successive means.
 
 ## Fitting the mixture model
 
 ``` r
 
-fit_mix <- bayesma(
-  data,
-  model_type   = "mixture_model",
-  p_bias_prior = beta(1, 4)
+library(bayesma)
+
+fit <- bayesma(
+  binary_outcome,
+  measure = "OR",
+  study_var = Author,
+  year_var = Year,
+  event_ctrl = Event_Control,
+  n_ctrl = N_Control,
+  event_int = Event_Intervention,
+  n_int = N_Intervention
 )
 
-summary(fit_mix)
+fit_mix <- refit_bayesma(fit, model_type = "mixture")
+fit_mix
+```
+
+With selection:
+
+``` r
+
+fit_mix_sel <- refit_bayesma(
+  fit,
+  model_type = "mixture",
+  bias_control = list(selection = TRUE, steps = 0.025)
+)
+```
+
+With three components:
+
+``` r
+
+fit_mix3 <- refit_bayesma(fit, model_type = "mixture", bias_control = list(components = 3))
 ```
 
 ## Interpreting results
 
-The posterior for $`\pi_b`$ quantifies the evidence for a biased
-subpopulation. A 95% credible interval for $`\pi_b`$ that excludes zero
-provides evidence for the existence of biased studies. The posterior for
-$`\theta`$ provides the bias-corrected estimate.
+The printed fit and
+[`bayesma_table()`](https://blmoran.github.io/bayesma/reference/bayesma_table.md)
+report $`\mu`$ and $`\tau`$ for the whole mixture, then for each
+component its weight (and pre-selection weight, with selection), mean
+and $`\tau_m`$, and the selection weights when selection is on.
 
-| $`\pi_b`$ posterior median | Interpretation |
+Each study’s most probable component and the probability of that
+assignment are in the `component` and `pr_component` columns of
+`fit_mix$forest_df`:
+
+``` r
+
+fit_mix$forest_df |>
+  dplyr::filter(!is.na(component)) |>
+  dplyr::select(Author, Year, component, pr_component)
+```
+
+Studies that fall clearly into one component are a starting point for
+finding the study characteristics that separate the groups, which can
+then be tested with
+[meta-regression](https://blmoran.github.io/bayesma/articles/meta-regression.md).
+
+## Choosing the number of components
+
+Fit the model with different numbers of components (one component is the
+standard random-effects model, or the selection model with selection on)
+and compare them with leave-one-study-out cross-validation:
+
+``` r
+
+cmp <- compare_models(one = fit, two = fit_mix, three = fit_mix3)
+compare_table(cmp)
+```
+
+Prefer fewer components unless more components clearly predict better.
+With small meta-analyses, a second component is rarely identified.
+
+## Comparison with other models
+
+| Model | What it assumes |
 |----|----|
-| $`< 0.05`$ | Little evidence of a biased component |
-| $`0.05`$–$`0.20`$ | Moderate evidence; some inflation likely |
-| $`> 0.20`$ | Strong evidence; substantial proportion of biased studies |
+| `re_dist = "two_cluster"` | Two clusters with a common within-cluster SD; overall mean and SD still $`\mu`$ and $`\tau`$ |
+| `model_type = "mixture"` | $`M`$ components with their own means and SDs; optional selection |
+| `model_type = "outlier"` | Two components with the same mean; outliers have a larger SD |
+| `model_type = "selection"` | One component with selection |
 
-## Comparison with selection models
-
-The mixture model and selection weight models (Vevea-Hedges, Copas)
-approach the same problem from different angles:
-
-| Aspect | Mixture model | Selection model |
-|----|----|----|
-| Mechanism | Latent two-population structure | Reweighting by $`p`$-value or precision |
-| Estimand | Effect in unbiased component | Effect corrected for reweighting |
-| Assumption | Biased studies inflate effect magnitude | Studies selected with prob $`w(p_i)`$ |
-| $`k`$ requirement | $`k \geq 10`$ | $`k \geq 5`$ |
-
-When selection is primarily $`p`$-value based, selection models are
-better theoretically motivated. When the selection mechanism is unknown
-or involves factors beyond significance, the mixture model is more
-agnostic.
+The two-cluster distribution is the more parsimonious way to describe
+bimodal heterogeneity; the mixture model is more flexible and is the one
+to use when selection must be modelled alongside the groups.
 
 ## Prior sensitivity
 
-The mixture model is sensitive to the prior on $`\pi_b`$. A sensitivity
-analysis comparing $`\text{Beta}(1, 1)`$ (uniform) and
-$`\text{Beta}(1, 9)`$ (strong prior towards no bias) is recommended.
+With few studies the component parameters are weakly identified and
+depend on their priors. Check how the component means and weights change
+with a different `tau_prior`, `dirichlet_alpha` or `gap_min`.
 
-## Stan Code
+## Stan code
+
+The model block for two components without selection
+(`stan_code(fit_mix)`). The model shares its engine with the selection
+and outlier models; `comp_logp()` returns each component’s (selected,
+when selection is on) log density for a study:
 
 ``` stan
-data {
-  int<lower=1> N;
-  vector[N] y;
-  vector<lower=0>[N] se;
-}
-
 parameters {
-  real theta;
-  real<lower=0> sigma_theta;
-  real<lower=0> delta_b;
-  real<lower=0> sigma_b;
-  real<lower=0, upper=1> pi_b;
+  real mu1;                              // smallest component mean
+  vector<lower=gap_min>[M - 1] mu_gap;   // gaps between ordered means
+  vector<lower=0>[M] tau_k;
+  simplex[M] w_k;                        // mixing weights (published studies)
 }
 
 transformed parameters {
-  real mu_b = theta + delta_b;
+  vector[M] mu_k;
+  vector[J + 1] omega = rep_vector(1, J + 1);
+  mu_k[1] = mu1;
+  for (m in 2:M) mu_k[m] = mu_k[m - 1] + mu_gap[m - 1];
 }
 
 model {
-  target += normal_lpdf(theta       | 0, 1);
-  target += cauchy_lpdf(sigma_theta | 0, 0.5);
-  target += normal_lpdf(delta_b     | 0, 0.5);
-  target += cauchy_lpdf(sigma_b     | 0, 0.5);
-  target += beta_lpdf(pi_b          | 1, 4);
-
-  for (i in 1:N) {
-    target += log_mix(
-      pi_b,
-      normal_lpdf(y[i] | mu_b,   sqrt(square(sigma_b)     + square(se[i]))),
-      normal_lpdf(y[i] | theta,  sqrt(square(sigma_theta) + square(se[i])))
-    );
+  mu_k ~ normal(0, 1);
+  tau_k ~ normal(0, 0.5);
+  w_k ~ dirichlet(rep_vector(1, M));
+  for (i in 1:S) {
+    target += log_sum_exp(comp_logp(y[i], se[i], I[i], mu_k, tau_k, w_k, zc, omega, two_sided, sel_sign));
   }
-}
-
-generated quantities {
-  real b_Intercept = theta;
-  real b_mu_b      = mu_b;
-  real b_pi_b      = pi_b;
 }
 ```
 
 ## Parameterisation
 
-- `delta_b = mu_b - theta` is constrained positive, enforcing the
-  assumption that biased studies overestimate the true effect. This
-  eliminates one of the two label-switching modes.
-- `log_mix()` marginalises over the latent component assignment $`z_i`$,
-  allowing continuous sampling.
-- The `Beta(1, 4)` prior on $`\pi_b`$ encodes a prior expectation that
-  the majority of published studies are unbiased.
+The component means are built as the smallest mean plus positive gaps,
+so they are ordered by construction. Component membership is
+marginalised with `log_sum_exp()`, and the posterior probability of each
+study’s membership is computed in generated quantities.
 
-## Known Sampling Difficulties
+## Known sampling difficulties
 
-The mixture constraint `mu_b > theta` removes one label-switching mode
-but the posterior for $`\pi_b`$ and $`\sigma_b`$ can still be multimodal
-when the two components are not well-separated. Use
-`adapt_delta = 0.99`, inspect per-chain posteriors, and report the
-sensitivity to the prior on $`\pi_b`$.
-
-## How bayesma calls this model
-
-``` r
-
-bayesma(
-  data,
-  model_type   = "mixture_model",
-  p_bias_prior = beta(1, 4)
-)
-```
+Mixtures are among the hardest posteriors to sample. Two components with
+nearly equal means, or a component with almost no weight, produce flat,
+ridge-shaped posteriors. **bayesma** starts the chains from data-based
+initial values, which avoids most early problems. If
+[`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md)
+reports divergences or high $`\hat{R}`$, increase `adapt_delta`, set a
+positive `gap_min`, or reduce the number of components.
