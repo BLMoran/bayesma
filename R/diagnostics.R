@@ -231,9 +231,9 @@ diagnostic_checks <- function(x) {
     value = c(
       sprintf("max = %.3f", max_rhat),
       sprintf("min = %.2f", min_ess_ratio),
-      as.character(n_div),
-      as.character(n_tree),
-      sprintf("min = %.2f", min_ebfmi)),
+      if (is.na(n_div)) "n/a" else as.character(n_div),
+      if (is.na(n_tree)) "n/a" else as.character(n_tree),
+      if (is.na(min_ebfmi)) "n/a" else sprintf("min = %.2f", min_ebfmi)),
     pass = c(
       max_rhat < 1.01,
       min_ess_ratio >= 0.1,
@@ -242,12 +242,12 @@ diagnostic_checks <- function(x) {
       min_ebfmi > 0.3))
 }
 
-checks_plot <- function(checks) {
+checks_plot <- function(checks, engine = "nuts") {
 
   df <- checks |>
     dplyr::mutate(
       y = rev(seq_len(dplyr::n())),
-      status = dplyr::if_else(pass, "Pass", "Fail"))
+      status = dplyr::case_when(is.na(pass) ~ "n/a", pass ~ "Pass", .default = "Fail"))
 
   ggplot2::ggplot(df, ggplot2::aes(y = y)) +
     ggplot2::geom_text(ggplot2::aes(x = 0, label = check), hjust = 0, size = 3.5) +
@@ -258,11 +258,11 @@ checks_plot <- function(checks) {
                       label = c("Check", "Value", "Status"),
                       hjust = 0, size = 3.8, fontface = "bold") +
     ggplot2::annotate("segment", x = 0, xend = 1, y = nrow(df) + 0.5, yend = nrow(df) + 0.5) +
-    ggplot2::scale_colour_manual(values = c(Pass = "#1B7837", Fail = "#B2182B"), guide = "none") +
+    ggplot2::scale_colour_manual(values = c(Pass = "#1B7837", Fail = "#B2182B", `n/a` = "grey50"), guide = "none") +
     ggplot2::scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
     ggplot2::coord_cartesian(clip = "off") +
     ggplot2::scale_y_continuous(limits = c(0.5, nrow(df) + 1.5)) +
-    ggplot2::labs(title = "Sampler diagnostics") +
+    ggplot2::labs(title = paste0("Sampler diagnostics (", engine_label(engine), ")")) +
     ggplot2::theme_void() +
     ggplot2::theme(
       plot.margin = ggplot2::margin(5, 10, 5, 10),
@@ -320,20 +320,22 @@ diagnostics <- function(x,
     text = ggplot2::element_text(family = ""),
     plot.title = ggplot2::element_text(family = "", size = 12))
 
-  p_trace <- trace_plot(x, pars) +
-    ggplot2::scale_x_continuous(breaks = scales::breaks_pretty(3)) +
+  p_trace <- suppressMessages(trace_plot(x, pars) + ggplot2::scale_x_continuous(breaks = scales::breaks_pretty(3))) +
     ggplot2::labs(title = "Trace plots") + font
   p_pp <- pp_check.bayesma(x, type = pp_type, ndraws = ndraws) +
     ggplot2::labs(title = "Posterior predictive check") + font
   p_acf <- acf_plot(x, pars, lags = lags, combine_chains = TRUE) +
     ggplot2::labs(title = "Autocorrelation (chains combined)") + font
-  p_tab <- checks_plot(checks)
+  p_tab <- checks_plot(checks, x$fit$metadata()$engine)
 
   out <- patchwork::wrap_plots(p_trace, p_pp, p_acf, p_tab, ncol = 2) +
     patchwork::plot_annotation(
       title = "Model diagnostics",
       subtitle = model_subtitle(x),
-      caption = if (all(checks$pass)) "All sampler checks passed." else "One or more sampler checks failed.")
+      caption = dplyr::case_when(
+        any(!checks$pass, na.rm = TRUE) ~ "One or more sampler checks failed.",
+        anyNA(checks$pass) ~ "All recorded sampler checks passed; some are not recorded by this engine.",
+        .default = "All sampler checks passed."))
 
   attr(out, "checks") <- checks
   out

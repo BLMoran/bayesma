@@ -295,69 +295,6 @@ build_bc_code <- function(ctrl, mu_prior, tau_prior, has_bias_mods = FALSE) {
     paste(collapse = "\n\n")
 }
 
-# ---- PET-PEESE ---------------------------------------------------------------
-# One Stan program (RE meta-regression with one moderator X = se or se^2,
-# uncentred so mu is the effect at se = 0), sampled once (PET) or twice
-# (PET, then PEESE if the PET intercept is credibly non-zero).
-
-fit_pet_peese <- function(stan_data, ctrl, mu_prior, tau_prior, re_dist,
-                          nu_prior, alpha_prior, w_prior, lambda_prior, ...,
-                          .code_for = NULL) {
-
-  code_for <- .code_for %||% \(slope_prior) build_stan_code(
-    NULL, "two_stage", "random_effect", mu_prior, tau_prior, NULL,
-    re_dist, nu_prior, alpha_prior, "none", "student_t(3, 0, 1)",
-    has_mods = TRUE, beta_prior = slope_prior,
-    w_prior = w_prior, lambda_prior = lambda_prior)
-
-  run <- \(type) {
-    x <- if (type == "PET") stan_data$se else stan_data$se^2
-    sd_k <- c(stan_data, list(K = 1L, X = matrix(x, ncol = 1)))
-    code <- code_for(if (type == "PET") ctrl$pet_prior else ctrl$peese_prior)
-    list(fit = fit_stan(code, sd_k, ...), code = code, stan_data = sd_k)
-  }
-
-  pet <- if (ctrl$method != "peese") run("PET")
-
-  p_pet <- if (!is.null(pet)) {
-    mu <- as.vector(posterior::extract_variable(pet$fit$draws("mu"), "mu"))
-    max(mean(mu > 0), mean(mu < 0))
-  } else {
-    NA_real_
-  }
-
-  selected <- switch(
-    ctrl$method,
-    pet = "PET",
-    peese = "PEESE",
-    conditional = if (p_pet > ctrl$threshold) "PEESE" else "PET")
-
-  peese <- if (selected == "PEESE") run("PEESE")
-
-  intercepts <- list(PET = pet, PEESE = peese) |>
-    purrr::compact() |>
-    purrr::imap(\(m, nm) {
-      m$fit$summary(c("mu", "beta[1]"), "median", ~ posterior::quantile2(.x, c(0.025, 0.975))) |>
-        tibble::as_tibble() |>
-        dplyr::mutate(variable = dplyr::if_else(variable == "mu", "intercept", "slope"))
-    }) |>
-    purrr::list_rbind(names_to = "model")
-
-  chosen <- if (selected == "PET") pet else peese
-
-  list(
-    fit = chosen$fit,
-    code = chosen$code,
-    stan_data = chosen$stan_data,
-    info = list(
-      selected = selected,
-      method = ctrl$method,
-      p_pet = p_pet,
-      threshold = ctrl$threshold,
-      estimates = intercepts,
-      fits = list(PET = pet$fit, PEESE = peese$fit)))
-}
-
 # ---- Bias parameters reported by summary / print / table ---------------------
 # variable = output name, stan = Stan name, effect = on the effect scale
 # (exponentiated for ratio measures)
@@ -487,7 +424,7 @@ pub_bias_d <- function(x, ref = NULL, par = c("mu", "tau"), n_grid = 2048) {
   if (is.null(ref)) {
     cli::cli_inform("Fitting the {ref_nm} reference model.")
     ref <- if (mt %in% c("mixture", "outlier")) {
-      ctrl <- x$call$bias_control %||% list()
+      ctrl <- x$settings$args$bias_control %||% list()
       ctrl$selection <- FALSE
       ctrl[c("steps", "sides", "omega", "direction")] <- NULL
       refit_bayesma(x, bias_control = ctrl)

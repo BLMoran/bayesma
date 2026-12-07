@@ -1,9 +1,10 @@
 #' Fit a Bayesian meta-analysis
 #'
 #' Fits a common-effect, random-effects or small-study-bias meta-analysis model
-#' in Stan via 'cmdstanr'. Study data are supplied in wide format (one row per
-#' study, columns for each arm) and effect sizes are computed internally. With
-#' `arm_var`, data have one row per study and arm, for multi-arm trials.
+#' in Stan, through the chosen `backend`. Study data are supplied in wide format
+#' (one row per study, columns for each arm) and effect sizes are computed
+#' internally. With `arm_var`, data have one row per study and arm, for
+#' multi-arm trials.
 #'
 #' @details
 #' ## Multi-arm trials (`arm_var`)
@@ -139,14 +140,31 @@
 #' @param events,n,mean,sd,exposure <[`data-masked`][rlang::args_data_masking]>
 #'   Arm-level data used with `arm_var`: `events` and `n` for OR and RR, `events`
 #'   and `exposure` for IRR, `mean`, `sd` and `n` for MD.
-#' @param ... Passed to the `$sample()` method of a [cmdstanr::CmdStanModel],
-#'   e.g. `chains`, `iter_sampling`, `adapt_delta`, `seed`.
+#' @param backend Stan interface used to compile and sample: `"cmdstanr"`
+#'   (default), `"stanr"`, `"stanli"` or `"rstan"`. Sampler arguments in `...`
+#'   use the 'cmdstanr' names for every backend. For `"rstan"`, install
+#'   'rstan' and 'StanHeaders' from the same repository (both from CRAN, or
+#'   both from <https://stan-dev.r-universe.dev>); a mismatch stops compiled
+#'   models from loading. Once `"stanr"` has been used, 'rstan' (and so
+#'   'brms' and 'rstanarm') cannot load in that R session, because of a TBB
+#'   library clash; using `"rstan"` first, then `"stanr"`, works.
+#'   `"cmdstanr"` and `"stanli"` can be used alongside either.
+#' @param engine MCMC algorithm: `"nuts"` (default, every backend) or
+#'   `"walnuts"`, the Within-orbit Adaptive Leapfrog No-U-Turn Sampler, which
+#'   adapts the step size within each trajectory (`backend = "stanli"`, version
+#'   0.30.0 or later, or `"stanr"`). WALNUTS may not record divergences, tree
+#'   depth or energy; [diagnostics()] then shows those checks as `n/a`.
+#' @param ... Sampler arguments passed to the backend, e.g. `chains`,
+#'   `iter_sampling`, `adapt_delta`, `seed`.
 #'
 #' @returns An object of class `bayesma` (plus `bayesma_mreg` for
 #'   meta-regressions and `bayesma_bias` for bias models): a list holding the
-#'   `cmdstanr` fit (`fit`), posterior summaries (`summary`), study-level and
+#'   fit (`fit`, a `mod_draws` object with `$draws()`, `$summary()` and `$loo()`
+#'   methods for every backend), posterior summaries (`summary`), study-level and
 #'   pooled draws (`draws`), the forest-plot data (`forest_df`), computed effect
-#'   sizes (`es`), the Stan data and code, and model metadata (`meta`).
+#'   sizes (`es`), the Stan data and code, model metadata (`meta`), the
+#'   settings used to fit it (`settings`, used by [refit_bayesma()]) and the
+#'   input data columns the model used (`input_data`).
 #'
 #' @seealso [bayesma_table()], [diagnostics()], [compare_models()],
 #'   [check_re_dist()], [refit_bayesma()].
@@ -225,266 +243,72 @@ bayesma <- function(data,
                     mean = NULL,
                     sd = NULL,
                     exposure = NULL,
+                    backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+                    engine = c("nuts", "walnuts"),
                     ...) {
-
-  arm_q <- rlang::enquo(arm_var)
-  has_arms <- !rlang::quo_is_null(arm_q)
-
   measure <- rlang::arg_match(measure)
   model_type <- rlang::arg_match(model_type)
   stage <- rlang::arg_match(stage)
-  benefit <- rlang::arg_match(benefit)
   re_dist <- rlang::arg_match(re_dist)
   small_sample <- rlang::arg_match(small_sample)
-  bias_model <- model_type %in% bias_model_types
+  benefit <- rlang::arg_match(benefit)
+  backend <- rlang::arg_match(backend)
+  engine <- rlang::arg_match(engine)
 
-  if (!has_z(model_type) && re_dist != "normal") {
-    if (model_type != "common_effect") {
-      cli::cli_warn("{.arg re_dist} is not used by {.val {model_type}}; using {.val normal}.")
-    }
-    re_dist <- "normal"
-  }
-  if (small_sample != "none" && stage == "one_stage") {
-    cli::cli_abort("{.arg small_sample} = {.val {small_sample}} is only available for {.code stage = \"two_stage\"}.")
-  }
-  if (bias_model) {
-    if (stage != "two_stage") {
-      cli::cli_abort("{.code model_type = \"{model_type}\"} is only available for {.code stage = \"two_stage\"}.")
-    }
-    if (small_sample != "none") {
-      cli::cli_abort("{.arg small_sample} is not available for {.code model_type = \"{model_type}\"}.")
-    }
-    if (!is.null(mods)) {
-      cli::cli_abort(c(
-        "{.arg mods} is not available for {.code model_type = \"{model_type}\"}.",
-        "i" = if (model_type == "bc_verde") "Covariates for the probability of bias go in {.code bias_control$mods}."))
-    }
-  }
-  if (!is.list(bias_control)) cli::cli_abort("{.arg bias_control} must be a list.")
+  cols <- capture_cols(rlang::current_env())
+  settings <- capture_settings("bayesma", rlang::current_env(), cols, rlang::list2(...))
 
-  call <- capture_refit_call(match.call(), parent.frame())
-  input_data <- data
-  props <- get_measure_properties(measure)
-
-  if (has_arms) {
-    check_arm_inputs(
-      stage, model_type, re_dist, bias_control, control, measure, rlang::enquo(rob_var),
-      list(event_ctrl = rlang::enquo(event_ctrl), event_int = rlang::enquo(event_int),
-           mean_ctrl = rlang::enquo(mean_ctrl), mean_int = rlang::enquo(mean_int),
-           sd_ctrl = rlang::enquo(sd_ctrl), sd_int = rlang::enquo(sd_int),
-           n_ctrl = rlang::enquo(n_ctrl), n_int = rlang::enquo(n_int),
-           time_ctrl = rlang::enquo(time_ctrl), time_int = rlang::enquo(time_int)))
-
-    return(fit_multiarm(
-      data, measure, model_type, stage, props,
-      study = rlang::enquo(study_var), year = rlang::enquo(year_var), arm = arm_q, control = control,
-      events = rlang::enquo(events), n = rlang::enquo(n), mean = rlang::enquo(mean),
-      sd = rlang::enquo(sd), exposure = rlang::enquo(exposure),
-      design_effect = rlang::enquo(design_effect),
-      mods = mods, scale_mods = scale_mods, beta_prior = beta_prior,
-      small_sample = small_sample, phi_prior = phi_prior, bias_control = bias_control,
-      mu_prior = mu_prior, tau_prior = tau_prior, gamma_prior = gamma_prior,
-      w_prior = w_prior, lambda_prior = lambda_prior, nu_prior = nu_prior, alpha_prior = alpha_prior,
-      benefit = benefit, prob_delta = prob_delta, rope_level = rope_level,
-      call = call, input_data = input_data, ...))
-  }
-
-  # ---- Column arguments ----
-  cols <- list(
-    study_var = rlang::enquo(study_var),
-    event_ctrl = rlang::enquo(event_ctrl),
-    event_int = rlang::enquo(event_int),
-    mean_ctrl = rlang::enquo(mean_ctrl),
-    mean_int = rlang::enquo(mean_int),
-    sd_ctrl = rlang::enquo(sd_ctrl),
-    sd_int = rlang::enquo(sd_int),
-    n_ctrl = rlang::enquo(n_ctrl),
-    n_int = rlang::enquo(n_int),
-    time_ctrl = rlang::enquo(time_ctrl),
-    time_int = rlang::enquo(time_int),
-    median_ctrl = rlang::enquo(median_ctrl),
-    median_int = rlang::enquo(median_int),
-    q1_ctrl = rlang::enquo(q1_ctrl),
-    q1_int = rlang::enquo(q1_int),
-    q3_ctrl = rlang::enquo(q3_ctrl),
-    q3_int = rlang::enquo(q3_int),
-    min_ctrl = rlang::enquo(min_ctrl),
-    min_int = rlang::enquo(min_int),
-    max_ctrl = rlang::enquo(max_ctrl),
-    max_int = rlang::enquo(max_int))
-
-  missing_cols <- props$required |>
-    purrr::keep(\(a) rlang::quo_is_null(cols[[a]]))
-
-  if (length(missing_cols) > 0) {
-    cli::cli_abort("{.arg measure} = {.val {measure}} requires: {.arg {missing_cols}}.")
-  }
-
-  # ---- Risk of bias ----
-  rob_q <- rlang::enquo(rob_var)
-  rob_nm <- if (rlang::quo_is_null(rob_q)) NULL else rlang::as_name(rob_q)
-  rob <- if (!is.null(rob_nm)) rob_code(rlang::eval_tidy(rob_q, data))
-  if (model_type == "bc_jung" && is.null(rob)) {
-    cli::cli_abort("{.code model_type = \"bc_jung\"} requires {.arg rob_var} (low / unclear / high risk of bias).")
-  }
-
-  # ---- Study labels ----
-  year_q <- rlang::enquo(year_var)
-  author_nm <- rlang::as_name(cols$study_var)
-  year_nm <- if (rlang::quo_is_null(year_q)) NULL else rlang::as_name(year_q)
-
-  data <- make_authors_unique(data, study_var = author_nm, year_var = year_nm)
-  cols$study_var <- rlang::quo(study_label)
-
-  # ---- Design effect ----
-  deff_q <- rlang::enquo(design_effect)
-  design_adjustment <- NULL
-  if (!rlang::quo_is_null(deff_q)) {
-    if (stage == "one_stage") {
-      cli::cli_abort(c(
-        "{.arg design_effect} is only available for {.code stage = \"two_stage\"}.",
-        "i" = "Effective sample sizes are not whole numbers, so they cannot enter arm-level likelihoods."))
-    }
-    adjusted <- apply_design_effect(data, cols, deff_q)
-    data <- adjusted$data
-    cols <- adjusted$cols
-    design_adjustment <- adjusted$adjustment
-  }
-
-  # ---- Likelihood (one-stage only) ----
-  if (stage == "one_stage") {
-    if (is.null(likelihood)) likelihood <- props$likelihood
-    if (is.na(props$likelihood) || is.na(likelihood) || likelihood != props$likelihood) {
-      cli::cli_abort("One-stage model is not available for {.arg measure} = {.val {measure}} with {.arg likelihood} = {.val {likelihood}}.")
-    }
-  } else {
-    likelihood <- NULL
-  }
-
-  # ---- Data ----
-  es <- rlang::inject(compute_es(data, measure, !!!cols))
-  stan_data <- rlang::inject(build_stan_data(data, measure, likelihood, stage, !!!cols))
-
-  # ---- Bias-model settings ----
-  bias <- resolve_bias_control(model_type, bias_control, benefit, rob = rob, se = stan_data$se)
-  bias_mods_info <- if (model_type == "bc_verde" && !is.null(bias$mods)) build_mods(bias$mods, input_data, TRUE)
-  if (bias_model && stan_data$S < 10) {
-    cli::cli_warn("Only {stan_data$S} studies; bias parameters will be weakly identified and driven by their priors.")
-  }
-
-  # ---- Moderators (meta-regression) ----
-  mods_info <- if (!is.null(mods)) build_mods(mods, input_data, scale_mods)
-  if (!is.null(mods_info)) {
-    stan_data <- c(stan_data, list(K = ncol(mods_info$X), X = mods_info$X))
-    if (stan_data$S / ncol(mods_info$X) < 10) {
-      cli::cli_warn("Fewer than 10 studies per moderator coefficient ({stan_data$S} studies, {ncol(mods_info$X)} coefficients); estimates may be unstable.")
-    }
-  }
-
-  # Baseline (gamma) prior, Stan syntax:
-  # logit/log scale for counts, outcome scale for continuous
-  if (stage == "one_stage" && is.null(gamma_prior)) {
-    gamma_prior <- if (likelihood == "gaussian") {
-      m_c <- rlang::eval_tidy(cols$mean_ctrl, data)
-      sd_c <- rlang::eval_tidy(cols$sd_ctrl, data)
-      loc <- round(base::mean(m_c, na.rm = TRUE), 2)
-      scl <- round(2.5 * max(stats::sd(m_c, na.rm = TRUE), stats::median(sd_c, na.rm = TRUE), na.rm = TRUE), 2)
-      as.character(glue::glue("normal({loc}, {scl})"))
-    } else {
-      "normal(0, 2)"
-    }
-  }
-
-  # t-approximation: normal(loc, scale) prior on mu -> student_t(S - 1, loc, scale)
-  if (small_sample == "t_approx") mu_prior <- t_approx_mu_prior(mu_prior, stan_data$S)
-
-  # ---- Fit ----
-  pet_peese <- NULL
-
-  if (model_type == "pet_peese") {
-    pp <- fit_pet_peese(stan_data, bias, mu_prior, tau_prior, re_dist,
-                        nu_prior, alpha_prior, w_prior, lambda_prior, ...)
-    fit <- pp$fit
-    code <- pp$code
-    stan_data <- pp$stan_data
-    pet_peese <- pp$info
-  } else if (is_selmix(model_type)) {
-    stan_data <- c(stan_data, selmix_stan_data(bias, stan_data$y, stan_data$se))
-    code <- build_selmix_code(bias, mu_prior, tau_prior)
-    dots <- rlang::list2(...)
-    dots$init <- dots$init %||% selmix_inits(stan_data, bias)
-    fit <- rlang::exec(fit_stan, code, stan_data, !!!dots)
-  } else if (is_bc(model_type)) {
-    stan_data <- c(stan_data, bc_stan_data(model_type, bias, rob, stan_data$S, bias_mods_info))
-    code <- build_bc_code(bias, mu_prior, tau_prior, has_bias_mods = !is.null(bias_mods_info))
-    fit <- fit_stan(code, stan_data, ...)
-  } else {
-    if (model_type == "copas") {
-      stan_data <- c(stan_data, list(
-        gamma0_lo = bias$gamma0_range[1],
-        gamma0_hi = bias$gamma0_range[2],
-        gamma1_hi = bias$gamma1_max))
-    }
-    code <- build_stan_code(likelihood, stage, model_type, mu_prior, tau_prior, gamma_prior,
-                            re_dist, nu_prior, alpha_prior, small_sample, phi_prior,
-                            has_mods = !is.null(mods_info), beta_prior = beta_prior,
-                            w_prior = w_prior, lambda_prior = lambda_prior, bias = bias %||% list())
-    fit <- fit_stan(code, stan_data, ...)
-  }
-
-  re <- has_re(model_type)
-  meta <- list(
+  spec <- mod_spec(
     measure = measure,
-    measure_props = props,
     model_type = model_type,
     stage = stage,
     likelihood = likelihood,
-    study_var = author_nm,
-    year_var = year_nm,
-    rob_var = rob_nm,
-    rob = rob,
-    study_labels = data$study_label,
-    mu_prior = mu_prior,
-    tau_prior = if (re) tau_prior,
     re_dist = re_dist,
-    nu_prior = if (re_dist == "student_t") nu_prior,
-    alpha_prior = if (re_dist == "skew_normal") alpha_prior,
-    w_prior = if (re_dist == "two_cluster") w_prior,
-    lambda_prior = if (re_dist == "two_cluster") lambda_prior,
     small_sample = small_sample,
-    phi_prior = if (small_sample == "hksj") phi_prior,
-    mods_info = mods_info,
-    beta_prior = if (!is.null(mods_info)) beta_prior,
-    gamma_prior = if (stage == "one_stage") gamma_prior,
-    bias = bias,
-    bias_mods_info = bias_mods_info,
-    pet_peese = pet_peese,
-    design_adjustment = design_adjustment)
+    priors = list(
+      mu = mu_prior,
+      tau = tau_prior,
+      gamma = gamma_prior,
+      nu = nu_prior,
+      alpha = alpha_prior,
+      w = w_prior,
+      lambda = lambda_prior,
+      phi = phi_prior,
+      beta = beta_prior),
+    mods = mods,
+    scale_mods = scale_mods,
+    benefit = benefit,
+    prob_delta = prob_delta,
+    rope_level = rope_level,
+    bias_control = bias_control,
+    multiarm = !rlang::quo_is_null(cols$arm_var),
+    control = control,
+    backend = backend,
+    engine = engine)
 
-  bias_vars <- bias_vars_tbl(model_type, meta)
-
-  structure(
-    list(
-      fit = fit,
-      summary = summarise_fit(fit, measure, model_type, benefit, prob_delta, rope_level, mods_info,
-                              bias_vars = bias_vars, bias_mods_info = bias_mods_info,
-                              re_dist = if (has_z(model_type)) re_dist else "normal"),
-      forest_df = build_forest_df(fit, es, data, measure, model_type, study_var = author_nm, year_var = year_nm),
-      draws = build_draws(fit, data, measure, model_type, study_var = author_nm, year_var = year_nm,
-                          mods_info = mods_info, bias_vars = bias_vars, bias_mods_info = bias_mods_info,
-                          re_dist = if (has_z(model_type)) re_dist else "normal"),
-      es = es,
-      data = data,
-      stan_data = stan_data,
-      stan_code = code,
-      input_data = input_data,
-      call = call,
-      meta = meta),
-    class = c(if (!is.null(mods_info)) "bayesma_mreg", if (bias_model) "bayesma_bias", "bayesma"))
+  run_pipeline(spec, data, cols, settings, ...)
 }
 
-# ---- Meta-regression ---------------------------------------------------------
-# Wrapper so the call reads as a regression; fitting is done by bayesma()
+run_pipeline <- function(spec, data, cols, settings, ..., error_call = rlang::caller_env()) {
+  # 1. validate
+  data <- validate_inputs(spec, data, cols, call = error_call)
+  spec <- resolve_spec(spec, data)
+
+  # 2. stan data
+  stan_data <- build_stan_data(spec, data)
+
+  # 3. stan code
+  stan_code <- build_stan_code(spec)
+
+  # 4. fit
+  fitted <- fit_model(spec, stan_code, stan_data, ...)
+
+  # 5. extract
+  results <- extract_results(spec, fitted, data)
+
+  # 6. assemble
+  assemble_output(spec, data, fitted, results, settings)
+}
 
 #' Fit a Bayesian meta-regression
 #'
@@ -517,7 +341,6 @@ bayesma <- function(data,
 #' }
 #' @export
 bayesma_mreg <- function(data, mods, ...) {
-
   if (missing(mods) || !rlang::is_formula(mods, lhs = FALSE)) {
     cli::cli_abort("{.arg mods} must be a one-sided formula, e.g. {.code mods = ~ year + dose}.")
   }
@@ -525,125 +348,4 @@ bayesma_mreg <- function(data, mods, ...) {
   call <- match.call()
   call[[1]] <- bayesma
   eval(call, parent.frame())
-}
-
-# Design matrix: intercept dropped; non-binary columns centred (and scaled if
-# `scale = TRUE`) so mu is the effect at the covariate means / reference levels
-build_mods <- function(mods, data, scale = TRUE) {
-
-  if (!rlang::is_formula(mods, lhs = FALSE)) {
-    cli::cli_abort("{.arg mods} must be a one-sided formula, e.g. {.code mods = ~ year + dose}.")
-  }
-
-  tt <- stats::delete.response(stats::terms(mods))
-  mf <- tryCatch(
-    stats::model.frame(tt, data, na.action = stats::na.fail),
-    error = \(e) cli::cli_abort("Moderators must be columns in {.arg data} with no missing values: {conditionMessage(e)}"))
-
-  X <- stats::model.matrix(tt, mf)
-  X <- X[, colnames(X) != "(Intercept)", drop = FALSE]
-
-  if (ncol(X) == 0) cli::cli_abort("{.arg mods} produced no moderator columns.")
-
-  binary <- apply(X, 2, \(v) all(v %in% c(0, 1)))
-  center <- dplyr::if_else(binary, 0, colMeans(X))
-  scl <- dplyr::if_else(binary | !scale, 1, apply(X, 2, stats::sd))
-
-  if (any(scl == 0)) {
-    cli::cli_abort("Moderator(s) with no variation: {.val {colnames(X)[scl == 0]}}.")
-  }
-
-  list(
-    X = sweep(sweep(X, 2, center), 2, scl, "/"),
-    formula = mods,
-    terms = tt,
-    xlev = stats::.getXlevels(tt, mf),
-    names = colnames(X),
-    center = rlang::set_names(center, colnames(X)),
-    scale = rlang::set_names(scl, colnames(X)))
-}
-
-# Moderator matrix for new studies, using the fitted model's coding and scaling
-mods_matrix <- function(x, newdata, m = x$meta$mods_info) {
-
-  if (is.null(m)) cli::cli_abort("Model has no moderators.")
-
-  mf <- stats::model.frame(m$terms, newdata, xlev = m$xlev, na.action = stats::na.fail)
-  X <- stats::model.matrix(m$terms, mf, xlev = m$xlev)[, m$names, drop = FALSE]
-
-  sweep(sweep(X, 2, m$center), 2, m$scale, "/")
-}
-
-# ---- Refitting ---------------------------------------------------------------
-# The stored call keeps column arguments as bare names (resolved in `data`) and
-# evaluates everything else (priors, sampler args) to values, so it can be
-# re-run without the caller's environment.
-
-column_args <- c(
-  "data", "study_var", "year_var", "rob_var",
-  "event_ctrl", "event_int", "mean_ctrl", "mean_int",
-  "sd_ctrl", "sd_int", "n_ctrl", "n_int", "time_ctrl", "time_int",
-  "median_ctrl", "median_int", "q1_ctrl", "q1_int", "q3_ctrl", "q3_int",
-  "min_ctrl", "min_int", "max_ctrl", "max_int", "design_effect",
-  "arm_var", "events", "n", "mean", "sd", "exposure", "outcome_var", "time_var")
-
-t_approx_mu_prior <- function(mu_prior, S, call = rlang::caller_env()) {
-  if (!grepl("^\\s*normal\\(", mu_prior)) {
-    cli::cli_abort("{.code small_sample = \"t_approx\"} requires a {.code normal(loc, scale)} {.arg mu_prior}.", call = call)
-  }
-  mu_args <- stringr::str_extract(mu_prior, "\\(.*\\)") |> stringr::str_remove_all("[()\\s]")
-  as.character(glue::glue("student_t({S - 1}, {mu_args})"))
-}
-
-capture_refit_call <- function(call, env, fn = "bayesma") {
-
-  args <- as.list(call)[-1]
-  to_eval <- setdiff(names(args), c(column_args, ""))
-
-  args[to_eval] <- purrr::map(args[to_eval], \(a) eval(a, env))
-  args$data <- NULL
-
-  rlang::call2(fn, !!!args)
-}
-
-#' Refit a bayesma model with changed arguments
-#'
-#' Re-runs the call stored on a [bayesma()] fit, optionally on new data or with
-#' some arguments changed. Used internally for leave-one-study-out
-#' cross-validation, sensitivity checks and reference models.
-#'
-#' @param x A `bayesma` object.
-#' @param newdata Optional data frame to refit on. Defaults to the original
-#'   data; must contain the same columns.
-#' @param ... Arguments of [bayesma()] to change, e.g.
-#'   `model_type = "common_effect"` or `tau_prior = "normal(0, 1)"`. Column
-#'   arguments such as `rob_var` take bare column names, as in [bayesma()].
-#'
-#' @returns A new `bayesma` object.
-#' @examplesIf rlang::is_installed("cmdstanr") && !is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)) && !nzchar(Sys.getenv("_R_CHECK_CONNECTIONS_LEFT_OPEN_"))
-#' \donttest{
-#' fit <- bayesma(
-#'   binary_outcome,
-#'   measure = "OR",
-#'   study_var = Author,
-#'   year_var = Year,
-#'   event_ctrl = Event_Control,
-#'   n_ctrl = N_Control,
-#'   event_int = Event_Intervention,
-#'   n_int = N_Intervention
-#' )
-#' fit_ce <- refit_bayesma(fit, model_type = "common_effect")
-#' }
-#' @export
-refit_bayesma <- function(x, newdata = NULL, ...) {
-
-  stopifnot(inherits(x, c("bayesma", "bayesma_multi")))
-
-  args <- as.list(rlang::enquos(...))
-  is_col <- names(args) %in% column_args
-  args[is_col] <- purrr::map(args[is_col], rlang::quo_get_expr)
-  args[!is_col] <- purrr::map(args[!is_col], rlang::eval_tidy)
-
-  call <- rlang::call_modify(x$call, data = newdata %||% x$input_data, !!!args)
-  eval(call, rlang::fn_env(bayesma))
 }

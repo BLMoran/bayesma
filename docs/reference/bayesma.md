@@ -1,10 +1,10 @@
 # Fit a Bayesian meta-analysis
 
 Fits a common-effect, random-effects or small-study-bias meta-analysis
-model in Stan via 'cmdstanr'. Study data are supplied in wide format
-(one row per study, columns for each arm) and effect sizes are computed
-internally. With `arm_var`, data have one row per study and arm, for
-multi-arm trials.
+model in Stan, through the chosen `backend`. Study data are supplied in
+wide format (one row per study, columns for each arm) and effect sizes
+are computed internally. With `arm_var`, data have one row per study and
+arm, for multi-arm trials.
 
 ## Usage
 
@@ -64,6 +64,8 @@ bayesma(
   mean = NULL,
   sd = NULL,
   exposure = NULL,
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+  engine = c("nuts", "walnuts"),
   ...
 )
 ```
@@ -244,19 +246,44 @@ bayesma(
   Arm-level data used with `arm_var`: `events` and `n` for OR and RR,
   `events` and `exposure` for IRR, `mean`, `sd` and `n` for MD.
 
+- backend:
+
+  Stan interface used to compile and sample: `"cmdstanr"` (default),
+  `"stanr"`, `"stanli"` or `"rstan"`. Sampler arguments in `...` use the
+  'cmdstanr' names for every backend. For `"rstan"`, install 'rstan' and
+  'StanHeaders' from the same repository (both from CRAN, or both from
+  <https://stan-dev.r-universe.dev>); a mismatch stops compiled models
+  from loading. Once `"stanr"` has been used, 'rstan' (and so 'brms' and
+  'rstanarm') cannot load in that R session, because of a TBB library
+  clash; using `"rstan"` first, then `"stanr"`, works. `"cmdstanr"` and
+  `"stanli"` can be used alongside either.
+
+- engine:
+
+  MCMC algorithm: `"nuts"` (default, every backend) or `"walnuts"`, the
+  Within-orbit Adaptive Leapfrog No-U-Turn Sampler, which adapts the
+  step size within each trajectory (`backend = "stanli"`, version 0.30.0
+  or later, or `"stanr"`). WALNUTS may not record divergences, tree
+  depth or energy;
+  [`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md)
+  then shows those checks as `n/a`.
+
 - ...:
 
-  Passed to the `$sample()` method of a
-  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html),
-  e.g. `chains`, `iter_sampling`, `adapt_delta`, `seed`.
+  Sampler arguments passed to the backend, e.g. `chains`,
+  `iter_sampling`, `adapt_delta`, `seed`.
 
 ## Value
 
 An object of class `bayesma` (plus `bayesma_mreg` for meta-regressions
-and `bayesma_bias` for bias models): a list holding the `cmdstanr` fit
-(`fit`), posterior summaries (`summary`), study-level and pooled draws
-(`draws`), the forest-plot data (`forest_df`), computed effect sizes
-(`es`), the Stan data and code, and model metadata (`meta`).
+and `bayesma_bias` for bias models): a list holding the fit (`fit`, a
+`mod_draws` object with `$draws()`, `$summary()` and `$loo()` methods
+for every backend), posterior summaries (`summary`), study-level and
+pooled draws (`draws`), the forest-plot data (`forest_df`), computed
+effect sizes (`es`), the Stan data and code, model metadata (`meta`),
+the settings used to fit it (`settings`, used by
+[`refit_bayesma()`](https://blmoran.github.io/bayesma/reference/refit_bayesma.md))
+and the input data columns the model used (`input_data`).
 
 ## Details
 
@@ -371,6 +398,8 @@ fit
 #>     Studies: 12 
 #>       Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
 #>              total post-warmup draws = 4000
+#>     Backend: CmdStanR
+#>     Sampler: NUTS
 #> 
 #> Formula:
 #>   y_i ~ Normal(theta_i, sigma_i^2)
@@ -393,16 +422,16 @@ fit
 #> Probabilities:
 #>   Pr(Benefit) [vs 1]  >0.99
 #> 
-#> Draws were sampled using CmdStan. For each parameter, Bulk_ESS
+#> Draws were sampled using NUTS. For each parameter, Bulk_ESS
 #> and Tail_ESS are effective sample size measures, and Rhat is the
 #> potential scale reduction factor on split chains (at convergence, Rhat = 1).
 
 # Student-t random effects with a sceptical prior on tau
 fit_t <- refit_bayesma(fit, re_dist = "student_t", tau_prior = "normal(0, 0.3)")
+#> Error in as_string(x): Can't convert a call to a string.
 
 # Robust Bayesian Copas selection model
 fit_copas <- refit_bayesma(fit, model_type = "copas")
-#> Warning: 9 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
+#> Error in as_string(x): Can't convert a call to a string.
 # }
 ```

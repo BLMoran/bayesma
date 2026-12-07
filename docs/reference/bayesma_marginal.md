@@ -98,8 +98,6 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
-#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
 
 bayesma_marginal(fit, "RD", baseline_risk = 0.3)
 #> Risk difference
@@ -107,7 +105,7 @@ bayesma_marginal(fit, "RD", baseline_risk = 0.3)
 #>   Fit: OR, two stage, random effect
 #> 
 #>  type      Estimate [95% CrI]      Pr(Benefit)
-#>  Pooled    -0.115 [-0.153, -0.072] >0.99      
-#>  New study -0.114 [-0.184, -0.021] 0.99       
+#>  Pooled    -0.115 [-0.154, -0.071] >0.99      
+#>  New study -0.114 [-0.182, -0.026] 0.99       
 # }
 ```

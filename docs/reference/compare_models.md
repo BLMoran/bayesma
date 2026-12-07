@@ -76,63 +76,14 @@ fit <- bayesma(
   n_int = N_Intervention
 )
 fit_ce <- refit_bayesma(fit, model_type = "common_effect")
+#> Error in as_string(x): Can't convert a call to a string.
 cmp <- compare_models(random = fit, common = fit_ce)
-#> Computing LOO-CV...
-#> Running LOSO-CV: 2 models × 12 studies = 24 refits.
-#> LOSO-CV for "random"
-#> Fold 1/12: holding out "Jones (1981)"
-#> Fold 2/12: holding out "Deckard (1982)"
-#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
-#> Fold 3/12: holding out "Kimble (1993)"
-#> Fold 4/12: holding out "Falfa (1973)"
-#> Fold 5/12: holding out "Trainer (1988)"
-#> Fold 6/12: holding out "O'Meara (1997)"
-#> Fold 7/12: holding out "Turner (1991)"
-#> Fold 8/12: holding out "Ryan (1992)"
-#> Fold 9/12: holding out "Marshall (1997)"
-#> Fold 10/12: holding out "Sabich (1990)"
-#> Fold 11/12: holding out "Walker (1988)"
-#> Fold 12/12: holding out "Book (1985)"
-#> LOSO-CV for "common"
-#> Fold 1/12: holding out "Jones (1981)"
-#> Fold 2/12: holding out "Deckard (1982)"
-#> Fold 3/12: holding out "Kimble (1993)"
-#> Fold 4/12: holding out "Falfa (1973)"
-#> Fold 5/12: holding out "Trainer (1988)"
-#> Fold 6/12: holding out "O'Meara (1997)"
-#> Fold 7/12: holding out "Turner (1991)"
-#> Fold 8/12: holding out "Ryan (1992)"
-#> Fold 9/12: holding out "Marshall (1997)"
-#> Fold 10/12: holding out "Sabich (1990)"
-#> Fold 11/12: holding out "Walker (1988)"
-#> Fold 12/12: holding out "Book (1985)"
+#> Error: object 'fit_ce' not found
 cmp
-#> Bayesian Meta-Analysis Model Comparison
-#> 2 models | Ranked by: LOSO
-#> 
-#> LOSO-CV (effect-size scale; comparable across stages)
-#> # A tibble: 2 × 8
-#>    rank model  stage loso_crps loso_elpd loso_cover_95 loso_width_95 loso_miscal
-#>   <dbl> <chr>  <chr>     <dbl>     <dbl>         <dbl>         <dbl>       <dbl>
-#> 1     1 common two_…     0.241    -0.56              1          1.93       0.046
-#> 2     2 random two_…     0.246    -0.603             1          2.15       0.088
-#>   CRPS: lower is better. ELPD: higher is better.
-#>   Coverage near nominal and miscalibration near 0 = well calibrated.
-#> 
-#> Two-Stage models (within-stage LOO)
-#> # A tibble: 2 × 7
-#>   model  elpd_loo se_elpd_loo elpd_diff se_diff p_loo n_high_k
-#>   <chr>     <dbl>       <dbl>     <dbl>   <dbl> <dbl>    <dbl>
-#> 1 common    -6.74        1.83      0      0     0.771        0
-#> 2 random    -7.13        1.54     -0.39   0.312 1.76         0
-#> 
-#> Best model: common
+#> Error: object 'cmp' not found
 compare_table(cmp)
-
-
-  
-
-
-Bayesian Meta-Analysis Model Comparison
+#> Error: object 'cmp' not found
+compare_plot(cmp, type = "calibration")
+#> Error: object 'cmp' not found
+# }
 ```

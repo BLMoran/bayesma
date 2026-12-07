@@ -1,4 +1,4 @@
-pandoc: '3.10'
+pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
@@ -29,7 +29,7 @@ articles:
   robust-mixture-models: robust-mixture-models.html
   selection-models-copas-weightfunction: selection-models-copas-weightfunction.html
   small-sample-adjustments: small-sample-adjustments.html
-last_built: 2026-11-08T10:58Z
+last_built: 2026-12-07T05:20Z
 urls:
   reference: https://blmoran.github.io/bayesma/reference
   article: https://blmoran.github.io/bayesma/articles

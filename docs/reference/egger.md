@@ -50,6 +50,7 @@ egger(
   mean = NULL,
   sd = NULL,
   exposure = NULL,
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
   ...
 )
 ```
@@ -164,10 +165,16 @@ egger(
   Arm-level data used with `arm_var`: `events` and `n` for OR and RR,
   `events` and `exposure` for IRR, `mean`, `sd` and `n` for MD.
 
+- backend:
+
+  Stan interface used to sample; see
+  [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md).
+  For a `bayesma` fit, defaults to the backend that fit used.
+
 - ...:
 
-  Passed to the `$sample()` method of a
-  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html).
+  Sampler arguments passed to the backend, e.g. `chains`,
+  `iter_sampling`, `adapt_delta`, `seed`.
 
 ## Value
 
@@ -214,13 +221,13 @@ eg
 #> # A tibble: 5 × 5
 #>   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
 #>   <chr>                        <chr>  <chr>            <chr>    <int>
-#> 1 Slope (small-study effect)   -1.180 [-2.882, 0.414]  1.00      3260
-#> 2 Intercept (effect at s = 0)  -0.168 [-0.857, 0.531]  1.00      3156
-#> 3 kappa (multiplicative SD)    0.912  [0.632, 1.418]   1.00      4261
-#> 4 Pooled log OR (latent model) -0.662 [-0.906, -0.427] 1.00      3771
-#> 5 tau (latent model)           0.170  [0.016, 0.505]   1.01      1372
+#> 1 Slope (small-study effect)   -1.153 [-2.805, 0.448]  1.00      2987
+#> 2 Intercept (effect at s = 0)  -0.177 [-0.842, 0.497]  1.00      3106
+#> 3 kappa (multiplicative SD)    0.909  [0.634, 1.409]   1.00      4673
+#> 4 Pooled log OR (latent model) -0.661 [-0.916, -0.436] 1.00      3608
+#> 5 tau (latent model)           0.179  [0.020, 0.513]   1.00      1421
 #> 
-#> Pr(slope > 0) = 0.11 | Pr(slope < 0) = 0.89
+#> Pr(slope > 0) = 0.10 | Pr(slope < 0) = 0.90
 #> No evidence of small-study effects: the 90% CrI for the slope includes 0. 
 plot(eg)
 

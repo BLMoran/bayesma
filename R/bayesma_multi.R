@@ -1,28 +1,3 @@
-# ---- Multivariate and longitudinal meta-analysis -----------------------------
-#
-# One engine for arm-level, long-format data (one row per study x arm x outcome
-# or time point):
-#
-#   * multivariate:  several outcomes per study      (`outcome_var`)
-#   * longitudinal:  several time points per study   (`time_var`)
-#
-# Effects are contrasts (arm j vs control) for each component k (outcome or
-# time point). Random effects:
-#
-#   theta_sjk = mu_k + tau_k * u_sjk
-#   Cor(u_sjk, u_sj'k') = Omega[k, k'] * (1 if j == j' else 0.5)
-#
-# The 0.5 is the usual consistency assumption for multi-arm trials (common
-# heterogeneity across arms). Omega is unstructured (LKJ prior) for outcomes
-# and AR(1) in time, Omega[k, k'] = phi^|t_k - t_k'|, for time points.
-#
-# Two-stage: arm-level estimates -> contrasts with full within-study
-#   covariance (shared control arm; within-patient correlation `rho_w`
-#   between outcomes / time points), y_s ~ MVN(theta_s, V_s).
-# One-stage: arm-level likelihood (binomial / Poisson / normal) with a
-#   baseline per study x component. Within-patient correlation is modelled
-#   for continuous outcomes (MVN per arm) but not for count outcomes.
-
 #' Multivariate and longitudinal meta-analysis
 #'
 #' `bayesma_mv()` fits several outcomes per study, with an unstructured
@@ -60,7 +35,8 @@
 #' @param omega_prior Prior for the Cholesky factor of the between-study
 #'   correlation matrix.
 #' @param ar_prior Prior for the AR(1) correlation per time step.
-#' @param ... Passed to the `$sample()` method of a [cmdstanr::CmdStanModel].
+#' @param ... Sampler arguments passed to the backend, e.g. `chains`,
+#'   `iter_sampling`, `adapt_delta`, `seed`.
 #'
 #' @returns An object of class `bayesma_mv` or `bayesma_long`.
 #' @seealso [bayesma()], which fits a single outcome and takes `arm_var` for
@@ -111,34 +87,31 @@ bayesma_mv <- function(data,
                        omega_prior = "lkj_corr_cholesky(2)",
                        gamma_prior = NULL,
                        benefit = c("lower", "higher"),
+                       backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+                       engine = c("nuts", "walnuts"),
                        ...) {
+  measure <- rlang::arg_match(measure)
+  model_type <- rlang::arg_match(model_type)
+  stage <- rlang::arg_match(stage)
+  benefit <- rlang::arg_match(benefit)
+  backend <- rlang::arg_match(backend)
+  engine <- rlang::arg_match(engine)
 
-  fit_component_model(
-    data,
-    type = "multivariate",
-    refit_call = capture_refit_call(match.call(), parent.frame(), "bayesma_mv"),
-    measure = rlang::arg_match(measure),
-    model_type = rlang::arg_match(model_type),
-    stage = rlang::arg_match(stage),
-    study = rlang::enquo(study_var),
-    arm = rlang::enquo(arm_var),
-    control = control,
-    outcome = rlang::enquo(outcome_var),
-    time = rlang::quo(NULL),
-    events = rlang::enquo(events),
-    n = rlang::enquo(n),
-    mean = rlang::enquo(mean),
-    sd = rlang::enquo(sd),
-    exposure = rlang::enquo(exposure),
-    rho_w = rho_w,
-    common_tau = common_tau,
-    mu_prior = mu_prior,
-    tau_prior = tau_prior,
-    omega_prior = omega_prior,
-    ar_prior = "beta(2, 2)",
-    gamma_prior = gamma_prior,
-    benefit = rlang::arg_match(benefit),
-    ...)
+  cols <- capture_cols(rlang::current_env())
+  settings <- capture_settings("bayesma_mv", rlang::current_env(), cols, rlang::list2(...))
+
+  spec <- mod_spec(
+    measure = measure,
+    model_type = model_type,
+    stage = stage,
+    priors = list(mu = mu_prior, tau = tau_prior, omega = omega_prior, gamma = gamma_prior),
+    benefit = benefit,
+    control = if (!missing(control)) control,
+    multi = list(type = "multivariate", rho_w = rho_w, common_tau = common_tau),
+    backend = backend,
+    engine = engine)
+
+  run_pipeline(spec, data, cols, settings, ...)
 }
 
 #' @rdname bayesma_mv
@@ -163,75 +136,58 @@ bayesma_long <- function(data,
                          ar_prior = "beta(2, 2)",
                          gamma_prior = NULL,
                          benefit = c("lower", "higher"),
+                         backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+                         engine = c("nuts", "walnuts"),
                          ...) {
+  measure <- rlang::arg_match(measure)
+  model_type <- rlang::arg_match(model_type)
+  stage <- rlang::arg_match(stage)
+  benefit <- rlang::arg_match(benefit)
+  backend <- rlang::arg_match(backend)
+  engine <- rlang::arg_match(engine)
 
-  fit_component_model(
-    data,
-    type = "longitudinal",
-    refit_call = capture_refit_call(match.call(), parent.frame(), "bayesma_long"),
-    measure = rlang::arg_match(measure),
-    model_type = rlang::arg_match(model_type),
-    stage = rlang::arg_match(stage),
-    study = rlang::enquo(study_var),
-    arm = rlang::enquo(arm_var),
-    control = control,
-    outcome = rlang::quo(NULL),
-    time = rlang::enquo(time_var),
-    events = rlang::enquo(events),
-    n = rlang::enquo(n),
-    mean = rlang::enquo(mean),
-    sd = rlang::enquo(sd),
-    exposure = rlang::enquo(exposure),
-    rho_w = rho_w,
-    common_tau = common_tau,
-    mu_prior = mu_prior,
-    tau_prior = tau_prior,
-    omega_prior = "lkj_corr_cholesky(2)",
-    ar_prior = ar_prior,
-    gamma_prior = gamma_prior,
-    benefit = rlang::arg_match(benefit),
-    ...)
+  cols <- capture_cols(rlang::current_env())
+  settings <- capture_settings("bayesma_long", rlang::current_env(), cols, rlang::list2(...))
+
+  spec <- mod_spec(
+    measure = measure,
+    model_type = model_type,
+    stage = stage,
+    priors = list(mu = mu_prior, tau = tau_prior, ar = ar_prior, gamma = gamma_prior),
+    benefit = benefit,
+    control = if (!missing(control)) control,
+    multi = list(type = "longitudinal", rho_w = rho_w, common_tau = common_tau),
+    backend = backend,
+    engine = engine)
+
+  run_pipeline(spec, data, cols, settings, ...)
 }
 
-fit_component_model <- function(data,
-                                type,
-                                refit_call,
-                                measure,
-                                model_type,
-                                stage,
-                                study,
-                                arm,
-                                control,
-                                outcome,
-                                time,
-                                events,
-                                n,
-                                mean,
-                                sd,
-                                exposure,
-                                rho_w,
-                                common_tau,
-                                mu_prior,
-                                tau_prior,
-                                omega_prior,
-                                ar_prior,
-                                gamma_prior,
-                                benefit,
-                                ...,
-                                call = rlang::caller_env()) {
-
-  props <- get_measure_properties(measure)
-  re <- model_type == "random_effect"
-
-  if (stage == "one_stage" && measure == "RR") {
+#' @export
+check_layout_inputs.mod_multi <- function(spec, cols, call) {
+  if (spec$stage == "one_stage" && spec$measure == "RR") {
     cli::cli_abort("One-stage model is not available for {.val RR}; use {.val OR} or {.code stage = \"two_stage\"}.", call = call)
   }
 
+  comp_arg <- if (spec$multi$type == "longitudinal") "time_var" else "outcome_var"
+  missing_args <- purrr::keep(c("arm_var", comp_arg), \(a) rlang::quo_is_missing(cols[[a]]))
+  if (length(missing_args) > 0) cli::cli_abort("{.arg {missing_args}} {?is/are} required.", call = call)
+  if (is.null(spec$control)) {
+    cli::cli_abort("{.arg control} is required: the value of {.arg arm_var} that identifies the control arm.", call = call)
+  }
+
+  invisible(spec)
+}
+
+#' @export
+prepare_data.mod_multi <- function(spec, data, cols, call) {
+  type <- spec$multi$type
+
   arms <- multi_arm_data(
-    data, measure,
-    study = study, arm = arm, control = control,
-    outcome = outcome, time = time,
-    events = events, n = n, mean = mean, sd = sd, exposure = exposure)
+    data, spec$measure,
+    study = cols$study_var, arm = cols$arm_var, control = spec$control,
+    outcome = cols$outcome_var, time = cols$time_var,
+    events = cols$events, n = cols$n, mean = cols$mean, sd = cols$sd, exposure = cols$exposure)
 
   comps <- attr(arms, "components")
   K <- nrow(comps)
@@ -248,75 +204,109 @@ fit_component_model <- function(data,
     dplyr::pull(n_int) |>
     (\(v) any(v > 1))()
 
-  R_w <- within_cor(comps, type, rho_w)
+  R_w <- within_cor(comps, type, spec$multi$rho_w)
+  contrasts <- multi_contrasts(arms, R_w, spec$measure)
 
-  cov_type <- if (!re) 0L else if (type == "longitudinal") 2L else 1L
+  new_mod_data(
+    arms = arms,
+    contrasts = contrasts,
+    comps = comps,
+    K = K,
+    R_w = R_w,
+    multi_arm = multi_arm,
+    one = if (spec$stage == "one_stage") one_stage_multi_data(arms, contrasts, spec$measure, R_w),
+    S = dplyr::n_distinct(contrasts$study_id),
+    cols = cols,
+    input_data = data)
+}
 
-  contrasts <- multi_contrasts(arms, R_w, measure)
+#' @export
+default_gamma_prior.mod_multi <- function(spec, data) "normal(gamma_loc, gamma_scale)"
 
-  stan_data <- c(
-    contrast_stan_data(contrasts, K),
+multi_cov_type <- function(spec) {
+  if (!has_re(spec$model_type)) return(0L)
+  if (spec$multi$type == "longitudinal") 2L else 1L
+}
+
+#' @export
+build_stan_data.mod_multi <- function(spec, data) {
+  c(
+    contrast_stan_data(data$contrasts, data$K),
     list(
-      re = as.integer(re),
-      cov_type = cov_type,
-      common_tau = as.integer(common_tau),
-      time = as.array(comps$time_scaled)))
+      re = as.integer(has_re(spec$model_type)),
+      cov_type = multi_cov_type(spec),
+      common_tau = as.integer(spec$multi$common_tau),
+      time = as.array(data$comps$time_scaled)),
+    data$one$data)
+}
 
-  if (stage == "one_stage") {
-    one <- one_stage_multi_data(arms, contrasts, measure, R_w)
-    stan_data <- c(stan_data, one$data)
-    gamma_prior <- gamma_prior %||% "normal(gamma_loc, gamma_scale)"
-  }
+#' @export
+build_stan_code.mod_multi <- function(spec) {
+  p <- spec$priors
+  build_multi_code(spec$stage, spec$props$likelihood %|% "gaussian", spec$measure, p$mu, p$tau, p$omega, p$ar, p$gamma)
+}
 
-  code <- build_multi_code(stage, props$likelihood %|% "gaussian", measure,
-                           mu_prior, tau_prior, omega_prior, ar_prior, gamma_prior)
+#' @export
+extract_results.mod_multi <- function(spec, fitted, data) {
+  list(
+    meta = build_multi_meta(spec, data),
+    summary = summarise_multi(fitted$fit, data$comps, spec$props, spec$model_type, multi_cov_type(spec), spec$benefit))
+}
 
-  fit <- fit_stan(code, stan_data, ...)
+build_multi_meta <- function(spec, data) {
+  p <- spec$priors
+  comps <- data$comps
+  contrasts <- data$contrasts
+  one_stage <- spec$stage == "one_stage"
+  cov_type <- multi_cov_type(spec)
 
+  list(
+    measure = spec$measure,
+    measure_props = spec$props,
+    model_type = spec$model_type,
+    stage = spec$stage,
+    likelihood = if (one_stage) spec$props$likelihood %|% "gaussian",
+    re_dist = "normal",
+    type = spec$multi$type,
+    contrast_labels = paste0(
+      contrasts$study,
+      if (data$multi_arm) paste0(" [", contrasts$arm, "]"),
+      ": ", comps$label[contrasts$comp]),
+    arm_labels = if (one_stage) paste0(data$one$arms$study, " [", data$one$arms$arm, "]: ", comps$label[data$one$arms$comp]),
+    multi_arm = data$multi_arm,
+    components = comps,
+    cov_type = cov_type,
+    rho_w = spec$multi$rho_w,
+    R_w = data$R_w,
+    common_tau = spec$multi$common_tau,
+    control = spec$control,
+    benefit = spec$benefit,
+    mu_prior = p$mu,
+    tau_prior = if (has_re(spec$model_type)) p$tau,
+    omega_prior = if (cov_type == 1) p$omega,
+    ar_prior = if (cov_type == 2) p$ar,
+    gamma_prior = if (one_stage) p$gamma,
+    backend = spec$backend,
+    engine = spec$engine)
+}
+
+#' @export
+assemble_output.mod_multi <- function(spec, data, fitted, results, settings) {
   structure(
     list(
-      fit = fit,
-      summary = summarise_multi(fit, comps, props, model_type, cov_type, benefit),
-      arms = arms,
-      contrasts = contrasts,
-      stan_data = stan_data,
-      stan_code = code,
-      input_data = data,
-      call = refit_call,
-      meta = list(
-        measure = measure,
-        measure_props = props,
-        model_type = model_type,
-        stage = stage,
-        likelihood = if (stage == "one_stage") props$likelihood %|% "gaussian",
-        re_dist = "normal",
-        type = type,
-        contrast_labels = paste0(
-          contrasts$study,
-          if (multi_arm) paste0(" [", contrasts$arm, "]"),
-          ": ", comps$label[contrasts$comp]),
-        arm_labels = if (stage == "one_stage") {
-          paste0(one$arms$study, " [", one$arms$arm, "]: ", comps$label[one$arms$comp])
-        },
-        multi_arm = multi_arm,
-        components = comps,
-        cov_type = cov_type,
-        rho_w = rho_w,
-        R_w = R_w,
-        common_tau = common_tau,
-        control = control,
-        benefit = benefit,
-        mu_prior = mu_prior,
-        tau_prior = if (re) tau_prior,
-        omega_prior = if (cov_type == 1) omega_prior,
-        ar_prior = if (cov_type == 2) ar_prior,
-        gamma_prior = if (stage == "one_stage") gamma_prior)),
-    class = c(if (type == "longitudinal") "bayesma_long" else "bayesma_mv", "bayesma_multi"))
+      fit = fitted$fit,
+      summary = results$summary,
+      arms = data$arms,
+      contrasts = data$contrasts,
+      stan_data = fitted$stan_data,
+      stan_code = fitted$stan_code,
+      input_data = trim_input_data(data$input_data, settings),
+      settings = settings,
+      meta = results$meta),
+    class = c(if (spec$multi$type == "longitudinal") "bayesma_long" else "bayesma_mv", "bayesma_multi"))
 }
 
 `%|%` <- function(x, y) if (is.na(x)) y else x
-
-# ---- Data preparation --------------------------------------------------------
 
 multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
                            events, n, mean, sd, exposure) {
@@ -363,7 +353,6 @@ multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
     cli::cli_abort("Duplicate study x arm x outcome/time rows, e.g. {.val {dups$study[1]}} / {.val {dups$arm[1]}}.")
   }
 
-  # ---- Components ----
   comps <- if ("time" %in% names(out)) {
     t <- sort(unique(out$time))
     dt <- if (length(t) > 1) min(diff(t)) else 1
@@ -375,7 +364,6 @@ multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
 
   out$comp <- match(out$comp_label, comps$label)
 
-  # Drop study x component cells without a control arm (no contrast possible)
   has_ctrl <- out |>
     dplyr::summarise(has_ctrl = any(is_control), n_int = sum(!is_control), .by = c(study, comp))
   bad <- dplyr::filter(has_ctrl, !has_ctrl | n_int == 0)
@@ -384,7 +372,6 @@ multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
     out <- dplyr::anti_join(out, bad, by = c("study", "comp"))
   }
 
-  # Arm-level estimate (link scale) and variance for the two-stage model
   cc <- if (measure %in% c("OR", "RR")) {
     dplyr::if_else(out$events == 0 | out$events == out$n, 0.5, 0)
   } else if (measure == "IRR") {
@@ -404,7 +391,6 @@ multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
   out$a <- est$a
   out$v <- est$v
 
-  # Study order as given; control arm first; arms numbered within study
   study_lvls <- unique(out$study)
   out <- out |>
     dplyr::mutate(study_id = match(study, study_lvls)) |>
@@ -415,7 +401,6 @@ multi_arm_data <- function(data, measure, study, arm, control, outcome, time,
   out
 }
 
-# Within-patient correlation between components (outcomes / time points)
 within_cor <- function(comps, type, rho_w) {
 
   K <- nrow(comps)
@@ -427,7 +412,6 @@ within_cor <- function(comps, type, rho_w) {
   }
 
   if (type == "longitudinal") {
-    # AR(1) decay per unit of the smallest gap between time points
     rho_w^abs(outer(comps$time_scaled, comps$time_scaled, "-"))
   } else {
     R <- matrix(rho_w, K, K)
@@ -436,7 +420,6 @@ within_cor <- function(comps, type, rho_w) {
   }
 }
 
-# Contrasts (arm j vs control) per study x component, with within-study covariance
 multi_contrasts <- function(arms, R_w, measure) {
 
   ctrl <- arms |>
@@ -449,7 +432,6 @@ multi_contrasts <- function(arms, R_w, measure) {
     dplyr::mutate(y = a - a_c) |>
     dplyr::arrange(study_id, arm_id, comp)
 
-  # Cov(y_jk, y_j'k') = R_w[k,k'] * ( [j == j'] sqrt(v_jk v_jk') + sqrt(v_ck v_ck') )
   V_blocks <- con |>
     dplyr::group_split(study_id) |>
     purrr::map(\(d) {
@@ -486,11 +468,9 @@ one_stage_multi_data <- function(arms, con, measure, R_w) {
     dplyr::semi_join(dplyr::distinct(con, study_id, comp), by = c("study_id", "comp")) |>
     dplyr::arrange(study_id, !is_control, arm_id, comp)
 
-  # Baseline per study x component
   g_tbl <- dplyr::distinct(arms, study_id, comp) |> dplyr::mutate(g = dplyr::row_number())
   arms <- dplyr::left_join(arms, g_tbl, by = c("study_id", "comp"))
 
-  # Contrast index for intervention rows (0 = control)
   con_idx <- con |>
     dplyr::mutate(cidx = dplyr::row_number()) |>
     dplyr::select(study_id, arm_id, comp, cidx)
@@ -508,7 +488,6 @@ one_stage_multi_data <- function(arms, con, measure, R_w) {
                mult = 1 / sqrt(ctrl$events + 0.5)),
     MD = list(off = ctrl$mean, mult = ctrl$sd / sqrt(ctrl$n)))
 
-  # Default baseline prior: logit/log scale for counts; per-component for means
   gamma_prior_par <- if (measure == "MD") {
     loc_scale <- ctrl |>
       dplyr::summarise(
@@ -529,7 +508,6 @@ one_stage_multi_data <- function(arms, con, measure, R_w) {
     OR = list(events = as.integer(arms$events), n = as.integer(arms$n)),
     IRR = list(events = as.integer(arms$events), exposure = arms$exposure),
     MD = {
-      # Within-arm MVN across components (within-patient correlation)
       blocks <- arms |>
         dplyr::mutate(se = sd / sqrt(n)) |>
         dplyr::group_split(study_id) |>
@@ -554,7 +532,6 @@ one_stage_multi_data <- function(arms, con, measure, R_w) {
       gamma_scale = gamma_prior_par$scale),
     lik)
 
-  # length-1 vectors must stay arrays for cmdstanr
   vec <- intersect(
     c("g", "cidx", "arm_start", "arm_len", "gamma_offset", "gamma_multiplier",
       "gamma_loc", "gamma_scale", "events", "n", "exposure", "y_arm"),
@@ -563,8 +540,6 @@ one_stage_multi_data <- function(arms, con, measure, R_w) {
 
   list(arms = arms, data = data)
 }
-
-# ---- Stan code ---------------------------------------------------------------
 
 multi_stan_common_data <- r"(
   int<lower=1> N;                       // contrasts
@@ -764,8 +739,6 @@ build_multi_code <- function(stage, likelihood, measure,
   as.character(code)
 }
 
-# ---- Summaries ---------------------------------------------------------------
-
 summarise_multi <- function(fit, comps, props, model_type, cov_type, benefit) {
 
   re <- model_type == "random_effect"
@@ -819,8 +792,6 @@ summarise_multi <- function(fit, comps, props, model_type, cov_type, benefit) {
     probabilities = probabilities)
 }
 
-# ---- Print -------------------------------------------------------------------
-
 #' @export
 print.bayesma_multi <- function(x, digits = 2, ...) {
 
@@ -856,6 +827,7 @@ print.bayesma_multi <- function(x, digits = 2, ...) {
         if (is.matrix(m$rho_w)) "user matrix" else m$rho_w,
         if (m$type == "longitudinal") "(AR(1) per time step)" else "", "\n")
   }
+  print_draws_info(x$fit)
   cat("\n")
 
   cat("Pooled effects (", props$label, "):\n", sep = "")
@@ -884,5 +856,7 @@ print.bayesma_multi <- function(x, digits = 2, ...) {
     cat("\nNote: one-stage count models do not include within-patient correlation between outcomes/time points.\n")
   }
 
+  cat("\n")
+  print_sampler_note(x$fit, ess = "bulk")
   invisible(x)
 }
