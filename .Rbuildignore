@@ -7,16 +7,12 @@
 ^_pkgdown\.yml$
 ^data-raw$
 ^README\.Rmd$
+^README\.html$
 ^cran-comments\.md$
 ^CODE_OF_CONDUCT\.md$
 ^LICENSE\.md$
-^Untitled\.qmd$
-^Untitled\.html$
-^Untitled_files$
 ^vignettes/.*_files$
 ^dev$
-^Untitled2\.qmd$
 ^README_files$
 ^references\.bib$
-^_extensions$
 ^\.github$
