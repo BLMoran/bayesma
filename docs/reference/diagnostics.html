@@ -155,6 +155,8 @@ the <code>"checks"</code> attribute.</p>
 <span class="r-in"><span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span></span>
 <span class="r-in"><span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See https://mc-stan.org/misc/warnings for details.</span>
 <span class="r-in"><span><span class="fu">diagnostics</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="diagnostics-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu">diagnostics</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="st">"checks"</span><span class="op">)</span></span></span>
@@ -162,10 +164,10 @@ the <code>"checks"</code> attribute.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                  value       pass </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Rhat (all &lt; 1.01)      max = 1.004 TRUE </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> ESS ratio (all &gt;= 0.1) min = 0.48  TRUE </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Divergent transitions  0           TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> ESS ratio (all &gt;= 0.1) min = 0.41  TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Divergent transitions  2           FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Max treedepth hits     0           TRUE </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> E-BFMI (all &gt; 0.3)     min = 0.82  TRUE </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> E-BFMI (all &gt; 0.3)     min = 0.88  TRUE </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -213,6 +213,8 @@ bayesma_mv(
   sd = sd,
   n = n
 )
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 #>       Model: Multivariate  random effects 
 #>       Stage: Two Stage 
 #>     Measure: MD 
@@ -228,31 +230,31 @@ bayesma_mv(
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      -0.09    -0.41       0.22        1.00      4130
-#> 2 Function  -0.69    -1.00       -0.36       1.00      3599
+#> 1 Pain      -0.09    -0.43       0.23        1.00      3548
+#> 2 Function  -0.68    -1.00       -0.35       1.00      2962
 #> 
 #> Prediction (new study):
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      -0.09    -0.60       0.39        1.00      3903
-#> 2 Function  -0.69    -1.18       -0.19       1.00      4223
+#> 1 Pain      -0.09    -0.60       0.40        1.00      3320
+#> 2 Function  -0.69    -1.18       -0.20       1.00      3900
 #> 
 #> Heterogeneity (tau):
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      0.11     0.01        0.47        1.00      2581
-#> 2 Function  0.11     0.00        0.46        1.00      2619
+#> 1 Pain      0.11     0.01        0.47        1.00      2514
+#> 2 Function  0.11     0.01        0.46        1.00      2840
 #> 
 #> Between-study correlation:
 #> # A tibble: 1 × 6
 #>   component       Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>           <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain ~ Function 0.07     -0.80       0.85        1.00      5188
+#> 1 Pain ~ Function 0.05     -0.79       0.83        1.00      4967
 #> 
 #> Pr(Benefit):
-#>   Pain: 0.72
+#>   Pain: 0.71
 #>   Function: >0.99
 #> 
 #> Draws were sampled using NUTS. For each parameter, Bulk_ESS

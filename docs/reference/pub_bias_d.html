@@ -152,13 +152,17 @@ models and the reference fit. It has <code><a href="https://rdrr.io/r/base/print
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> See https://mc-stan.org/misc/warnings for details.</span>
 <span class="r-in"><span><span class="va">fit_copas</span> <span class="op">&lt;-</span> <span class="fu"><a href="refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"copas"</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in as_string(x):</span> Can't convert a call to a string.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning: 10 of 4000 (0.0%) transitions ended with a divergence.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See https://mc-stan.org/misc/warnings for details.</span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">pub_bias_d</span><span class="op">(</span><span class="va">fit_copas</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fit_copas' not found</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting the rho = 0 reference model.</span>
 <span class="r-in"><span><span class="va">d</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'd' not found</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Publication bias magnitude (Hellinger distance, mu)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   D = 0.29 (moderate)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rho: -0.48 [-0.96, 0.84]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Cutoffs: 0.25 / 0.5 / 0.75 = moderate / high / very high.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'd' not found</span>
+<span class="r-plt img"><img src="pub_bias_d-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -71,6 +71,8 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 diagnostics(fit)
 
 attr(diagnostics(fit), "checks")
@@ -78,9 +80,9 @@ attr(diagnostics(fit), "checks")
 #>   check                  value       pass 
 #>   <chr>                  <chr>       <lgl>
 #> 1 Rhat (all < 1.01)      max = 1.004 TRUE 
-#> 2 ESS ratio (all >= 0.1) min = 0.48  TRUE 
-#> 3 Divergent transitions  0           TRUE 
+#> 2 ESS ratio (all >= 0.1) min = 0.41  TRUE 
+#> 3 Divergent transitions  2           FALSE
 #> 4 Max treedepth hits     0           TRUE 
-#> 5 E-BFMI (all > 0.3)     min = 0.82  TRUE 
+#> 5 E-BFMI (all > 0.3)     min = 0.88  TRUE 
 # }
 ```

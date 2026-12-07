@@ -57,12 +57,16 @@ fit <- bayesma(
 #> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
 #> See https://mc-stan.org/misc/warnings for details.
 fit_copas <- refit_bayesma(fit, model_type = "copas")
-#> Error in as_string(x): Can't convert a call to a string.
+#> Warning: 10 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 d <- pub_bias_d(fit_copas)
-#> Error: object 'fit_copas' not found
+#> Fitting the rho = 0 reference model.
 d
-#> Error: object 'd' not found
+#> Publication bias magnitude (Hellinger distance, mu)
+#>   D = 0.29 (moderate)
+#>   rho: -0.48 [-0.96, 0.84]
+#>   Cutoffs: 0.25 / 0.5 / 0.75 = moderate / high / very high.
 plot(d)
-#> Error: object 'd' not found
+
 # }
 ```

@@ -54,6 +54,5 @@ fit <- bayesma(
   n_int = N_Intervention
 )
 fit_ce <- refit_bayesma(fit, model_type = "common_effect")
-#> Error in as_string(x): Can't convert a call to a string.
 # }
 ```

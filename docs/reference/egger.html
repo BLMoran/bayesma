@@ -293,6 +293,8 @@ covariance. This uses <code>method = "sample"</code>.</p>
 <span class="r-in"><span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span></span>
 <span class="r-in"><span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See https://mc-stan.org/misc/warnings for details.</span>
 <span class="r-in"><span><span class="va">eg</span> <span class="op">&lt;-</span> <span class="fu">egger</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">eg</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bayesian Egger's regression test for small-study effects</span>
@@ -304,11 +306,11 @@ covariance. This uses <code>method = "sample"</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Slope (small-study effect)   -1.153 [-2.805, 0.448]  1.00      <span style="text-decoration: underline;">2</span>987</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Intercept (effect at s = 0)  -0.177 [-0.842, 0.497]  1.00      <span style="text-decoration: underline;">3</span>106</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> kappa (multiplicative SD)    0.909  [0.634, 1.409]   1.00      <span style="text-decoration: underline;">4</span>673</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Pooled log OR (latent model) -0.661 [-0.916, -0.436] 1.00      <span style="text-decoration: underline;">3</span>608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> tau (latent model)           0.179  [0.020, 0.513]   1.00      <span style="text-decoration: underline;">1</span>421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Slope (small-study effect)   -1.186 [-2.747, 0.388]  1.00      <span style="text-decoration: underline;">3</span>277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Intercept (effect at s = 0)  -0.161 [-0.825, 0.485]  1.00      <span style="text-decoration: underline;">3</span>175</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> kappa (multiplicative SD)    0.903  [0.624, 1.424]   1.00      <span style="text-decoration: underline;">3</span>845</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> Pooled log OR (latent model) -0.658 [-0.914, -0.429] 1.00      <span style="text-decoration: underline;">2</span>738</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> tau (latent model)           0.171  [0.018, 0.491]   1.00      <span style="text-decoration: underline;">1</span>469</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Pr(slope &gt; 0) = 0.10 | Pr(slope &lt; 0) = 0.90</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> No evidence of small-study effects: the 90% CrI for the slope includes 0. </span>

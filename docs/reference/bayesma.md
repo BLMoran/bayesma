@@ -428,10 +428,10 @@ fit
 
 # Student-t random effects with a sceptical prior on tau
 fit_t <- refit_bayesma(fit, re_dist = "student_t", tau_prior = "normal(0, 0.3)")
-#> Error in as_string(x): Can't convert a call to a string.
 
 # Robust Bayesian Copas selection model
 fit_copas <- refit_bayesma(fit, model_type = "copas")
-#> Error in as_string(x): Can't convert a call to a string.
+#> Warning: 9 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 # }
 ```

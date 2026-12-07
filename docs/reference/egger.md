@@ -210,6 +210,8 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 eg <- egger(fit)
 eg
 #> Bayesian Egger's regression test for small-study effects
@@ -221,11 +223,11 @@ eg
 #> # A tibble: 5 × 5
 #>   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
 #>   <chr>                        <chr>  <chr>            <chr>    <int>
-#> 1 Slope (small-study effect)   -1.153 [-2.805, 0.448]  1.00      2987
-#> 2 Intercept (effect at s = 0)  -0.177 [-0.842, 0.497]  1.00      3106
-#> 3 kappa (multiplicative SD)    0.909  [0.634, 1.409]   1.00      4673
-#> 4 Pooled log OR (latent model) -0.661 [-0.916, -0.436] 1.00      3608
-#> 5 tau (latent model)           0.179  [0.020, 0.513]   1.00      1421
+#> 1 Slope (small-study effect)   -1.186 [-2.747, 0.388]  1.00      3277
+#> 2 Intercept (effect at s = 0)  -0.161 [-0.825, 0.485]  1.00      3175
+#> 3 kappa (multiplicative SD)    0.903  [0.624, 1.424]   1.00      3845
+#> 4 Pooled log OR (latent model) -0.658 [-0.914, -0.429] 1.00      2738
+#> 5 tau (latent model)           0.171  [0.018, 0.491]   1.00      1469
 #> 
 #> Pr(slope > 0) = 0.10 | Pr(slope < 0) = 0.90
 #> No evidence of small-study effects: the 90% CrI for the slope includes 0. 

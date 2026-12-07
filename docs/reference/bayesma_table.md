@@ -43,6 +43,8 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
 bayesma_table(fit)
 
 

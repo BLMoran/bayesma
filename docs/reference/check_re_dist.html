@@ -146,10 +146,56 @@ plus a plain-language <code>interpretation</code>.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">check_re_dist</span><span class="op">(</span><span class="va">fit</span>, re_dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"normal"</span>, <span class="st">"student_t"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting <span style="color: #0000BB;">"student_t"</span> random effects.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in purrr::map(rlang::set_names(re_dist), function(d) {    if (identical(d, current))         return(x)    cli::cli_inform("Fitting {.val {d}} random effects.")    refit_bayesma(x, re_dist = d)}):</span> <span style="color: #00BBBB;">ℹ</span> In index: 2.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> With name: student_t.</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">Caused by error in `as_string()`:</span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Can't convert a call to a string.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> See https://mc-stan.org/misc/warnings for details.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1. Posterior predictive discrepancies: T(z) - T(z_rep)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   re_dist   statistic median  q2.5 q97.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> normal    skewness   -<span style="color: #BB0000;">0.02</span> -<span style="color: #BB0000;">1.62</span>  1.46</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> normal    kurtosis   -<span style="color: #BB0000;">0.03</span> -<span style="color: #BB0000;">2.26</span>  2.16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> normal    max_abs_z  -<span style="color: #BB0000;">0.09</span> -<span style="color: #BB0000;">1.49</span>  1.35</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> student_t skewness   -<span style="color: #BB0000;">0.05</span> -<span style="color: #BB0000;">1.77</span>  1.77</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> student_t kurtosis   -<span style="color: #BB0000;">0.05</span> -<span style="color: #BB0000;">2.61</span>  2.71</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> student_t max_abs_z  -<span style="color: #BB0000;">0.08</span> -<span style="color: #BB0000;">1.85</span>  1.64</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2. LOO comparison</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   re_dist   elpd_diff se_diff elpd_loo se_elpd_loo p_loo</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> normal         0       0       -<span style="color: #BB0000;">7.09</span>        1.52  1.74</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> student_t     -<span style="color: #BB0000;">0.02</span>    0.09    -<span style="color: #BB0000;">7.11</span>        1.57  1.72</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Pareto k (&gt; 0.7 flagged)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 0 × 3</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 variables: study &lt;chr&gt;, normal &lt;dbl&gt;, student_t &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3. Shape of the random-effects distribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   re_dist   quantity                median  q2.5 q97.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> student_t Degrees of freedom (nu) 16.93    3.2  55.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Cluster means exponentiated.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4. Inference by re_dist</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   re_dist   variable  median  q2.5 q97.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> normal    mu          0.53  0.4   0.7 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> student_t mu          0.53  0.4   0.69</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> normal    tau         0.15  0.01  0.52</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> student_t tau         0.15  0.01  0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> normal    theta_new   0.53  0.31  0.89</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> student_t theta_new   0.53  0.32  0.9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5. Interpretation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - PPC: No evidence of misfit for the normal model (all 95% CrIs of T(z) - T(z_rep) include 0).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - LOO: No meaningful difference between distributions (max |elpd_diff| = 0).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - nu: No evidence of heavy tails; nu is weakly identified (95% CrI: 3.2 to 55.2).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - Inference: Robust: mu, tau and prediction change by &lt;= 4% across distributions.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Overall: The normal random-effects distribution is adequate. Report the alternatives as a sensitivity analysis.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Note: With 12 studies, these checks have low power; absence of evidence is not evidence of normality.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
