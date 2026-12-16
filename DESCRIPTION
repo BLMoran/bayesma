@@ -49,15 +49,10 @@ Suggests:
     cmdstanr,
     metamedian,
     quarto,
-    rstan,
-    stanli,
-    stanr,
     testthat (>= 3.0.0),
     withr
 Additional_repositories:
-    https://stan-dev.r-universe.dev,
-    https://andrjohns.r-universe.dev,
-    https://seantalts.r-universe.dev
+    https://stan-dev.r-universe.dev
 VignetteBuilder: quarto
 LazyData: true
-Config/roxygen2/version: 8.1.2
+Config/roxygen2/version: 8.1.0

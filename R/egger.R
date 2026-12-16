@@ -47,10 +47,7 @@
 #' @param d_prior,tau_prior,baseline_prior `method = "latent"` only: priors for
 #'   the mean log OR, its between-study SD and the control-arm log odds in the
 #'   random-effects model of the 2x2 tables.
-#' @param backend Stan interface used to sample; see [bayesma()]. For a
-#'   `bayesma` fit, defaults to the backend that fit used.
-#' @param ... Sampler arguments passed to the backend, e.g. `chains`,
-#'   `iter_sampling`, `adapt_delta`, `seed`.
+#' @param ... Passed to the `$sample()` method of a [cmdstanr::CmdStanModel].
 #'
 #' @returns An object of class `bayesma_egger` with the fit, a summary of the
 #'   intercept and slope, and a one-line conclusion. It has `print()` and
@@ -114,25 +111,22 @@ egger <- function(data,
                   mean = NULL,
                   sd = NULL,
                   exposure = NULL,
-                  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
                   ...) {
 
   # ---- bayesma fit: reuse its data and column mapping ----
   if (inherits(data, "bayesma")) {
     x <- data
-    keep <- setdiff(names(x$settings$cols), "rob_var")
+    stored <- as.list(x$call)[-1]
+    keep <- intersect(names(stored), c(setdiff(column_args, c("data", "rob_var")), "control"))
     extra <- as.list(match.call())[-1]
-    extra <- extra[setdiff(names(extra), c("data", "measure", "control", keep))]
-    extra$backend <- extra$backend %||% x$meta$backend
+    extra <- extra[setdiff(names(extra), c("data", "measure", keep))]
     call <- rlang::call2(egger, data = x$input_data, measure = x$meta$measure,
-                         control = x$settings$args$control, !!!x$settings$cols[keep], !!!extra)
+                         !!!stored[keep], !!!extra)
     return(eval(call, parent.frame()))
   }
 
   measure <- rlang::arg_match(measure)
   heterogeneity <- rlang::arg_match(heterogeneity)
-  backend <- rlang::arg_match(backend)
-  check_backend(backend)
   deff_q <- rlang::enquo(design_effect)
   has_deff <- !rlang::quo_is_null(deff_q)
   arm_q <- rlang::enquo(arm_var)
@@ -179,7 +173,7 @@ egger <- function(data,
     }
     stan_data <- arm_data
     code <- build_egger_arm_code(heterogeneity, alpha_prior, beta_prior, kappa_prior, gamma_prior)
-    fit <- fit_stan(code, stan_data, ..., backend = backend)
+    fit <- fit_stan(code, stan_data, ...)
   } else {
     cols <- list(
       study_var = rlang::enquo(study_var),
@@ -239,7 +233,7 @@ egger <- function(data,
 
     code <- build_egger_code(method, heterogeneity, alpha_prior, beta_prior, kappa_prior,
                              gamma_prior, d_prior, tau_prior, baseline_prior)
-    fit <- fit_stan(code, stan_data, ..., backend = backend)
+    fit <- fit_stan(code, stan_data, ...)
   }
 
   # ---- Summaries ----

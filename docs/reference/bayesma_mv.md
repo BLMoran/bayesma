@@ -30,8 +30,6 @@ bayesma_mv(
   omega_prior = "lkj_corr_cholesky(2)",
   gamma_prior = NULL,
   benefit = c("lower", "higher"),
-  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
-  engine = c("nuts", "walnuts"),
   ...
 )
 
@@ -56,8 +54,6 @@ bayesma_long(
   ar_prior = "beta(2, 2)",
   gamma_prior = NULL,
   benefit = c("lower", "higher"),
-  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
-  engine = c("nuts", "walnuts"),
   ...
 )
 ```
@@ -133,32 +129,10 @@ bayesma_long(
   the intervention. Sets the direction of `Pr(Benefit)` and the default
   bias direction.
 
-- backend:
-
-  Stan interface used to compile and sample: `"cmdstanr"` (default),
-  `"stanr"`, `"stanli"` or `"rstan"`. Sampler arguments in `...` use the
-  'cmdstanr' names for every backend. For `"rstan"`, install 'rstan' and
-  'StanHeaders' from the same repository (both from CRAN, or both from
-  <https://stan-dev.r-universe.dev>); a mismatch stops compiled models
-  from loading. Once `"stanr"` has been used, 'rstan' (and so 'brms' and
-  'rstanarm') cannot load in that R session, because of a TBB library
-  clash; using `"rstan"` first, then `"stanr"`, works. `"cmdstanr"` and
-  `"stanli"` can be used alongside either.
-
-- engine:
-
-  MCMC algorithm: `"nuts"` (default, every backend) or `"walnuts"`, the
-  Within-orbit Adaptive Leapfrog No-U-Turn Sampler, which adapts the
-  step size within each trajectory (`backend = "stanli"`, version 0.30.0
-  or later, or `"stanr"`). WALNUTS may not record divergences, tree
-  depth or energy;
-  [`diagnostics()`](https://blmoran.github.io/bayesma/reference/diagnostics.md)
-  then shows those checks as `n/a`.
-
 - ...:
 
-  Sampler arguments passed to the backend, e.g. `chains`,
-  `iter_sampling`, `adapt_delta`, `seed`.
+  Passed to the `$sample()` method of a
+  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html).
 
 - time_var:
 
@@ -213,52 +187,42 @@ bayesma_mv(
   sd = sd,
   n = n
 )
-#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
 #>       Model: Multivariate  random effects 
 #>       Stage: Two Stage 
 #>     Measure: MD 
 #>     Studies: 6  | Contrasts: 12 
 #>  Components: Pain, Function 
 #> Within-study correlation (rho_w): 0.5  
-#>       Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
-#>              total post-warmup draws = 4000
-#>     Backend: CmdStanR
-#>     Sampler: NUTS
 #> 
 #> Pooled effects (Mean Difference):
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      -0.09    -0.43       0.23        1.00      3548
-#> 2 Function  -0.68    -1.00       -0.35       1.00      2962
+#> 1 Pain      -0.09    -0.42       0.24        1.00      3311
+#> 2 Function  -0.68    -0.99       -0.35       1.00      2930
 #> 
 #> Prediction (new study):
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      -0.09    -0.60       0.40        1.00      3320
-#> 2 Function  -0.69    -1.18       -0.20       1.00      3900
+#> 1 Pain      -0.08    -0.59       0.45        1.00      3619
+#> 2 Function  -0.68    -1.18       -0.17       1.00      3530
 #> 
 #> Heterogeneity (tau):
 #> # A tibble: 2 × 6
 #>   component Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>     <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain      0.11     0.01        0.47        1.00      2514
-#> 2 Function  0.11     0.01        0.46        1.00      2840
+#> 1 Pain      0.11     0.01        0.47        1.00      3198
+#> 2 Function  0.11     0.01        0.45        1.00      2986
 #> 
 #> Between-study correlation:
 #> # A tibble: 1 × 6
 #>   component       Estimate `l-95% CrI` `u-95% CrI` Rhat  Bulk_ESS
 #>   <chr>           <chr>    <chr>       <chr>       <chr>    <int>
-#> 1 Pain ~ Function 0.05     -0.79       0.83        1.00      4967
+#> 1 Pain ~ Function 0.08     -0.79       0.84        1.00      5293
 #> 
 #> Pr(Benefit):
-#>   Pain: 0.71
+#>   Pain: 0.70
 #>   Function: >0.99
-#> 
-#> Draws were sampled using NUTS. For each parameter, Bulk_ESS
-#> is an effective sample size measure, and Rhat is the
-#> potential scale reduction factor on split chains (at convergence, Rhat = 1).
 # }
 ```

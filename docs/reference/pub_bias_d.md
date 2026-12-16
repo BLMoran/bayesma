@@ -54,17 +54,15 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
-#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
 fit_copas <- refit_bayesma(fit, model_type = "copas")
-#> Warning: 10 of 4000 (0.0%) transitions ended with a divergence.
+#> Warning: 45 of 4000 (1.0%) transitions ended with a divergence.
 #> See https://mc-stan.org/misc/warnings for details.
 d <- pub_bias_d(fit_copas)
 #> Fitting the rho = 0 reference model.
 d
 #> Publication bias magnitude (Hellinger distance, mu)
-#>   D = 0.29 (moderate)
-#>   rho: -0.48 [-0.96, 0.84]
+#>   D = 0.30 (moderate)
+#>   rho: -0.45 [-0.95, 0.87]
 #>   Cutoffs: 0.25 / 0.5 / 0.75 = moderate / high / very high.
 plot(d)
 

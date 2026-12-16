@@ -50,7 +50,6 @@ egger(
   mean = NULL,
   sd = NULL,
   exposure = NULL,
-  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
   ...
 )
 ```
@@ -165,16 +164,10 @@ egger(
   Arm-level data used with `arm_var`: `events` and `n` for OR and RR,
   `events` and `exposure` for IRR, `mean`, `sd` and `n` for MD.
 
-- backend:
-
-  Stan interface used to sample; see
-  [`bayesma()`](https://blmoran.github.io/bayesma/reference/bayesma.md).
-  For a `bayesma` fit, defaults to the backend that fit used.
-
 - ...:
 
-  Sampler arguments passed to the backend, e.g. `chains`,
-  `iter_sampling`, `adapt_delta`, `seed`.
+  Passed to the `$sample()` method of a
+  [cmdstanr::CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html).
 
 ## Value
 
@@ -210,8 +203,6 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention
 )
-#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
 eg <- egger(fit)
 eg
 #> Bayesian Egger's regression test for small-study effects
@@ -223,13 +214,13 @@ eg
 #> # A tibble: 5 × 5
 #>   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
 #>   <chr>                        <chr>  <chr>            <chr>    <int>
-#> 1 Slope (small-study effect)   -1.186 [-2.747, 0.388]  1.00      3277
-#> 2 Intercept (effect at s = 0)  -0.161 [-0.825, 0.485]  1.00      3175
-#> 3 kappa (multiplicative SD)    0.903  [0.624, 1.424]   1.00      3845
-#> 4 Pooled log OR (latent model) -0.658 [-0.914, -0.429] 1.00      2738
-#> 5 tau (latent model)           0.171  [0.018, 0.491]   1.00      1469
+#> 1 Slope (small-study effect)   -1.180 [-2.882, 0.414]  1.00      3260
+#> 2 Intercept (effect at s = 0)  -0.168 [-0.857, 0.531]  1.00      3156
+#> 3 kappa (multiplicative SD)    0.912  [0.632, 1.418]   1.00      4261
+#> 4 Pooled log OR (latent model) -0.662 [-0.906, -0.427] 1.00      3771
+#> 5 tau (latent model)           0.170  [0.016, 0.505]   1.01      1372
 #> 
-#> Pr(slope > 0) = 0.10 | Pr(slope < 0) = 0.90
+#> Pr(slope > 0) = 0.11 | Pr(slope < 0) = 0.89
 #> No evidence of small-study effects: the 90% CrI for the slope includes 0. 
 plot(eg)
 
