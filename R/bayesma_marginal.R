@@ -167,7 +167,7 @@ stan_draws_matrix <- function(x, variable) {
 
 fit_column <- function(x, arg) {
   if (!is.null(x$meta$arm_var)) return(x$data[[arg]])
-  rlang::eval_tidy(x$call[[arg]], x$data, env = rlang::fn_env(bayesma))
+  rlang::eval_tidy(x$settings$cols[[arg]], x$data, env = rlang::fn_env(bayesma))
 }
 
 risk_difference_draws <- function(x, estimand, baseline_risk) {

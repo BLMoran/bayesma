@@ -71,8 +71,6 @@ fit_reg <- bayesma_mreg(
 )
 #> Warning: Fewer than 10 studies per moderator coefficient (12 studies, 3 coefficients);
 #> estimates may be unstable.
-#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
-#> See https://mc-stan.org/misc/warnings for details.
 sg <- mreg_effects(fit_reg, "Surgery", comparisons = "reference")
 mreg_table(sg)
 

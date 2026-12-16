@@ -47,23 +47,48 @@ Install the development version from GitHub:
 remotes::install_github("BLMoran/bayesma")
 ```
 
-bayesma uses [cmdstanr](https://mc-stan.org/cmdstanr/) as its Stan
-backend. If you do not already have it:
+### Stan backends
+
+bayesma fits every model through one of four Stan interfaces, chosen
+with the `backend` argument. **CmdStanR is the default**, so you only
+need it to get started:
 
 ``` r
 install.packages("cmdstanr", repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
 cmdstanr::install_cmdstan()
 ```
 
-A C++ toolchain is required:
+A C++ toolchain is required for CmdStanR and RStan:
 [Rtools](https://cran.r-project.org/bin/windows/Rtools/) on Windows, or
 the Xcode command line tools on macOS (`xcode-select --install`).
+
+| Backend | `backend =` | Notes |
+|----|----|----|
+| CmdStanR | `"cmdstanr"` | Default. Samples in a separate CmdStan process. |
+| RStan | `"rstan"` | Install `rstan` and `StanHeaders` from the same repository. |
+| Stanli | `"stanli"` | Interprets Stan models, so no C++ toolchain and almost no compile time. |
+| StanR | `"stanr"` | Experimental. Once used, `rstan` (and so `brms`) cannot load in the same R session. |
+
+The other backends are optional:
+
+``` r
+install.packages("rstan", repos = c("https://stan-dev.r-universe.dev", getOption("repos")))
+install.packages("stanli", repos = c("https://seantalts.r-universe.dev", getOption("repos")))
+install.packages("stanr", repos = c("https://andrjohns.r-universe.dev", getOption("repos")))
+```
+
+Sampler arguments such as `chains`, `iter_sampling`, `adapt_delta` and
+`seed` use the CmdStanR names for every backend. The `engine` argument
+chooses the sampler: NUTS (default) on every backend, or WALNUTS with
+Stanli or StanR.
 
 ## Overview
 
 | Area | Functions |
 |----|----|
 | **Fitting** | `bayesma()`, `bayesma_mreg()`, `bayesma_mv()`, `bayesma_long()`, `refit_bayesma()` |
+| **Backends** | `backend = "cmdstanr"` (default), `"rstan"`, `"stanli"` or `"stanr"` |
+| **Samplers** | `engine = "nuts"` (default) or `"walnuts"` (Stanli, StanR) |
 | **Likelihoods** | Two-stage (normal) or one-stage (binomial, Poisson, Gaussian) for OR, RR, IRR, MD and SMD; two-stage for the difference in medians (`"MedD"`) |
 | **Heterogeneity** | Normal, Student-t, skew-normal and two-cluster random effects; HKSJ and t small-sample adjustments |
 | **Small-study bias** | PET-PEESE, bias-corrected (Verde; Jung & Aloe), Copas and step-function selection, mixture and outlier models; `egger()`, `pub_bias_d()` |
@@ -92,99 +117,182 @@ fit <- bayesma(
   event_int = Event_Intervention,
   n_int = N_Intervention,
   mu_prior = "normal(0, 1)",
-  tau_prior = "normal(0, 0.5)"
-)
+  tau_prior = "normal(0, 0.5)",
+  seed = 1)
+
 fit
+#>       Model: Random Effects 
+#>       Stage: Two Stage 
+#>  Likelihood: Gaussian 
+#>     Measure: OR 
+#>     Studies: 12 
+#>       Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
+#>              total post-warmup draws = 4000
+#>     Backend: CmdStanR
+#>     Sampler: NUTS
+#> 
+#> Formula:
+#>   y_i ~ Normal(theta_i, sigma_i^2)
+#>   theta_i ~ Normal(mu, tau^2)
+#> 
+#> Priors:
+#>   mu    ~ Normal(0, 1) 
+#>   tau   ~ Half-Normal(0, 0.5) 
+#> 
+#> Pooled Effect (Odds Ratio):
+#>            Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#> mu             0.53      0.14      0.4     0.69    1     3092     2349
+#> prediction     0.53      0.26      0.3     0.89    1     4110     3529
+#>   Estimates exponentiated; Est.Error is on the log scale.
+#> 
+#> Heterogeneity:
+#>     Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+#> tau     0.17      0.13     0.01      0.5    1     1845     1935
+#> 
+#> Probabilities:
+#>   Pr(Benefit) [vs 1]  >0.99
+#> 
+#> Draws were sampled using NUTS. For each parameter, Bulk_ESS
+#> and Tail_ESS are effective sample size measures, and Rhat is the
+#> potential scale reduction factor on split chains (at convergence, Rhat = 1).
 ```
 
-          Model: Random Effects 
-          Stage: Two Stage 
-     Likelihood: Gaussian 
-        Measure: OR 
-        Studies: 12 
-          Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;
-                 total post-warmup draws = 4000
+`bayesma_table()` gives the same results as a `gt` table, ready to
+publish:
 
-    Formula:
-      y_i ~ Normal(theta_i, sigma_i^2)
-      theta_i ~ Normal(mu, tau^2)
+``` r
+bayesma_table(fit)
+```
 
-    Priors:
-      mu    ~ Normal(0, 1) 
-      tau   ~ Half-Normal(0, 0.5) 
+    #> file:////var/folders/7_/763ybk7575z0fg8dd9yn2tch0000gn/T//RtmpPfbWJ6/file2fab740e3ba4.html screenshot completed
 
-    Pooled Effect (Odds Ratio):
-               Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
-    mu             0.53      0.14      0.4     0.69    1     3315     2213
-    prediction     0.53      0.26      0.3     0.90    1     3923     3602
-      Estimates exponentiated; Est.Error is on the log scale.
+<img src="man/figures/README-bayesma-table.png" alt="" width="100%" />
 
-    Heterogeneity:
-        Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
-    tau     0.18      0.13     0.01     0.49    1     1902     2157
+### Choose a backend and sampler
 
-    Probabilities:
-      Pr(Benefit) [vs 1]  >0.99
+Any model can be fitted with another backend or sampler, and
+`refit_bayesma()` changes them on an existing fit:
 
-`bayesma_table(fit)` gives the same results as a `gt` table, ready to
-publish.
+``` r
+fit_stanli <- refit_bayesma(fit, backend = "stanli")
+fit_walnuts <- refit_bayesma(fit, backend = "stanli", engine = "walnuts")
+```
 
 ### Check the model
 
+`diagnostics()` combines trace plots, a posterior predictive check,
+autocorrelation plots and the sampler checks for the backend and sampler
+used:
+
 ``` r
-diagnostics(fit)                  # trace, posterior predictive, ACF and sampler checks
-pp_check(fit, type = "intervals")
-check_re_dist(fit)                # is a normal random-effects distribution adequate?
+diagnostics(fit)
 ```
 
-### Try other models and compare them
+<img src="man/figures/README-diagnostics-1.png" alt="" width="100%" />
 
-`refit_bayesma()` re-runs a fit with some arguments changed.
-`compare_models()` ranks the models by leave-one-study-out
-cross-validation, so you can compare one-stage with two-stage models.
+`pp_check()`, `trace_plot()` and `acf_plot()` give each panel on its
+own, and `check_re_dist()` checks whether a normal random-effects
+distribution is adequate.
+
+### Model comparison
+
+`refit_bayesma()` refits a model with some arguments changed.
+`compare_models()` ranks models by leave-one-study-out cross-validation
+(LOSO-CV) on the effect-size scale, so one-stage and two-stage models
+can be compared directly. LOSO-CV refits every model once per study, so
+it takes a little while.
 
 ``` r
-fit_os     <- refit_bayesma(fit, stage = "one_stage")
-fit_t      <- refit_bayesma(fit, re_dist = "student_t")
-fit_copas  <- refit_bayesma(fit, model_type = "copas")
+fit_ce <- refit_bayesma(fit, model_type = "common_effect")
+fit_os <- refit_bayesma(fit, stage = "one_stage")
+fit_t <- refit_bayesma(fit, re_dist = "student_t")
 
-cmp <- compare_models(normal = fit, one_stage = fit_os, student_t = fit_t)
+cmp <- compare_models(
+  random = fit,
+  common = fit_ce,
+  one_stage = fit_os,
+  student_t = fit_t,
+  quiet = TRUE)
+#> Warning: Some Pareto k diagnostic values are too high. See help('pareto-k-diagnostic') for details.
+#> Warning: Some Pareto k diagnostic values are too high. See help('pareto-k-diagnostic') for details.
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 3 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 8 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 4 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> 
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> 
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> 
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 2 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+#> Warning: 1 of 4000 (0.0%) transitions ended with a divergence.
+#> See https://mc-stan.org/misc/warnings for details.
+```
+
+``` r
 compare_table(cmp)
-compare_plot(cmp, type = "calibration")
 ```
+
+    #> file:////var/folders/7_/763ybk7575z0fg8dd9yn2tch0000gn/T//RtmpPfbWJ6/file2fab1ddf67c4.html screenshot completed
+
+<img src="man/figures/README-compare-table.png" alt="" width="100%" />
+
+`compare_plot()` shows the LOSO-CV scores, calibration, ELPD and Pareto
+*k* diagnostics.
 
 ### Small-study effects
 
 ``` r
 egger(fit)
+#> Bayesian Egger's regression test for small-study effects
+#>     Measure: OR 
+#>     Studies: 12 
+#>   Predictor: latent true SE (Shi, Chu & Lin, 2020) 
+#>      Errors: multiplicative, N(0, kappa^2 s_i^2) 
+#> 
+#> # A tibble: 5 × 5
+#>   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
+#>   <chr>                        <chr>  <chr>            <chr>    <int>
+#> 1 Slope (small-study effect)   -1.146 [-2.751, 0.444]  1.00      3263
+#> 2 Intercept (effect at s = 0)  -0.176 [-0.854, 0.501]  1.00      3211
+#> 3 kappa (multiplicative SD)    0.906  [0.635, 1.421]   1.00      4612
+#> 4 Pooled log OR (latent model) -0.662 [-0.902, -0.432] 1.00      3589
+#> 5 tau (latent model)           0.170  [0.015, 0.507]   1.00      1313
+#> 
+#> Pr(slope > 0) = 0.11 | Pr(slope < 0) = 0.89
+#> No evidence of small-study effects: the 90% CrI for the slope includes 0.
 ```
-
-    Bayesian Egger's regression test for small-study effects
-        Measure: OR 
-        Studies: 12 
-      Predictor: latent true SE (Shi, Chu & Lin, 2020) 
-         Errors: multiplicative, N(0, kappa^2 s_i^2) 
-
-      Parameter                    Median `90% CrI`        Rhat  Bulk_ESS
-    1 Slope (small-study effect)   -1.169 [-2.780, 0.435]  1.00      3281
-    2 Intercept (effect at s = 0)  -0.172 [-0.846, 0.512]  1.00      3473
-    3 kappa (multiplicative SD)    0.909  [0.637, 1.447]   1.00      4058
-    4 Pooled log OR (latent model) -0.659 [-0.917, -0.429] 1.00      3441
-    5 tau (latent model)           0.172  [0.017, 0.499]   1.00      1284
-
-    Pr(slope > 0) = 0.114 | Pr(slope < 0) = 0.886
-    No evidence of small-study effects: the 90% CrI for the slope includes 0. 
 
 Bias-adjusted models are chosen with `model_type`, and their settings go
 in `bias_control`:
 
 ``` r
-fit_pp  <- refit_bayesma(fit, model_type = "pet_peese")
-fit_sel <- refit_bayesma(fit, model_type = "selection",
-                         bias_control = list(steps = c(0.025, 0.5)))
-fit_bc  <- refit_bayesma(fit, model_type = "bc_jung", rob_var = Overall)
+fit_pp <- refit_bayesma(fit, model_type = "pet_peese")
+fit_sel <- refit_bayesma(fit, model_type = "selection", bias_control = list(steps = c(0.025, 0.5)))
+fit_bc <- refit_bayesma(fit, model_type = "bc_jung", rob_var = Overall)
 
-pub_bias_d(fit_sel)   # how much does selection move mu?
+pub_bias_d(fit_sel)
 ```
 
 ### Meta-regression
@@ -199,21 +307,38 @@ fit_reg <- bayesma_mreg(
   event_ctrl = Event_Control,
   n_ctrl = N_Control,
   event_int = Event_Intervention,
-  n_int = N_Intervention
-)
+  n_int = N_Intervention,
+  seed = 1)
+#> Warning: Fewer than 10 studies per moderator coefficient (12 studies, 3 coefficients);
+#> estimates may be unstable.
 
 mreg_effects(fit_reg, "Surgery", comparisons = "reference")
+#> Effects by Surgery (Odds Ratio)
+#> # A tibble: 7 × 4
+#>   type       group                    `Estimate [95% CrI]` `Pr(Benefit)`
+#>   <chr>      <chr>                    <chr>                <chr>        
+#> 1 Effect     Colorectal               0.45 [0.26, 0.78]    >0.99        
+#> 2 Effect     Gynaecology              0.33 [0.15, 0.73]    >0.99        
+#> 3 Effect     Plastics                 0.49 [0.29, 0.82]    >0.99        
+#> 4 Effect     Vascular                 0.66 [0.45, 0.98]    0.98         
+#> 5 Difference Gynaecology / Colorectal 0.73 [0.31, 1.84]    0.76         
+#> 6 Difference Plastics / Colorectal    1.10 [0.51, 2.24]    0.40         
+#> 7 Difference Vascular / Colorectal    1.49 [0.76, 2.78]    0.12         
+#>   Differences are ratios (OR ratio).
+#>   Difference rows: Pr(first group better than second).
 ```
 
-    Effects by Surgery (Odds Ratio)
-      type       group                    `Estimate [95% CrI]` `Pr(Benefit)`
-    1 Effect     Colorectal               0.45 [0.27, 0.79]    >0.99        
-    2 Effect     Gynaecology              0.33 [0.15, 0.73]    >0.99        
-    3 Effect     Plastics                 0.49 [0.29, 0.80]    >0.99        
-    4 Effect     Vascular                 0.66 [0.44, 0.98]    0.98         
-    5 Difference Gynaecology / Colorectal 0.73 [0.31, 1.76]    0.75         
-    6 Difference Plastics / Colorectal    1.08 [0.52, 2.17]    0.41         
-    7 Difference Vascular / Colorectal    1.46 [0.75, 2.73]    0.13         
+### Beyond a single outcome
+
+bayesma also fits several outcomes per study (`bayesma_mv()`), several
+time points per study (`bayesma_long()`) and trials with more than one
+intervention arm (`bayesma(arm_var = ...)`). Each uses long-format
+arm-level data and works with every backend. See the
+[multivariate](https://blmoran.github.io/bayesma/articles/multivariate-meta-analysis.html),
+[longitudinal](https://blmoran.github.io/bayesma/articles/longitudinal-meta-analysis.html)
+and
+[multi-arm](https://blmoran.github.io/bayesma/articles/multiarm-models.html)
+vignettes.
 
 ## Data Requirements
 
@@ -227,7 +352,10 @@ you need depends on `measure`:
 | `"IRR"` | `event_ctrl`, `time_ctrl`, `event_int`, `time_int` |
 | `"MedD"` | `n_ctrl`, `n_int`, and per arm any of: `min`, `median`, `max`; `q1`, `median`, `q3`; `mean`, `sd` (needs [metamedian](https://github.com/stmcg/metamedian)) |
 
-`bayesma_mv()` and `bayesma_long()` take long-format arm-level data (one row per study and arm, plus an outcome or time column). For multi-arm trials, `bayesma()` takes the same format with `arm_var`, `control` and `events`, `n`, `mean`, `sd` or `exposure`.
+`bayesma_mv()` and `bayesma_long()` take long-format arm-level data (one
+row per study and arm, plus an outcome or time column). For multi-arm
+trials, `bayesma()` takes the same format with `arm_var`, `control` and
+`events`, `n`, `mean`, `sd` or `exposure`.
 
 Example datasets `binary_outcome` and `cont_outcome` are included in the
 package.
@@ -235,8 +363,11 @@ package.
 ## Dependencies
 
 - [cmdstanr](https://mc-stan.org/cmdstanr/) +
-  [CmdStan](https://mc-stan.org/users/interfaces/cmdstan): Stan
-  interface for MCMC sampling
+  [CmdStan](https://mc-stan.org/users/interfaces/cmdstan): default Stan
+  backend
+- Optional backends: [rstan](https://mc-stan.org/rstan/),
+  [stanli](https://github.com/seantalts/stanli) and
+  [stanr](https://github.com/andrjohns/stanr)
 - [posterior](https://mc-stan.org/posterior/),
   [loo](https://mc-stan.org/loo/),
   [bayesplot](https://mc-stan.org/bayesplot/): draws, cross-validation

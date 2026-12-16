@@ -13,9 +13,9 @@
 <link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
-<link href="deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
-<link href="deps/Montserrat-0.4.10/font.css" rel="stylesheet">
+<script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Open_Sans-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="deps/Montserrat-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Bayesian Meta Analyses in R">
@@ -143,11 +143,55 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"BLMoran/bayesma"</span><span class="op">)</span></span></code></pre></div>
-<p>bayesma uses <a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a> as its Stan backend. If you do not already have it:</p>
+<div class="section level3">
+<h3 id="stan-backends">Stan backends<a class="anchor" aria-label="anchor" href="#stan-backends"></a>
+</h3>
+<p>bayesma fits every model through one of four Stan interfaces, chosen with the <code>backend</code> argument. <strong>CmdStanR is the default</strong>, so you only need it to get started:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"cmdstanr"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://stan-dev.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">cmdstanr</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/cmdstanr/reference/install_cmdstan.html" class="external-link">install_cmdstan</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>A C++ toolchain is required: <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a> on Windows, or the Xcode command line tools on macOS (<code>xcode-select --install</code>).</p>
+<p>A C++ toolchain is required for CmdStanR and RStan: <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a> on Windows, or the Xcode command line tools on macOS (<code>xcode-select --install</code>).</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr>
+<th>Backend</th>
+<th><code>backend =</code></th>
+<th>Notes</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>CmdStanR</td>
+<td><code>"cmdstanr"</code></td>
+<td>Default. Samples in a separate CmdStan process.</td>
+</tr>
+<tr>
+<td>RStan</td>
+<td><code>"rstan"</code></td>
+<td>Install <code>rstan</code> and <code>StanHeaders</code> from the same repository.</td>
+</tr>
+<tr>
+<td>Stanli</td>
+<td><code>"stanli"</code></td>
+<td>Interprets Stan models, so no C++ toolchain and almost no compile time.</td>
+</tr>
+<tr>
+<td>StanR</td>
+<td><code>"stanr"</code></td>
+<td>Experimental. Once used, <code>rstan</code> (and so <code>brms</code>) cannot load in the same R session.</td>
+</tr>
+</tbody>
+</table>
+<p>The other backends are optional:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rstan"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://stan-dev.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"stanli"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://seantalts.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"stanr"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://andrjohns.r-universe.dev"</span>, <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"repos"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Sampler arguments such as <code>chains</code>, <code>iter_sampling</code>, <code>adapt_delta</code> and <code>seed</code> use the CmdStanR names for every backend. The <code>engine</code> argument chooses the sampler: NUTS (default) on every backend, or WALNUTS with Stanli or StanR.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
@@ -167,6 +211,17 @@
 <td>
 <code><a href="reference/bayesma.html">bayesma()</a></code>, <code><a href="reference/bayesma_mreg.html">bayesma_mreg()</a></code>, <code><a href="reference/bayesma_mv.html">bayesma_mv()</a></code>, <code><a href="reference/bayesma_mv.html">bayesma_long()</a></code>, <code><a href="reference/refit_bayesma.html">refit_bayesma()</a></code>
 </td>
+</tr>
+<tr>
+<td><strong>Backends</strong></td>
+<td>
+<code>backend = "cmdstanr"</code> (default), <code>"rstan"</code>, <code>"stanli"</code> or <code>"stanr"</code>
+</td>
+</tr>
+<tr>
+<td><strong>Samplers</strong></td>
+<td>
+<code>engine = "nuts"</code> (default) or <code>"walnuts"</code> (Stanli, StanR)</td>
 </tr>
 <tr>
 <td><strong>Likelihoods</strong></td>
@@ -215,7 +270,7 @@
 <h3 id="fit-a-random-effects-meta-analysis">Fit a random-effects meta-analysis<a class="anchor" aria-label="anchor" href="#fit-a-random-effects-meta-analysis"></a>
 </h3>
 <p>Column arguments take bare column names. Priors are Stan sampling statements, and ratio measures are modelled on the log scale.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://blmoran.github.io/bayesma">bayesma</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bayesma.html">bayesma</a></span><span class="op">(</span></span>
@@ -228,93 +283,157 @@
 <span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
 <span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
 <span>  mu_prior <span class="op">=</span> <span class="st">"normal(0, 1)"</span>,</span>
-<span>  tau_prior <span class="op">=</span> <span class="st">"normal(0, 0.5)"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">fit</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>      Model<span class="sc">:</span> Random Effects </span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>      Stage<span class="sc">:</span> Two Stage </span>
-<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a> Likelihood<span class="sc">:</span> Gaussian </span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>    Measure<span class="sc">:</span> OR </span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>    Studies<span class="sc">:</span> <span class="dv">12</span> </span>
-<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>      Draws<span class="sc">:</span> <span class="dv">4</span> chains, each with iter_sampling <span class="ot">=</span> <span class="dv">1000</span>; warmup <span class="ot">=</span> <span class="dv">1000</span>;</span>
-<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>             total post<span class="sc">-</span>warmup draws <span class="ot">=</span> <span class="dv">4000</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>Formula<span class="sc">:</span></span>
-<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  y_i <span class="sc">~</span> <span class="fu">Normal</span>(theta_i, sigma_i<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  theta_i <span class="sc">~</span> <span class="fu">Normal</span>(mu, tau<span class="sc">^</span><span class="dv">2</span>)</span>
-<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a></span>
-<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>Priors<span class="sc">:</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  mu    <span class="sc">~</span> <span class="fu">Normal</span>(<span class="dv">0</span>, <span class="dv">1</span>) </span>
-<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  tau   <span class="sc">~</span> Half<span class="sc">-</span><span class="fu">Normal</span>(<span class="dv">0</span>, <span class="fl">0.5</span>) </span>
-<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a></span>
-<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>Pooled <span class="fu">Effect</span> (Odds Ratio)<span class="sc">:</span></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>           Estimate Est.Error l<span class="dv">-95</span><span class="sc">% CI u-95%</span> CI Rhat Bulk_ESS Tail_ESS</span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>mu             <span class="fl">0.53</span>      <span class="fl">0.14</span>      <span class="fl">0.4</span>     <span class="fl">0.69</span>    <span class="dv">1</span>     <span class="dv">3315</span>     <span class="dv">2213</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>prediction     <span class="fl">0.53</span>      <span class="fl">0.26</span>      <span class="fl">0.3</span>     <span class="fl">0.90</span>    <span class="dv">1</span>     <span class="dv">3923</span>     <span class="dv">3602</span></span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  Estimates exponentiated; Est.Error is on the log scale.</span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>Heterogeneity<span class="sc">:</span></span>
-<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>    Estimate Est.Error l<span class="dv">-95</span><span class="sc">% CI u-95%</span> CI Rhat Bulk_ESS Tail_ESS</span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>tau     <span class="fl">0.18</span>      <span class="fl">0.13</span>     <span class="fl">0.01</span>     <span class="fl">0.49</span>    <span class="dv">1</span>     <span class="dv">1902</span>     <span class="dv">2157</span></span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a></span>
-<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>Probabilities<span class="sc">:</span></span>
-<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>  <span class="fu">Pr</span>(Benefit) [vs <span class="dv">1</span>]  <span class="sc">&gt;</span><span class="fl">0.99</span></span></code></pre></div>
-<p><code>bayesma_table(fit)</code> gives the same results as a <code>gt</code> table, ready to publish.</p>
+<span>  tau_prior <span class="op">=</span> <span class="st">"normal(0, 0.5)"</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span></span>
+<span><span class="co">#&gt;       Model: Random Effects </span></span>
+<span><span class="co">#&gt;       Stage: Two Stage </span></span>
+<span><span class="co">#&gt;  Likelihood: Gaussian </span></span>
+<span><span class="co">#&gt;     Measure: OR </span></span>
+<span><span class="co">#&gt;     Studies: 12 </span></span>
+<span><span class="co">#&gt;       Draws: 4 chains, each with iter_sampling = 1000; warmup = 1000;</span></span>
+<span><span class="co">#&gt;              total post-warmup draws = 4000</span></span>
+<span><span class="co">#&gt;     Backend: CmdStanR</span></span>
+<span><span class="co">#&gt;     Sampler: NUTS</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Formula:</span></span>
+<span><span class="co">#&gt;   y_i ~ Normal(theta_i, sigma_i^2)</span></span>
+<span><span class="co">#&gt;   theta_i ~ Normal(mu, tau^2)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Priors:</span></span>
+<span><span class="co">#&gt;   mu    ~ Normal(0, 1) </span></span>
+<span><span class="co">#&gt;   tau   ~ Half-Normal(0, 0.5) </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Pooled Effect (Odds Ratio):</span></span>
+<span><span class="co">#&gt;            Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span><span class="co">#&gt; mu             0.53      0.14      0.4     0.69    1     3092     2349</span></span>
+<span><span class="co">#&gt; prediction     0.53      0.26      0.3     0.89    1     4110     3529</span></span>
+<span><span class="co">#&gt;   Estimates exponentiated; Est.Error is on the log scale.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Heterogeneity:</span></span>
+<span><span class="co">#&gt;     Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS</span></span>
+<span><span class="co">#&gt; tau     0.17      0.13     0.01      0.5    1     1845     1935</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Probabilities:</span></span>
+<span><span class="co">#&gt;   Pr(Benefit) [vs 1]  &gt;0.99</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Draws were sampled using NUTS. For each parameter, Bulk_ESS</span></span>
+<span><span class="co">#&gt; and Tail_ESS are effective sample size measures, and Rhat is the</span></span>
+<span><span class="co">#&gt; potential scale reduction factor on split chains (at convergence, Rhat = 1).</span></span></code></pre></div>
+<p><code><a href="reference/bayesma_table.html">bayesma_table()</a></code> gives the same results as a <code>gt</code> table, ready to publish:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/bayesma_table.html">bayesma_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co">#&gt; file:////var/folders/7_/763ybk7575z0fg8dd9yn2tch0000gn/T//RtmpPfbWJ6/file2fab740e3ba4.html screenshot completed</span></span></code></pre></div>
+<p><img src="reference/figures/README-bayesma-table.png" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="choose-a-backend-and-sampler">Choose a backend and sampler<a class="anchor" aria-label="anchor" href="#choose-a-backend-and-sampler"></a>
+</h3>
+<p>Any model can be fitted with another backend or sampler, and <code><a href="reference/refit_bayesma.html">refit_bayesma()</a></code> changes them on an existing fit:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_stanli</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, backend <span class="op">=</span> <span class="st">"stanli"</span><span class="op">)</span></span>
+<span><span class="va">fit_walnuts</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, backend <span class="op">=</span> <span class="st">"stanli"</span>, engine <span class="op">=</span> <span class="st">"walnuts"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="check-the-model">Check the model<a class="anchor" aria-label="anchor" href="#check-the-model"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                  <span class="co"># trace, posterior predictive, ACF and sampler checks</span></span>
-<span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"intervals"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/check_re_dist.html">check_re_dist</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>                <span class="co"># is a normal random-effects distribution adequate?</span></span></code></pre></div>
+<p><code><a href="reference/diagnostics.html">diagnostics()</a></code> combines trace plots, a posterior predictive check, autocorrelation plots and the sampler checks for the backend and sampler used:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-diagnostics-1.png" alt="" width="100%"></p>
+<p><code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code>, <code><a href="reference/trace_plot.html">trace_plot()</a></code> and <code><a href="reference/trace_plot.html">acf_plot()</a></code> give each panel on its own, and <code><a href="reference/check_re_dist.html">check_re_dist()</a></code> checks whether a normal random-effects distribution is adequate.</p>
 </div>
 <div class="section level3">
-<h3 id="try-other-models-and-compare-them">Try other models and compare them<a class="anchor" aria-label="anchor" href="#try-other-models-and-compare-them"></a>
+<h3 id="model-comparison">Model comparison<a class="anchor" aria-label="anchor" href="#model-comparison"></a>
 </h3>
-<p><code><a href="reference/refit_bayesma.html">refit_bayesma()</a></code> re-runs a fit with some arguments changed. <code><a href="reference/compare_models.html">compare_models()</a></code> ranks the models by leave-one-study-out cross-validation, so you can compare one-stage with two-stage models.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_os</span>     <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, stage <span class="op">=</span> <span class="st">"one_stage"</span><span class="op">)</span></span>
-<span><span class="va">fit_t</span>      <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, re_dist <span class="op">=</span> <span class="st">"student_t"</span><span class="op">)</span></span>
-<span><span class="va">fit_copas</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"copas"</span><span class="op">)</span></span>
+<p><code><a href="reference/refit_bayesma.html">refit_bayesma()</a></code> refits a model with some arguments changed. <code><a href="reference/compare_models.html">compare_models()</a></code> ranks models by leave-one-study-out cross-validation (LOSO-CV) on the effect-size scale, so one-stage and two-stage models can be compared directly. LOSO-CV refits every model once per study, so it takes a little while.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_ce</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"common_effect"</span><span class="op">)</span></span>
+<span><span class="va">fit_os</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, stage <span class="op">=</span> <span class="st">"one_stage"</span><span class="op">)</span></span>
+<span><span class="va">fit_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, re_dist <span class="op">=</span> <span class="st">"student_t"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_models.html">compare_models</a></span><span class="op">(</span>normal <span class="op">=</span> <span class="va">fit</span>, one_stage <span class="op">=</span> <span class="va">fit_os</span>, student_t <span class="op">=</span> <span class="va">fit_t</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/compare_table.html">compare_table</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/compare_plot.html">compare_plot</a></span><span class="op">(</span><span class="va">cmp</span>, type <span class="op">=</span> <span class="st">"calibration"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_models.html">compare_models</a></span><span class="op">(</span></span>
+<span>  random <span class="op">=</span> <span class="va">fit</span>,</span>
+<span>  common <span class="op">=</span> <span class="va">fit_ce</span>,</span>
+<span>  one_stage <span class="op">=</span> <span class="va">fit_os</span>,</span>
+<span>  student_t <span class="op">=</span> <span class="va">fit_t</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Some Pareto k diagnostic values are too high. See help('pareto-k-diagnostic') for details.</span></span>
+<span><span class="co">#&gt; Warning: Some Pareto k diagnostic values are too high. See help('pareto-k-diagnostic') for details.</span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 3 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 8 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 4 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 2 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span>
+<span><span class="co">#&gt; Warning: 1 of 4000 (0.0%) transitions ended with a divergence.</span></span>
+<span><span class="co">#&gt; See https://mc-stan.org/misc/warnings for details.</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/compare_table.html">compare_table</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co">#&gt; file:////var/folders/7_/763ybk7575z0fg8dd9yn2tch0000gn/T//RtmpPfbWJ6/file2fab1ddf67c4.html screenshot completed</span></span></code></pre></div>
+<p><img src="reference/figures/README-compare-table.png" alt="" width="100%"></p>
+<p><code><a href="reference/compare_plot.html">compare_plot()</a></code> shows the LOSO-CV scores, calibration, ELPD and Pareto <em>k</em> diagnostics.</p>
 </div>
 <div class="section level3">
 <h3 id="small-study-effects">Small-study effects<a class="anchor" aria-label="anchor" href="#small-study-effects"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/egger.html">egger</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>Bayesian Egger<span class="st">'s regression test for small-study effects</span></span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="st">    Measure: OR </span></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="st">    Studies: 12 </span></span>
-<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="st">  Predictor: latent true SE (Shi, Chu &amp; Lin, 2020) </span></span>
-<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="st">     Errors: multiplicative, N(0, kappa^2 s_i^2) </span></span>
-<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="st">  Parameter                    Median `90% CrI`        Rhat  Bulk_ESS</span></span>
-<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="st">1 Slope (small-study effect)   -1.169 [-2.780, 0.435]  1.00      3281</span></span>
-<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="st">2 Intercept (effect at s = 0)  -0.172 [-0.846, 0.512]  1.00      3473</span></span>
-<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="st">3 kappa (multiplicative SD)    0.909  [0.637, 1.447]   1.00      4058</span></span>
-<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="st">4 Pooled log OR (latent model) -0.659 [-0.917, -0.429] 1.00      3441</span></span>
-<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="st">5 tau (latent model)           0.172  [0.017, 0.499]   1.00      1284</span></span>
-<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a></span>
-<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="st">Pr(slope &gt; 0) = 0.114 | Pr(slope &lt; 0) = 0.886</span></span>
-<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="st">No evidence of small-study effects: the 90% CrI for the slope includes 0. </span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/egger.html">egger</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Bayesian Egger's regression test for small-study effects</span></span>
+<span><span class="co">#&gt;     Measure: OR </span></span>
+<span><span class="co">#&gt;     Studies: 12 </span></span>
+<span><span class="co">#&gt;   Predictor: latent true SE (Shi, Chu &amp; Lin, 2020) </span></span>
+<span><span class="co">#&gt;      Errors: multiplicative, N(0, kappa^2 s_i^2) </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 5 × 5</span></span>
+<span><span class="co">#&gt;   Parameter                    Median `90% CrI`        Rhat  Bulk_ESS</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                        &lt;chr&gt;  &lt;chr&gt;            &lt;chr&gt;    &lt;int&gt;</span></span>
+<span><span class="co">#&gt; 1 Slope (small-study effect)   -1.146 [-2.751, 0.444]  1.00      3263</span></span>
+<span><span class="co">#&gt; 2 Intercept (effect at s = 0)  -0.176 [-0.854, 0.501]  1.00      3211</span></span>
+<span><span class="co">#&gt; 3 kappa (multiplicative SD)    0.906  [0.635, 1.421]   1.00      4612</span></span>
+<span><span class="co">#&gt; 4 Pooled log OR (latent model) -0.662 [-0.902, -0.432] 1.00      3589</span></span>
+<span><span class="co">#&gt; 5 tau (latent model)           0.170  [0.015, 0.507]   1.00      1313</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Pr(slope &gt; 0) = 0.11 | Pr(slope &lt; 0) = 0.89</span></span>
+<span><span class="co">#&gt; No evidence of small-study effects: the 90% CrI for the slope includes 0.</span></span></code></pre></div>
 <p>Bias-adjusted models are chosen with <code>model_type</code>, and their settings go in <code>bias_control</code>:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_pp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"pet_peese"</span><span class="op">)</span></span>
-<span><span class="va">fit_sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"selection"</span>,</span>
-<span>                         bias_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fit_bc</span>  <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"bc_jung"</span>, rob_var <span class="op">=</span> <span class="va">Overall</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"pet_peese"</span><span class="op">)</span></span>
+<span><span class="va">fit_sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"selection"</span>, bias_control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">fit_bc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/refit_bayesma.html">refit_bayesma</a></span><span class="op">(</span><span class="va">fit</span>, model_type <span class="op">=</span> <span class="st">"bc_jung"</span>, rob_var <span class="op">=</span> <span class="va">Overall</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/pub_bias_d.html">pub_bias_d</a></span><span class="op">(</span><span class="va">fit_sel</span><span class="op">)</span>   <span class="co"># how much does selection move mu?</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/pub_bias_d.html">pub_bias_d</a></span><span class="op">(</span><span class="va">fit_sel</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="meta-regression">Meta-regression<a class="anchor" aria-label="anchor" href="#meta-regression"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_reg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bayesma_mreg.html">bayesma_mreg</a></span><span class="op">(</span></span>
 <span>  <span class="va">binary_outcome</span>,</span>
 <span>  mods <span class="op">=</span> <span class="op">~</span> <span class="va">Surgery</span>,</span>
@@ -324,19 +443,30 @@
 <span>  event_ctrl <span class="op">=</span> <span class="va">Event_Control</span>,</span>
 <span>  n_ctrl <span class="op">=</span> <span class="va">N_Control</span>,</span>
 <span>  event_int <span class="op">=</span> <span class="va">Event_Intervention</span>,</span>
-<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span></span>
-<span><span class="op">)</span></span>
+<span>  n_int <span class="op">=</span> <span class="va">N_Intervention</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Fewer than 10 studies per moderator coefficient (12 studies, 3 coefficients);</span></span>
+<span><span class="co">#&gt; estimates may be unstable.</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/mreg_effects.html">mreg_effects</a></span><span class="op">(</span><span class="va">fit_reg</span>, <span class="st">"Surgery"</span>, comparisons <span class="op">=</span> <span class="st">"reference"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>Effects by <span class="fu">Surgery</span> (Odds Ratio)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  type       group                    <span class="st">`</span><span class="at">Estimate [95% CrI]</span><span class="st">`</span> <span class="st">`</span><span class="at">Pr(Benefit)</span><span class="st">`</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="dv">1</span> Effect     Colorectal               <span class="fl">0.45</span> [<span class="fl">0.27</span>, <span class="fl">0.79</span>]    <span class="sc">&gt;</span><span class="fl">0.99</span>        </span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="dv">2</span> Effect     Gynaecology              <span class="fl">0.33</span> [<span class="fl">0.15</span>, <span class="fl">0.73</span>]    <span class="sc">&gt;</span><span class="fl">0.99</span>        </span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="dv">3</span> Effect     Plastics                 <span class="fl">0.49</span> [<span class="fl">0.29</span>, <span class="fl">0.80</span>]    <span class="sc">&gt;</span><span class="fl">0.99</span>        </span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="dv">4</span> Effect     Vascular                 <span class="fl">0.66</span> [<span class="fl">0.44</span>, <span class="fl">0.98</span>]    <span class="fl">0.98</span>         </span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="dv">5</span> Difference Gynaecology <span class="sc">/</span> Colorectal <span class="fl">0.73</span> [<span class="fl">0.31</span>, <span class="fl">1.76</span>]    <span class="fl">0.75</span>         </span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="dv">6</span> Difference Plastics <span class="sc">/</span> Colorectal    <span class="fl">1.08</span> [<span class="fl">0.52</span>, <span class="fl">2.17</span>]    <span class="fl">0.41</span>         </span>
-<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="dv">7</span> Difference Vascular <span class="sc">/</span> Colorectal    <span class="fl">1.46</span> [<span class="fl">0.75</span>, <span class="fl">2.73</span>]    <span class="fl">0.13</span>         </span></code></pre></div>
+<span><span class="fu"><a href="reference/mreg_effects.html">mreg_effects</a></span><span class="op">(</span><span class="va">fit_reg</span>, <span class="st">"Surgery"</span>, comparisons <span class="op">=</span> <span class="st">"reference"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Effects by Surgery (Odds Ratio)</span></span>
+<span><span class="co">#&gt; # A tibble: 7 × 4</span></span>
+<span><span class="co">#&gt;   type       group                    `Estimate [95% CrI]` `Pr(Benefit)`</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;      &lt;chr&gt;                    &lt;chr&gt;                &lt;chr&gt;        </span></span>
+<span><span class="co">#&gt; 1 Effect     Colorectal               0.45 [0.26, 0.78]    &gt;0.99        </span></span>
+<span><span class="co">#&gt; 2 Effect     Gynaecology              0.33 [0.15, 0.73]    &gt;0.99        </span></span>
+<span><span class="co">#&gt; 3 Effect     Plastics                 0.49 [0.29, 0.82]    &gt;0.99        </span></span>
+<span><span class="co">#&gt; 4 Effect     Vascular                 0.66 [0.45, 0.98]    0.98         </span></span>
+<span><span class="co">#&gt; 5 Difference Gynaecology / Colorectal 0.73 [0.31, 1.84]    0.76         </span></span>
+<span><span class="co">#&gt; 6 Difference Plastics / Colorectal    1.10 [0.51, 2.24]    0.40         </span></span>
+<span><span class="co">#&gt; 7 Difference Vascular / Colorectal    1.49 [0.76, 2.78]    0.12         </span></span>
+<span><span class="co">#&gt;   Differences are ratios (OR ratio).</span></span>
+<span><span class="co">#&gt;   Difference rows: Pr(first group better than second).</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="beyond-a-single-outcome">Beyond a single outcome<a class="anchor" aria-label="anchor" href="#beyond-a-single-outcome"></a>
+</h3>
+<p>bayesma also fits several outcomes per study (<code><a href="reference/bayesma_mv.html">bayesma_mv()</a></code>), several time points per study (<code><a href="reference/bayesma_mv.html">bayesma_long()</a></code>) and trials with more than one intervention arm (<code>bayesma(arm_var = ...)</code>). Each uses long-format arm-level data and works with every backend. See the <a href="https://blmoran.github.io/bayesma/articles/multivariate-meta-analysis.html">multivariate</a>, <a href="https://blmoran.github.io/bayesma/articles/longitudinal-meta-analysis.html">longitudinal</a> and <a href="https://blmoran.github.io/bayesma/articles/multiarm-models.html">multi-arm</a> vignettes.</p>
 </div>
 </div>
 <div class="section level2">
@@ -390,7 +520,9 @@
 </h2>
 <ul>
 <li>
-<a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a> + <a href="https://mc-stan.org/users/interfaces/cmdstan" class="external-link">CmdStan</a>: Stan interface for MCMC sampling</li>
+<a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a> + <a href="https://mc-stan.org/users/interfaces/cmdstan" class="external-link">CmdStan</a>: default Stan backend</li>
+<li>Optional backends: <a href="https://mc-stan.org/rstan/" class="external-link">rstan</a>, <a href="https://github.com/seantalts/stanli" class="external-link">stanli</a> and <a href="https://github.com/andrjohns/stanr" class="external-link">stanr</a>
+</li>
 <li>
 <a href="https://mc-stan.org/posterior/" class="external-link">posterior</a>, <a href="https://mc-stan.org/loo/" class="external-link">loo</a>, <a href="https://mc-stan.org/bayesplot/" class="external-link">bayesplot</a>: draws, cross-validation and diagnostic plots</li>
 <li>
@@ -403,13 +535,13 @@
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>If you use bayesma in your research, please cite:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="sc">@</span>Manual{,</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  title  <span class="ot">=</span> {bayesma<span class="sc">:</span> Bayesian Meta<span class="sc">-</span>Analysis using Stan <span class="cf">in</span> R},</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  author <span class="ot">=</span> {Benjamin Moran and Thomas Payne},</span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  year   <span class="ot">=</span> {<span class="dv">2026</span>},</span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  note   <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="dv">0</span>.<span class="fl">0.9000</span>},</span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  url    <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>BLMoran<span class="sc">/</span>bayesma},</span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="sc">@</span>Manual{,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  title  <span class="ot">=</span> {bayesma<span class="sc">:</span> Bayesian Meta<span class="sc">-</span>Analysis using Stan <span class="cf">in</span> R},</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  author <span class="ot">=</span> {Benjamin Moran and Thomas Payne},</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  year   <span class="ot">=</span> {<span class="dv">2026</span>},</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  note   <span class="ot">=</span> {R package version <span class="dv">0</span>.<span class="dv">0</span>.<span class="fl">0.9000</span>},</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  url    <span class="ot">=</span> {https<span class="sc">:</span><span class="er">//</span>github.com<span class="sc">/</span>BLMoran<span class="sc">/</span>bayesma},</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="feedback-issues-and-contributing">Feedback, Issues, and Contributing<a class="anchor" aria-label="anchor" href="#feedback-issues-and-contributing"></a>

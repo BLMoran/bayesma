@@ -59,6 +59,8 @@ bayesma(
   mean = NULL,
   sd = NULL,
   exposure = NULL,
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+  engine = c("nuts", "walnuts"),
   ...
 )
 }
@@ -168,21 +170,41 @@ per-arm columns. See Details.}
 Arm-level data used with \code{arm_var}: \code{events} and \code{n} for OR and RR, \code{events}
 and \code{exposure} for IRR, \code{mean}, \code{sd} and \code{n} for MD.}
 
-\item{...}{Passed to the \verb{$sample()} method of a \link[cmdstanr:CmdStanModel]{cmdstanr::CmdStanModel},
-e.g. \code{chains}, \code{iter_sampling}, \code{adapt_delta}, \code{seed}.}
+\item{backend}{Stan interface used to compile and sample: \code{"cmdstanr"}
+(default), \code{"stanr"}, \code{"stanli"} or \code{"rstan"}. Sampler arguments in \code{...}
+use the 'cmdstanr' names for every backend. For \code{"rstan"}, install
+'rstan' and 'StanHeaders' from the same repository (both from CRAN, or
+both from \url{https://stan-dev.r-universe.dev}); a mismatch stops compiled
+models from loading. Once \code{"stanr"} has been used, 'rstan' (and so
+'brms' and 'rstanarm') cannot load in that R session, because of a TBB
+library clash; using \code{"rstan"} first, then \code{"stanr"}, works.
+\code{"cmdstanr"} and \code{"stanli"} can be used alongside either.}
+
+\item{engine}{MCMC algorithm: \code{"nuts"} (default, every backend) or
+\code{"walnuts"}, the Within-orbit Adaptive Leapfrog No-U-Turn Sampler, which
+adapts the step size within each trajectory (\code{backend = "stanli"}, version
+0.30.0 or later, or \code{"stanr"}). WALNUTS may not record divergences, tree
+depth or energy; \code{\link[=diagnostics]{diagnostics()}} then shows those checks as \code{n/a}.}
+
+\item{...}{Sampler arguments passed to the backend, e.g. \code{chains},
+\code{iter_sampling}, \code{adapt_delta}, \code{seed}.}
 }
 \value{
 An object of class \code{bayesma} (plus \code{bayesma_mreg} for
 meta-regressions and \code{bayesma_bias} for bias models): a list holding the
-\code{cmdstanr} fit (\code{fit}), posterior summaries (\code{summary}), study-level and
+fit (\code{fit}, a \code{mod_draws} object with \verb{$draws()}, \verb{$summary()} and \verb{$loo()}
+methods for every backend), posterior summaries (\code{summary}), study-level and
 pooled draws (\code{draws}), the forest-plot data (\code{forest_df}), computed effect
-sizes (\code{es}), the Stan data and code, and model metadata (\code{meta}).
+sizes (\code{es}), the Stan data and code, model metadata (\code{meta}), the
+settings used to fit it (\code{settings}, used by \code{\link[=refit_bayesma]{refit_bayesma()}}) and the
+input data columns the model used (\code{input_data}).
 }
 \description{
 Fits a common-effect, random-effects or small-study-bias meta-analysis model
-in Stan via 'cmdstanr'. Study data are supplied in wide format (one row per
-study, columns for each arm) and effect sizes are computed internally. With
-\code{arm_var}, data have one row per study and arm, for multi-arm trials.
+in Stan, through the chosen \code{backend}. Study data are supplied in wide format
+(one row per study, columns for each arm) and effect sizes are computed
+internally. With \code{arm_var}, data have one row per study and arm, for
+multi-arm trials.
 }
 \details{
 \subsection{Multi-arm trials (\code{arm_var})}{

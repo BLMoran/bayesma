@@ -13,9 +13,9 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Montserrat-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="multivariate-meta-analysis_files/libs/quarto-html/popper.min.js"></script><script src="multivariate-meta-analysis_files/libs/quarto-html/tippy.umd.min.js"></script><link href="multivariate-meta-analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
@@ -140,14 +140,14 @@
 <section class="level3"><h3 id="within-studies">Within studies<a class="anchor" aria-label="anchor" href="#within-studies"></a>
 </h3>
 <p><strong>Two-stage.</strong> Each study’s arm-level summaries are turned into one contrast per outcome, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mrow><mi>s</mi><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">y_{sk}</annotation></semantics></math>. The contrasts of a study are modelled jointly:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>𝛉</mi><mi>s</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>𝐕</mi><mi>s</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝐲</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>𝛉</mi><mi>s</mi></msub><mo>,</mo><mspace width="0.278em"></mspace><msub><mi>𝐕</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
 \mathbf{y}_s \sim \mathcal{N}_K(\boldsymbol{\theta}_s,\; \mathbf{V}_s)
 </annotation></semantics></math></p>
 <p>The within-study covariance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝐕</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mathbf{V}_s</annotation></semantics></math> has the contrasts’ variances on the diagonal and, off the diagonal, covariances built from the <strong>within-study correlation</strong> <code>rho_w</code> between outcomes measured on the same patients.</p>
 <p><strong>One-stage.</strong> The arm-level data are modelled directly, with a baseline for each study and outcome. For continuous outcomes (MD) the arm means of a study are multivariate normal with correlation <code>rho_w</code>. For count outcomes (OR, IRR) the arms are modelled with independent binomial or Poisson likelihoods, so the within-patient correlation is not modelled.</p>
 </section><section class="level3"><h3 id="between-studies">Between studies<a class="anchor" aria-label="anchor" href="#between-studies"></a>
 </h3>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛍</mi><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>Ω</mi><mspace width="0.167em"></mspace><mtext mathvariant="normal">diag</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝛉</mi><mi>s</mi></msub><mo>∼</mo><msub><mi>𝒩</mi><mi>K</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝛍</mi><mo>,</mo><mspace width="0.278em"></mspace><mtext mathvariant="normal">diag</mtext><mo stretchy="false" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi mathvariant="normal">Ω</mi><mspace width="0.167em"></mspace><mtext mathvariant="normal">diag</mtext><mo stretchy="false" form="prefix">(</mo><mi>𝛕</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 \boldsymbol{\theta}_s \sim \mathcal{N}_K\!\left(\boldsymbol{\mu},\; \text{diag}(\boldsymbol{\tau})\, \Omega\, \text{diag}(\boldsymbol{\tau})\right)
 </annotation></semantics></math></p>
 <ul>
@@ -157,7 +157,7 @@
 <li>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> is the between-study SD for outcome <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> (or one common <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math> with <code>common_tau = TRUE</code>)</li>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is the between-study correlation matrix, with an LKJ prior</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is the between-study correlation matrix, with an LKJ prior</li>
 </ul>
 <p>Studies with several intervention arms can be included through <code>arm_var</code>: arms of the same study are additionally correlated 0.5, as in <a href="multiarm-models.html">Multi-arm trials</a>.</p>
 </section></section><section class="level2"><h2 id="priors">Priors<a class="anchor" aria-label="anchor" href="#priors"></a>
@@ -189,7 +189,7 @@
 <code>normal(0, 0.5)</code> (half-normal) for each</td>
 </tr>
 <tr class="odd">
-<td>Between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
+<td>Between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math>
 </td>
 <td><code>omega_prior</code></td>
 <td><code>lkj_corr_cholesky(2)</code></td>
@@ -202,7 +202,7 @@
 </tr>
 </tbody>
 </table>
-<p>The LKJ(2) prior gently favours weak correlations. Larger values (e.g. <code>"lkj_corr_cholesky(4)"</code>) pull <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> more towards the identity.</p>
+<p>The LKJ(2) prior gently favours weak correlations. Larger values (e.g. <code>"lkj_corr_cholesky(4)"</code>) pull <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> more towards the identity.</p>
 <p>The same <code>mu_prior</code> and <code>tau_prior</code> apply to every outcome, so outcomes should be on comparable scales (e.g. all log-ORs). For mean differences on very different scales, standardise the outcomes first or widen the priors.</p>
 </section><section class="level2"><h2 id="within-study-correlation">Within-study correlation<a class="anchor" aria-label="anchor" href="#within-study-correlation"></a>
 </h2>
@@ -254,7 +254,7 @@
 <span>  rho_w <span class="op">=</span> <span class="fl">0.5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit_mv</span></span></code></pre></div>
-<p>The printed fit reports, for each outcome, the pooled effect, the prediction for a new study, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">Benefit</mtext><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\text{Benefit})</annotation></semantics></math>, followed by the between-study correlations.</p>
+<p>The printed fit reports, for each outcome, the pooled effect, the prediction for a new study, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>τ</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\tau_k</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">Benefit</mtext><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pr(\text{Benefit})</annotation></semantics></math>, followed by the between-study correlations.</p>
 <p>Sensitivity to the within-study correlation and the priors:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_mv_high</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bayesma_mv.html">bayesma_mv</a></span><span class="op">(</span></span>
@@ -277,7 +277,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">mu</span><span class="op">$</span><span class="va">`mu[1]`</span> <span class="op">&lt;</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">mu</span><span class="op">$</span><span class="va">`mu[2]`</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 </section><section class="level2"><h2 id="borrowing-strength">Borrowing strength<a class="anchor" aria-label="anchor" href="#borrowing-strength"></a>
 </h2>
-<p>When an outcome is missing in some studies, the between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> links it to the reported outcomes, so the pooled estimate for the less-reported outcome uses information from the other. This is valid only if outcomes are missing at random: if studies left out an outcome <em>because</em> the result was unfavourable, borrowing strength will not correct the resulting bias.</p>
+<p>When an outcome is missing in some studies, the between-study correlation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> links it to the reported outcomes, so the pooled estimate for the less-reported outcome uses information from the other. This is valid only if outcomes are missing at random: if studies left out an outcome <em>because</em> the result was unfavourable, borrowing strength will not correct the resulting bias.</p>
 </section><section class="level2"><h2 id="when-univariate-meta-analysis-is-adequate">When univariate meta-analysis is adequate<a class="anchor" aria-label="anchor" href="#when-univariate-meta-analysis-is-adequate"></a>
 </h2>
 <p>Multivariate meta-analysis adds complexity. It is most useful when:</p>
@@ -298,12 +298,12 @@
 </h2>
 <ul>
 <li>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is estimated from between-study variation. With few studies (fewer than 10) or many outcomes (more than 3), it is poorly identified and its posterior reflects the LKJ prior.</li>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is estimated from between-study variation. With few studies (fewer than 10) or many outcomes (more than 3), it is poorly identified and its posterior reflects the LKJ prior.</li>
 <li>The within-study correlation <code>rho_w</code> is assumed, not estimated.</li>
 <li>Alternative random-effects distributions (Student-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>, skew-normal) and bias models are not available for multivariate models.</li>
 </ul></section><section class="level2"><h2 id="stan-code">Stan code<a class="anchor" aria-label="anchor" href="#stan-code"></a>
 </h2>
-<p><code>stan_code(fit_mv)</code> prints the program, which is shared with <code><a href="../reference/bayesma_mv.html">bayesma_long()</a></code>. For multivariate models (<code>cov_type == 1</code>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> comes from an LKJ-distributed Cholesky factor:</p>
+<p><code>stan_code(fit_mv)</code> prints the program, which is shared with <code><a href="../reference/bayesma_mv.html">bayesma_long()</a></code>. For multivariate models (<code>cov_type == 1</code>), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> comes from an LKJ-distributed Cholesky factor:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode stan"><code class="sourceCode stan"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">parameters</span> {</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>[K] mu;</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">vector</span>&lt;<span class="kw">lower</span>=<span class="dv">0</span>&gt;[re ? (common_tau ? <span class="dv">1</span> : K) : <span class="dv">0</span>] tau;</span>
@@ -324,13 +324,13 @@
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (cov_type == <span class="dv">1</span>) L_Omega ~ lkj_corr_cholesky(<span class="dv">2</span>);</span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  ...</span>
 <span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
-<p>Each study’s random-effects correlation matrix is then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> restricted to the outcomes it reports, multiplied by 0.5 between different intervention arms.</p>
+<p>Each study’s random-effects correlation matrix is then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> restricted to the outcomes it reports, multiplied by 0.5 between different intervention arms.</p>
 </section><section class="level2"><h2 id="parameterisation">Parameterisation<a class="anchor" aria-label="anchor" href="#parameterisation"></a>
 </h2>
-<p>The Cholesky factor of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is sampled instead of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> itself, and the random effects are non-centred. Studies that report only some outcomes use the corresponding sub-matrix, so no imputation of missing outcomes is needed.</p>
+<p>The Cholesky factor of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is sampled instead of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> itself, and the random effects are non-centred. Studies that report only some outcomes use the corresponding sub-matrix, so no imputation of missing outcomes is needed.</p>
 </section><section class="level2"><h2 id="known-sampling-difficulties">Known sampling difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
-<p>With few studies, the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is wide and can be slow to explore, particularly with three or more outcomes. If there are divergences, use a more concentrated <code>omega_prior</code>, set <code>common_tau = TRUE</code>, or increase <code>adapt_delta</code>.</p>
+<p>With few studies, the posterior for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> is wide and can be slow to explore, particularly with three or more outcomes. If there are divergences, use a more concentrated <code>omega_prior</code>, set <code>common_tau = TRUE</code>, or increase <code>adapt_delta</code>.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Riley RD, Abrams KR, Sutton AJ, Lambert PC, Thompson JR (2007). Bivariate random-effects meta-analysis and the estimation of between-study correlation. <em>BMC Medical Research Methodology</em>, 7, 3.</p>

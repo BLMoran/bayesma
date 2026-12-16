@@ -26,6 +26,8 @@ bayesma_mv(
   omega_prior = "lkj_corr_cholesky(2)",
   gamma_prior = NULL,
   benefit = c("lower", "higher"),
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+  engine = c("nuts", "walnuts"),
   ...
 )
 
@@ -50,6 +52,8 @@ bayesma_long(
   ar_prior = "beta(2, 2)",
   gamma_prior = NULL,
   benefit = c("lower", "higher"),
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
+  engine = c("nuts", "walnuts"),
   ...
 )
 }
@@ -96,7 +100,24 @@ picks a weakly informative default from the data.}
 measure favour the intervention. Sets the direction of \code{Pr(Benefit)} and
 the default bias direction.}
 
-\item{...}{Passed to the \verb{$sample()} method of a \link[cmdstanr:CmdStanModel]{cmdstanr::CmdStanModel}.}
+\item{backend}{Stan interface used to compile and sample: \code{"cmdstanr"}
+(default), \code{"stanr"}, \code{"stanli"} or \code{"rstan"}. Sampler arguments in \code{...}
+use the 'cmdstanr' names for every backend. For \code{"rstan"}, install
+'rstan' and 'StanHeaders' from the same repository (both from CRAN, or
+both from \url{https://stan-dev.r-universe.dev}); a mismatch stops compiled
+models from loading. Once \code{"stanr"} has been used, 'rstan' (and so
+'brms' and 'rstanarm') cannot load in that R session, because of a TBB
+library clash; using \code{"rstan"} first, then \code{"stanr"}, works.
+\code{"cmdstanr"} and \code{"stanli"} can be used alongside either.}
+
+\item{engine}{MCMC algorithm: \code{"nuts"} (default, every backend) or
+\code{"walnuts"}, the Within-orbit Adaptive Leapfrog No-U-Turn Sampler, which
+adapts the step size within each trajectory (\code{backend = "stanli"}, version
+0.30.0 or later, or \code{"stanr"}). WALNUTS may not record divergences, tree
+depth or energy; \code{\link[=diagnostics]{diagnostics()}} then shows those checks as \code{n/a}.}
+
+\item{...}{Sampler arguments passed to the backend, e.g. \code{chains},
+\code{iter_sampling}, \code{adapt_delta}, \code{seed}.}
 
 \item{time_var}{<\code{\link[rlang:args_data_masking]{data-masked}}> Numeric column
 holding the time point, with at least two distinct values.}

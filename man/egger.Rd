@@ -47,6 +47,7 @@ egger(
   mean = NULL,
   sd = NULL,
   exposure = NULL,
+  backend = c("cmdstanr", "rstan", "stanli", "stanr"),
   ...
 )
 }
@@ -117,7 +118,11 @@ per-arm columns. See Details.}
 Arm-level data used with \code{arm_var}: \code{events} and \code{n} for OR and RR, \code{events}
 and \code{exposure} for IRR, \code{mean}, \code{sd} and \code{n} for MD.}
 
-\item{...}{Passed to the \verb{$sample()} method of a \link[cmdstanr:CmdStanModel]{cmdstanr::CmdStanModel}.}
+\item{backend}{Stan interface used to sample; see \code{\link[=bayesma]{bayesma()}}. For a
+\code{bayesma} fit, defaults to the backend that fit used.}
+
+\item{...}{Sampler arguments passed to the backend, e.g. \code{chains},
+\code{iter_sampling}, \code{adapt_delta}, \code{seed}.}
 }
 \value{
 An object of class \code{bayesma_egger} with the fit, a summary of the

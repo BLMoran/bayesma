@@ -13,9 +13,9 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Source_Code_Pro-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Montserrat-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Open_Sans-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Source_Code_Pro-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Montserrat-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="selection-models-copas-weightfunction_files/libs/quarto-html/popper.min.js"></script><script src="selection-models-copas-weightfunction_files/libs/quarto-html/tippy.umd.min.js"></script><link href="selection-models-copas-weightfunction_files/libs/quarto-html/tippy.css" rel="stylesheet">
@@ -143,7 +143,7 @@
 <section class="level3"><h3 id="mechanism">Mechanism<a class="anchor" aria-label="anchor" href="#mechanism"></a>
 </h3>
 <p>Copas &amp; Shi (2000) model each study as published if a latent selection variable is positive:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>γ</mi><mn>0</mn></msub><mo>+</mo><mfrac><msub><mi>γ</mi><mn>1</mn></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>+</mo><msub><mi>δ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>δ</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>γ</mi><mn>0</mn></msub><mo>+</mo><mfrac><msub><mi>γ</mi><mn>1</mn></msub><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>+</mo><msub><mi>δ</mi><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>δ</mi><mi>i</mi></msub><mo>∼</mo><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
 Z_i = \gamma_0 + \frac{\gamma_1}{s_i} + \delta_i, \qquad \delta_i \sim \mathcal{N}(0, 1)
 </annotation></semantics></math></p>
 <ul>
@@ -175,7 +175,7 @@ Z_i = \gamma_0 + \frac{\gamma_1}{s_i} + \delta_i, \qquad \delta_i \sim \mathcal{
 <tbody>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\gamma_0</annotation></semantics></math></td>
-<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-2, 2]</annotation></semantics></math>
+<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-2, 2]</annotation></semantics></math>
 </td>
 <td>
 <code>bias_control$gamma0_range</code>, <code>gamma0_prior</code>
@@ -183,7 +183,7 @@ Z_i = \gamma_0 + \frac{\gamma_1}{s_i} + \delta_i, \qquad \delta_i \sim \mathcal{
 </tr>
 <tr class="even">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>γ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\gamma_1</annotation></semantics></math></td>
-<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><msub><mo>max</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, \max_i s_i]</annotation></semantics></math>
+<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><msub><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0, \max_i s_i]</annotation></semantics></math>
 </td>
 <td>
 <code>bias_control$gamma1_max</code>, <code>gamma1_prior</code>
@@ -191,7 +191,7 @@ Z_i = \gamma_0 + \frac{\gamma_1}{s_i} + \delta_i, \qquad \delta_i \sim \mathcal{
 </tr>
 <tr class="odd">
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
-<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>
+<td>Uniform on <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>
 </td>
 <td><code>bias_control$rho_prior</code></td>
 </tr>
@@ -220,7 +220,7 @@ Z_i = \gamma_0 + \frac{\gamma_1}{s_i} + \delta_i, \qquad \delta_i \sim \mathcal{
 <section class="level3"><h3 id="mechanism-1">Mechanism<a class="anchor" aria-label="anchor" href="#mechanism-1"></a>
 </h3>
 <p>Vevea &amp; Hedges (1995) model selection as a step function of the p-value. The p-value scale is cut at <code>bias_control$steps</code>, and a study whose p-value falls in interval <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> is published with relative probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ω</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\omega_j</annotation></semantics></math>. The likelihood of a published study is</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>𝒩</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mspace width="0.278em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.278em"></mspace><msub><mi>ω</mi><mrow><mi>j</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ω</mi><mi>j</mi></msub><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>∈</mo><mrow><mtext mathvariant="normal">interval </mtext><mspace width="0.333em"></mspace></mrow><mi>j</mi><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo>∣</mo><mi>μ</mi><mo>,</mo><mspace width="0.278em"></mspace><msup><mi>τ</mi><mn>2</mn></msup><mo>+</mo><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><msub><mi>ω</mi><mrow><mi>j</mi><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><mrow><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>ω</mi><mi>j</mi></msub><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>∈</mo><mrow><mtext mathvariant="normal">interval </mtext><mspace width="0.333em"></mspace></mrow><mi>j</mi><mo>∣</mo><mi>μ</mi><mo>,</mo><mi>τ</mi><mo>,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
 f(y_i) = \frac{\mathcal{N}(y_i \mid \mu,\; \tau^2 + s_i^2)\; \omega_{j(i)}}{\sum_j \omega_j \Pr(y \in \text{interval } j \mid \mu, \tau, s_i)}
 </annotation></semantics></math></p>
 <p>The denominator is the probability that a study with standard error <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math> would be published at all, so p-value regions that are over-represented (e.g. <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>.025</mn></mrow><annotation encoding="application/x-tex">p &lt; .025</annotation></semantics></math>) contribute proportionally less to the estimate of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>.</p>
@@ -431,7 +431,7 @@ f(y_i) = \frac{\mathcal{N}(y_i \mid \mu,\; \tau^2 + s_i^2)\; \omega_{j(i)}}{\sum
 <p><strong>Step function</strong>: the study effects are integrated out, so there is no funnel geometry. The monotone weights are built as cumulative sums of a simplex, which enforces the ordering without constraints on individual parameters.</p>
 </section><section class="level2"><h2 id="known-sampling-difficulties">Known sampling difficulties<a class="anchor" aria-label="anchor" href="#known-sampling-difficulties"></a>
 </h2>
-<p><strong>Copas</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is weakly identified with few studies, and its posterior often spreads over the whole of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>; this is a property of the data, not a sampling failure. If there are divergences, increase <code>adapt_delta</code>.</p>
+<p><strong>Copas</strong>: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math> is weakly identified with few studies, and its posterior often spreads over the whole of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1, 1]</annotation></semantics></math>; this is a property of the data, not a sampling failure. If there are divergences, increase <code>adapt_delta</code>.</p>
 <p><strong>Step function</strong>: when an interval contains no studies, its weight is identified only by its prior. <strong>bayesma</strong> starts the chains from data-based initial values for these models, which avoids most early numerical problems.</p>
 </section><section class="level2"><h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
